@@ -1,0 +1,65 @@
+"""Inline CSS and JS assets for the offline Hangwatch HTML report."""
+
+from __future__ import annotations
+
+REPORT_CSS = """
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface-alt: #1c2128; --border: #30363d;
+  --text: #e6edf3; --muted: #9eaab7; --accent: #58a6ff;
+  --crit: #f85149; --high: #f0883e; --med: #58a6ff; --low: #8b949e; --ok: #3fb950;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5; }
+header, main { max-width: 1160px; margin: 0 auto; padding: 1.25rem; }
+header { border-bottom: 1px solid var(--border); }
+h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
+h2 { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem; }
+.meta { color: var(--muted); font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+.verdict { background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--ok); border-radius: 8px; padding: 0.85rem 1rem;
+  font-size: 1.05rem; font-weight: 600; margin: 1rem 0 0.75rem; }
+.verdict-alert { border-left-color: var(--crit); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem; margin-top: 1rem; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.75rem 1rem; }
+.kpi-val { font-size: 1.5rem; font-weight: 700; }
+.kpi-lbl { color: var(--muted); font-size: 0.85rem; }
+.card { background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--low); border-radius: 8px; padding: 1rem; margin-bottom: 0.9rem; }
+.card-critical { border-left-color: var(--crit); }
+.card-high { border-left-color: var(--high); }
+.card-medium { border-left-color: var(--med); }
+.badge { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.75rem;
+  font-weight: 700; letter-spacing: 0.03em; margin-right: 0.5rem; color: #0d1117; }
+.b-critical { background: var(--crit); }
+.b-high { background: var(--high); }
+.b-medium { background: var(--med); }
+.b-low { background: var(--low); }
+.b-involved { background: var(--high); }
+pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.7rem;
+  overflow-x: auto; font-size: 0.83rem; color: #d2dae2; }
+.svg-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.75rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--surface);
+  border: 1px solid var(--border); }
+th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: var(--surface-alt); color: var(--text); font-weight: 600; }
+tr.involved { background: #2b1d12; }
+tr.log-hit { background: #261a14; }
+.ai-panel { background: var(--surface); border: 1px solid var(--accent); border-radius: 8px;
+  padding: 1rem; white-space: pre-wrap; font-size: 0.92rem; }
+.controls { margin-bottom: 0.6rem; display: flex; gap: 0.6rem; align-items: center; }
+input[type="search"] { background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.6rem; min-width: 240px; }
+"""
+
+REPORT_JS = """
+function filterTable(inputId, tableId) {
+  const q = document.getElementById(inputId).value.toLowerCase();
+  const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+  rows.forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+}
+"""

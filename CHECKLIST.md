@@ -1,27 +1,40 @@
-# QNX Lens Implementation Checklist
+# Hangwatch Implementation Checklist
 
 ## Completed
 
-- [x] `pyproject.toml` with package metadata, `qnx-lens` console script, `[ai]` and `[dev]` extras, Ruff/Mypy/Pytest config
-- [x] `qnx_lens/model.py` typed dataclasses (`Thread`, `ProcessCpu`, `LogEvent`, `SystemInfo`, `BuildEntry`, `Finding`, `RuleConfig`, `Snapshot`)
-- [x] Real QNX 8.0 parsers: `pidin.py`, `hogs.py`, `slog2.py`, `info.py`, `buildfile.py`, `elf.py` (`pyelftools`)
-- [x] Diagnostic rules:
-  - [x] `deadlock.py` (process wait-for graph + Tarjan SCC cycle detection; non-cyclic REPLY chains ignored)
-  - [x] `starvation.py` (READY lower-priority thread preempted by higher-priority RUNNING CPU hog, corroborated by slog2)
-  - [x] `cpu.py` (non-idle processes exceeding `cpu_equiv` threshold)
-  - [x] `logs.py` (normalised slog2 repeat counts and error/deadline-miss pattern matching)
-  - [x] `buildfile.py` (ELF `DT_NEEDED` verification against union of buildfiles + `bin/` executable permission checks)
-  - [x] `rules/__init__.py` (`run_all` sorted by severity)
-- [x] `qnx_lens/collect.py` local folder loader and Paramiko SSH live collector (`REMOTE_COMMANDS` matching `target/run_demo.sh`)
-- [x] `qnx_lens/explain.py` LLM explanation with Gemini (`google-genai`), OpenAI-compatible HTTP endpoint, <= 8 KB prompt budget, and offline/error fallback
-- [x] `qnx_lens/report/text.py` Rich terminal report
-- [x] `qnx_lens/report/html.py` + `qnx_lens/report/svg.py` single-file offline accessible dark HTML report with inline SVG wait-for graph
-- [x] `qnx_lens/cli.py` Typer CLI (`analyze`, `analyze --host`, `collect`, `--binary`, `--html`, `--json`, `--offline`, exit code 2 on critical findings)
-- [x] Offline test suite (`tests/test_parsers.py`, `tests/test_rules.py`, `tests/test_buildfile.py`, `tests/test_report_and_cli.py`, `tests/test_explain.py`, `tests/test_collect.py`) + `tests/fixtures/broken_ifs.build`
-- [x] `.github/workflows/ci.yml` (Ubuntu, Python 3.11 & 3.12, all 4 quality gates)
-- [x] All 4 quality gates passing (`ruff check .`, `ruff format --check .`, `mypy --strict qnx_lens`, `pytest --cov=qnx_lens --cov-fail-under=90`)
+- [x] **Task 1 — Rename + correctness fixes**:
+  - [x] Renamed package to `hangwatch`, console script `hangwatch = hangwatch.cli:app`, report title "Hangwatch Report"
+  - [x] Removed every mention of discontinued QNX 8.0 Adaptive Partitioning (APS); updated fixes to priority lowering, `SCHED_SPORADIC`, `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT)`, yield/sleep
+  - [x] Process basenames in finding titles, full paths in evidence
+  - [x] Noise control: low-severity log notes hidden behind `"N low-severity log notes (use --all)"`, live-PID filtering on slog2 unless `--all`
+  - [x] HTML report hero layout: one-sentence verdict + inline SVG wait-for graph first, right under header
+- [x] **Task 2 — Licence-safe published samples**:
+  - [x] `scripts/sanitize_samples.py` documented and run on `samples/healthy` and `samples/demo_live`
+  - [x] `samples/healthy` yields zero findings
+- [x] **Task 3 — Multi-snapshot persistence + watch + incident bundle**:
+  - [x] Loader accepts both `pidin.txt` and `pidin_1.txt..pidin_N.txt` (and `hangwatch_1.json..N`)
+  - [x] Persistence annotation (`N/N snapshots over T s`) and severity downgrade for single-frame transients
+  - [x] `hangwatch watch --host IP [--interval 2] [--out incidents/] [--once]` with live Rich table and frozen SHA-256 incident bundles (`MANIFEST.sha256`)
+- [x] **Task 4 — `verify` + `check` (prove the fix)**:
+  - [x] `hangwatch verify BEFORE_DIR AFTER_DIR [--html out.html]` with fixed / still present / new diff table and exit 0 only when all critical/high are fixed with no new high+
+  - [x] `hangwatch check DIR --fail-on {critical,high,medium}` CI gate
+- [x] **Task 5 — Deeper QNX rules + `hangwatchd` parser**:
+  - [x] `hangwatch/parsers/hangwatchd.py` preferred over `pidin` when `hangwatch.json` is present
+  - [x] Blame chain traversal (`hangwatch/rules/blame.py`), `root blocker:` in findings, `[ROOT]` markers in SVG
+  - [x] Server saturation rule (`hangwatch/rules/saturation.py`)
+  - [x] Mutex deadlock rule (`hangwatch/rules/mutex.py`) + hand-written fixture `tests/fixtures/hangwatchd_mutex.json` and `tests/fixtures/README.txt`
+- [x] **Task 6 — AI layer + MCP server + Agent skill**:
+  - [x] 4-section incident report (online + deterministic offline) with QNX 8.0 system prompt facts
+  - [x] Stdlib stdio JSON-RPC 2.0 MCP server (`hangwatch mcp`) with `snapshot`, `analyze`, `explain`, `verify`
+  - [x] `skills/hangwatch/SKILL.md` agent skill
+- [x] **Task 7 — 30-second judge path**:
+  - [x] `Makefile` (`make judge`) and cross-platform `scripts/judge.py`
+  - [x] `.devcontainer/devcontainer.json`
+  - [x] Committed offline GitHub Pages reports `docs/index.html` and `docs/verify.html`
+  - [x] `.github/workflows/ci.yml` matrix (Ubuntu Python 3.11 & 3.12 + judge path; Windows Python 3.12)
+- [x] All 4 quality gates green (`ruff check .`, `ruff format --check .`, `mypy --strict hangwatch`, `pytest --cov=hangwatch --cov-fail-under=90`), all files <= 250 lines, all functions <= 40 lines, zero `noqa`/`type: ignore`
 
-## Not Applicable / Out of Scope
+## Out of Scope / Environment Dependent
 
-- [ ] `README.md` / `docs/` (maintained separately)
-- [ ] Live QEMU SSH smoke test (mocked in unit tests; no live QNX VM running in this host session)
+- [ ] `target/`, `README.md`, `docs/*.md` (owned separately)
+- [ ] Live QEMU target `192.168.122.50` smoke test (depends on whether QEMU VM is running on the host)

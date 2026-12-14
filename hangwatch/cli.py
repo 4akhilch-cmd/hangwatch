@@ -116,35 +116,14 @@ def _acquire_snapshot(host: str | None, extras: _AnalyzeExtras) -> Snapshot:
     return load_snapshot(extras.folder)
 
 
-@app.command(context_settings=_EXTRA_CONTEXT)
-def analyze(
-    ctx: typer.Context,
-    host: Annotated[
-        str | None,
-        typer.Option("--host", help="Collect and analyze live diagnostics over SSH."),
-    ] = None,
-    binary: Annotated[
-        list[Path] | None,
-        typer.Option("--binary", help="ELF binary to check against buildfiles."),
-    ] = None,
-    html: Annotated[
-        Path | None,
-        typer.Option("--html", help="Write self-contained HTML report to this path."),
-    ] = None,
-    offline: Annotated[
-        bool,
-        typer.Option("--offline", help="Skip LLM calls and use deterministic explanations."),
-    ] = False,
+def _emit_analyze_outputs(
+    snapshot: Snapshot,
+    findings: list[Finding],
+    html: Path | None,
+    extras: _AnalyzeExtras,
+    offline: bool,
 ) -> None:
-    """Analyze a QNX diagnostic snapshot folder (or live --host) and report findings.
-
-    Usage: hangwatch analyze [FOLDER] [--host HOST] [--user USER] [--key KEY]
-           [--binary PATH]... [--html PATH] [--json PATH] [--offline] [--all]
-    """
-    extras = _parse_extra_options(list(ctx.args))
-    snapshot = _acquire_snapshot(host, extras)
-    config = RuleConfig(binaries=binary or [], include_all=extras.include_all)
-    findings = run_all(snapshot, config)
+    """Render terminal, optional HTML, and optional JSON outputs for ``analyze``."""
     mode, ai_text = explain_findings(snapshot, findings, offline=offline)
     text_opts = ReportOptions(
         mode=mode,
@@ -157,6 +136,24 @@ def analyze(
         _write_html(html, snapshot, findings, options=html_opts)
     if extras.json_out is not None:
         _write_json(extras.json_out, snapshot, findings)
+
+
+@app.command(context_settings=_EXTRA_CONTEXT)
+def analyze(
+    ctx: typer.Context,
+    host: Annotated[str | None, typer.Option("--host", help="Collect live over SSH.")] = None,
+    binary: Annotated[list[Path] | None, typer.Option("--binary", help="ELF binary.")] = None,
+    html: Annotated[Path | None, typer.Option("--html", help="HTML report path.")] = None,
+    offline: Annotated[bool, typer.Option("--offline", help="Skip LLM calls.")] = False,
+) -> None:
+    """Analyze a QNX diagnostic snapshot folder (or live --host) and report findings.
+
+    Also accepts: [FOLDER] [--user USER] [--key KEY] [--json PATH] [--all].
+    """
+    extras = _parse_extra_options(list(ctx.args))
+    snapshot = _acquire_snapshot(host, extras)
+    findings = run_all(snapshot, RuleConfig(binaries=binary or [], include_all=extras.include_all))
+    _emit_analyze_outputs(snapshot, findings, html, extras, offline)
     if any(finding.severity == "critical" for finding in findings):
         raise typer.Exit(code=_CRITICAL_EXIT_CODE)
 
