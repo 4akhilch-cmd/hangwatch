@@ -12,9 +12,15 @@ import typer
 
 from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
 from hangwatch.explain import explain_findings
-from hangwatch.model import Finding, RuleConfig, Snapshot
+from hangwatch.model import Finding, RuleConfig, Severity, Snapshot
 from hangwatch.report import ReportOptions, render_html_report, render_text_report
 from hangwatch.rules import run_all
+from hangwatch.verify import (
+    exceeds_fail_threshold,
+    render_verify_html,
+    render_verify_text,
+    verify_folders,
+)
 from hangwatch.watch import WatchConfig, watch_target
 
 app = typer.Typer(help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer.")
@@ -186,3 +192,45 @@ def watch(
         target=SshTarget(host=host, user=user), interval=interval, out_dir=out, once=once
     )
     watch_target(cfg)
+
+
+@app.command()
+def verify(
+    before_dir: Annotated[Path, typer.Argument(help="Capture folder before the fix.")],
+    after_dir: Annotated[Path, typer.Argument(help="Capture folder after the fix.")],
+    html: Annotated[
+        Path | None,
+        typer.Option("--html", help="Write before/after HTML verification report."),
+    ] = None,
+) -> None:
+    """Compare BEFORE and AFTER captures; exit 0 only if all critical/high issues are fixed."""
+    result = verify_folders(before_dir, after_dir)
+    render_verify_text(result)
+    if html is not None:
+        html.parent.mkdir(parents=True, exist_ok=True)
+        html.write_text(render_verify_html(result), encoding="utf-8")
+    if not result.passed:
+        raise typer.Exit(code=_CRITICAL_EXIT_CODE)
+
+
+@app.command()
+def check(
+    folder: Annotated[Path, typer.Argument(help="Capture folder to gate in CI.")],
+    fail_on: Annotated[
+        str,
+        typer.Option("--fail-on", help="Fail with exit 2 at/above: critical, high, or medium."),
+    ] = "high",
+) -> None:
+    """CI gate: exit 2 if any finding is at or above ``--fail-on`` severity."""
+    level = fail_on.strip().lower()
+    if level not in {"critical", "high", "medium"}:
+        typer.echo("Error: --fail-on must be one of critical, high, medium.", err=True)
+        raise typer.Exit(code=1)
+    severity_level: Severity = (
+        "critical" if level == "critical" else ("high" if level == "high" else "medium")
+    )
+    snapshot = load_snapshot(folder)
+    findings = run_all(snapshot, RuleConfig())
+    render_text_report(snapshot, findings, options=ReportOptions(mode="offline"))
+    if exceeds_fail_threshold(findings, severity_level):
+        raise typer.Exit(code=_CRITICAL_EXIT_CODE)
