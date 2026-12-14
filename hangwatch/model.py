@@ -93,6 +93,8 @@ class Finding:
     explanation: str
     fix: str
     pids: list[int] = field(default_factory=list)
+    persistence: str = ""
+    root_blocker: str = ""
 
 
 @dataclass
@@ -117,6 +119,8 @@ class Snapshot:
     build_entries: list[BuildEntry] = field(default_factory=list)
     ncpus: int = 1
     capture_time: str = ""
+    thread_snapshots: list[list[Thread]] = field(default_factory=list)
+    interval_s: float = 2.0
 
     def process_name_for_pid(self, pid: int) -> str:
         """Return the process name for ``pid`` from ``pidin`` threads, or fallback."""

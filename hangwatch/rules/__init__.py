@@ -1,21 +1,68 @@
-"""Rule runner combining all Hangwatch diagnostic checks."""
+"""Rule runner combining all Hangwatch diagnostic checks and multi-snapshot persistence."""
 
 from __future__ import annotations
 
-from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Snapshot
+from dataclasses import replace
+
+from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Severity, Snapshot, Thread
 from hangwatch.rules.buildfile import check_buildfiles
 from hangwatch.rules.cpu import check_cpu_hogs
 from hangwatch.rules.deadlock import check_deadlocks
 from hangwatch.rules.logs import check_logs
 from hangwatch.rules.starvation import check_starvation
 
+_DOWNGRADE: dict[Severity, Severity] = {
+    "critical": "high",
+    "high": "medium",
+    "medium": "low",
+    "low": "low",
+}
+_MIN_MULTI_FRAMES = 2
+
+
+def _frame_findings(snapshot: Snapshot, frame: list[Thread], cfg: RuleConfig) -> list[Finding]:
+    """Run thread-state rules on a single ``pidin`` frame."""
+    frame_snap = replace(snapshot, threads=frame)
+    return [*check_deadlocks(frame_snap), *check_starvation(frame_snap, cfg)]
+
+
+def _finding_key(finding: Finding) -> tuple[str, tuple[int, ...], str]:
+    """Stable identity key for tracking a finding across snapshots."""
+    return (finding.rule_id, tuple(sorted(finding.pids)), finding.title)
+
+
+def _evaluate_persistence(snapshot: Snapshot, cfg: RuleConfig) -> list[Finding]:
+    """Run thread-state rules across all frames and annotate persistence or downgrade transients."""
+    frames = snapshot.thread_snapshots
+    total = len(frames)
+    if total < _MIN_MULTI_FRAMES:
+        return [*check_deadlocks(snapshot), *check_starvation(snapshot, cfg)]
+
+    counts: dict[tuple[str, tuple[int, ...], str], int] = {}
+    latest: dict[tuple[str, tuple[int, ...], str], Finding] = {}
+    for frame in frames:
+        for finding in _frame_findings(snapshot, frame, cfg):
+            key = _finding_key(finding)
+            counts[key] = counts.get(key, 0) + 1
+            latest[key] = finding
+
+    span = round((total - 1) * snapshot.interval_s)
+    results: list[Finding] = []
+    for key, finding in latest.items():
+        seen = counts[key]
+        if seen == 1:
+            finding.severity = _DOWNGRADE[finding.severity]
+            finding.persistence = f"transient (1/{total} snapshots over {span} s)"
+        else:
+            finding.persistence = f"{seen}/{total} snapshots over {span} s"
+        results.append(finding)
+    return results
+
 
 def run_all(snapshot: Snapshot, config: RuleConfig | None = None) -> list[Finding]:
     """Run all diagnostic rules against ``snapshot`` and sort findings by severity."""
     cfg = config or RuleConfig()
-    findings: list[Finding] = []
-    findings.extend(check_deadlocks(snapshot))
-    findings.extend(check_starvation(snapshot, cfg))
+    findings = _evaluate_persistence(snapshot, cfg)
     findings.extend(check_cpu_hogs(snapshot, cfg))
     findings.extend(check_logs(snapshot, cfg))
     findings.extend(check_buildfiles(snapshot, cfg))

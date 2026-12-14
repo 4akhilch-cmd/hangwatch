@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any, Protocol
 
 import paramiko
 
-from hangwatch.model import BuildEntry, Snapshot, SystemInfo
+from hangwatch.model import BuildEntry, Snapshot, SystemInfo, Thread
 from hangwatch.parsers import (
     parse_buildfile,
     parse_hogs,
@@ -64,11 +65,31 @@ def _infer_capture_time(folder: Path, last_log_ts: str) -> str:
     return ""
 
 
+_INDEXED_PIDIN_RE = re.compile(r"^pidin_(\d+)\.txt$")
+
+
+def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
+    """Load ``pidin_1.txt..pidin_N.txt`` if present, else single ``pidin.txt``."""
+    indexed: list[tuple[int, Path]] = []
+    for path in folder.iterdir():
+        if not path.is_file():
+            continue
+        match = _INDEXED_PIDIN_RE.match(path.name)
+        if match:
+            indexed.append((int(match.group(1)), path))
+    if indexed:
+        indexed.sort(key=lambda item: item[0])
+        return [parse_pidin(_read_optional(path)) for _, path in indexed]
+    single = parse_pidin(_read_optional(folder / "pidin.txt"))
+    return [single] if single else []
+
+
 def load_snapshot(folder: Path) -> Snapshot:
     """Load and parse a QNX diagnostic capture folder into a :class:`Snapshot`."""
     info_text = _read_optional(folder / "pidin_info.txt")
     info = parse_pidin_info(info_text) if info_text else SystemInfo()
-    threads = parse_pidin(_read_optional(folder / "pidin.txt"))
+    thread_snapshots = _load_thread_snapshots(folder)
+    threads = thread_snapshots[-1] if thread_snapshots else []
     cpu, hogs_ncpus = parse_hogs(
         _read_optional(folder / "hogs.txt"),
         ncpus_hint=info.ncpus,
@@ -86,6 +107,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         build_entries=build_entries,
         ncpus=ncpus,
         capture_time=_infer_capture_time(folder, last_ts),
+        thread_snapshots=thread_snapshots,
     )
 
 

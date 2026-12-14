@@ -15,6 +15,7 @@ from hangwatch.explain import explain_findings
 from hangwatch.model import Finding, RuleConfig, Snapshot
 from hangwatch.report import ReportOptions, render_html_report, render_text_report
 from hangwatch.rules import run_all
+from hangwatch.watch import WatchConfig, watch_target
 
 app = typer.Typer(help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer.")
 
@@ -166,3 +167,22 @@ def collect(
         f"Collected {len(snapshot.threads)} threads and {len(snapshot.logs)} slog2 events "
         f"from {snapshot.source} into {out}"
     )
+
+
+@app.command()
+def watch(
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP address or hostname.")],
+    interval: Annotated[float, typer.Option("--interval", help="Poll interval in seconds.")] = 2.0,
+    out: Annotated[
+        Path, typer.Option("--out", help="Output directory for frozen incident bundles.")
+    ] = Path("incidents"),
+    once: Annotated[
+        bool, typer.Option("--once", help="Run a single poll and exit immediately.")
+    ] = False,
+    user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
+) -> None:
+    """Watch a live QNX target and freeze an incident bundle on persistent hangs."""
+    cfg = WatchConfig(
+        target=SshTarget(host=host, user=user), interval=interval, out_dir=out, once=once
+    )
+    watch_target(cfg)

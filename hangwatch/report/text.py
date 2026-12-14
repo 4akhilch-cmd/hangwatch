@@ -68,7 +68,11 @@ def _render_finding_details(console: Console, findings: list[Finding]) -> None:
     for finding in detailed:
         style = _SEVERITY_STYLE[finding.severity]
         evidence_lines = "\n".join(f"  {line}" for line in finding.evidence[:4])
+        persist_line = (
+            f"[bold]Persistence:[/bold] {finding.persistence}\n" if finding.persistence else ""
+        )
         body = (
+            f"{persist_line}"
             f"[bold]Explanation:[/bold] {finding.explanation}\n"
             f"[bold]Evidence:[/bold]\n{evidence_lines}\n"
             f"[bold]Fix:[/bold] {finding.fix}"

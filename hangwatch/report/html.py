@@ -135,12 +135,13 @@ def _render_findings(findings: list[Finding], show_all: bool) -> str:
         sev = finding.severity
         evidence_html = escape("\n".join(finding.evidence))
         pids_str = ", ".join(str(p) for p in finding.pids) or "n/a"
+        persist = f" | {escape(finding.persistence)}" if finding.persistence else ""
         cards.append(
             f'<article class="card card-{sev}">'
             f'<div><span class="badge b-{sev}">{sev.upper()}</span>'
             f"<strong>{escape(finding.title)}</strong> "
             f'<span class="meta">({escape(finding.rule_id)} | '
-            f"PIDs: {escape(pids_str)})</span></div>"
+            f"PIDs: {escape(pids_str)}{persist})</span></div>"
             f"<p>{escape(finding.explanation)}</p>"
             f"<pre>{evidence_html}</pre>"
             f"<p><strong>Recommended fix:</strong> {escape(finding.fix)}</p>"
