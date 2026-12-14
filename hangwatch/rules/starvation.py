@@ -58,6 +58,9 @@ def _make_starvation_finding(
     victim_label = victim.thread_name or Path(victim.process_name).name or victim.process_name
     hog_label = hog.thread_name or Path(hog.process_name).name or hog.process_name
     evidence = [victim.raw_line, hog.raw_line, *victim_logs[:_MAX_LOG_EVIDENCE]]
+    root_label = (
+        f"{Path(hog.process_name).name or hog.process_name}:{hog_label}({hog.pid}:{hog.tid})"
+    )
     return Finding(
         rule_id="starvation",
         severity="high",
@@ -70,7 +73,7 @@ def _make_starvation_finding(
             f"Thread '{victim_label}' (pid {victim.pid}, tid {victim.tid}) is READY at "
             f"priority {victim.prio}{victim.policy} while '{hog_label}' (pid {hog.pid}, "
             f"tid {hog.tid}) is RUNNING at higher priority {hog.prio}{hog.policy} "
-            f"consuming {hog_cpu.cpu_equiv:.2f} CPUs."
+            f"consuming {hog_cpu.cpu_equiv:.2f} CPUs; root blocker: {root_label}."
         ),
         fix=(
             "Lower the hog thread's priority below the control loop, switch it from "
@@ -80,6 +83,7 @@ def _make_starvation_finding(
             "the busy loop."
         ),
         pids=sorted({victim.pid, hog.pid}),
+        root_blocker=root_label,
     )
 
 

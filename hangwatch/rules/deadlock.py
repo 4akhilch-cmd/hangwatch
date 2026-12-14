@@ -95,7 +95,8 @@ def check_deadlocks(snapshot: Snapshot) -> list[Finding]:
                 evidence=_cycle_evidence(snapshot.threads, cycle_set),
                 explanation=(
                     "Both sides called MsgSend() before MsgReceive(), creating a circular "
-                    "SEND/REPLY wait-for dependency where neither process can make progress."
+                    "SEND/REPLY wait-for dependency where neither process can make progress; "
+                    f"root blocker: mutual cycle ({chain})."
                 ),
                 fix=(
                     "Serve each IPC channel in a dedicated MsgReceive() worker thread, use "
@@ -104,6 +105,7 @@ def check_deadlocks(snapshot: Snapshot) -> list[Finding]:
                     "call hierarchy."
                 ),
                 pids=cycle,
+                root_blocker=f"mutual cycle ({chain})",
             )
         )
     return findings

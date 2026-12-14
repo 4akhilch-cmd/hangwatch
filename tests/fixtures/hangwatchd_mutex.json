@@ -1,0 +1,50 @@
+{
+  "hangwatchd": 1,
+  "uptime_ms": 123456,
+  "ncpus": 2,
+  "threads": [
+    {
+      "pid": 204801,
+      "tid": 1,
+      "proc": "mutex_demo",
+      "thread": "mutex_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "JOIN",
+      "blocked_pid": 0,
+      "blocked_tid": 2,
+      "mutex_owner_tid": 0
+    },
+    {
+      "pid": 204801,
+      "tid": 2,
+      "proc": "mutex_demo",
+      "thread": "worker_a",
+      "prio": 10,
+      "policy": "r",
+      "state": "MUTEX",
+      "blocked_pid": 204801,
+      "blocked_tid": 0,
+      "mutex_owner_tid": 3
+    },
+    {
+      "pid": 204801,
+      "tid": 3,
+      "proc": "mutex_demo",
+      "thread": "worker_b",
+      "prio": 10,
+      "policy": "r",
+      "state": "MUTEX",
+      "blocked_pid": 204801,
+      "blocked_tid": 0,
+      "mutex_owner_tid": 2
+    }
+  ],
+  "cycles": [
+    {
+      "kind": "mutex",
+      "members": [[204801, 2], [204801, 3]],
+      "seen": 6
+    }
+  ]
+}

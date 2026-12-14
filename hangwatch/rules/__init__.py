@@ -9,6 +9,8 @@ from hangwatch.rules.buildfile import check_buildfiles
 from hangwatch.rules.cpu import check_cpu_hogs
 from hangwatch.rules.deadlock import check_deadlocks
 from hangwatch.rules.logs import check_logs
+from hangwatch.rules.mutex import check_mutex_deadlocks
+from hangwatch.rules.saturation import check_server_saturation
 from hangwatch.rules.starvation import check_starvation
 
 _DOWNGRADE: dict[Severity, Severity] = {
@@ -21,9 +23,14 @@ _MIN_MULTI_FRAMES = 2
 
 
 def _frame_findings(snapshot: Snapshot, frame: list[Thread], cfg: RuleConfig) -> list[Finding]:
-    """Run thread-state rules on a single ``pidin`` frame."""
+    """Run thread-state rules on a single thread snapshot frame."""
     frame_snap = replace(snapshot, threads=frame)
-    return [*check_deadlocks(frame_snap), *check_starvation(frame_snap, cfg)]
+    return [
+        *check_deadlocks(frame_snap),
+        *check_mutex_deadlocks(frame_snap),
+        *check_starvation(frame_snap, cfg),
+        *check_server_saturation(frame_snap),
+    ]
 
 
 def _finding_key(finding: Finding) -> tuple[str, tuple[int, ...], str]:
@@ -36,7 +43,12 @@ def _evaluate_persistence(snapshot: Snapshot, cfg: RuleConfig) -> list[Finding]:
     frames = snapshot.thread_snapshots
     total = len(frames)
     if total < _MIN_MULTI_FRAMES:
-        return [*check_deadlocks(snapshot), *check_starvation(snapshot, cfg)]
+        return [
+            *check_deadlocks(snapshot),
+            *check_mutex_deadlocks(snapshot),
+            *check_starvation(snapshot, cfg),
+            *check_server_saturation(snapshot),
+        ]
 
     counts: dict[tuple[str, tuple[int, ...], str], int] = {}
     latest: dict[tuple[str, tuple[int, ...], str], Finding] = {}

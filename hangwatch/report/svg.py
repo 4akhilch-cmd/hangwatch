@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from hangwatch.model import Snapshot
+from hangwatch.rules.blame import find_root_blockers
 from hangwatch.rules.deadlock import build_wait_for_graph, find_cycles
 
 _SVG_WIDTH = 760
@@ -105,16 +106,18 @@ def _render_nodes(
     nodes: list[int],
     positions: dict[int, tuple[float, float]],
     cycle_pids: set[int],
+    root_pids: set[int],
 ) -> list[str]:
-    """Render SVG process boxes with PID and deadlock status badges."""
+    """Render SVG process boxes with PID, deadlock, and root-blocker badges."""
     items: list[str] = []
     for pid in nodes:
         x, y = positions[pid]
         in_cycle = pid in cycle_pids
-        fill = "#2d1418" if in_cycle else "#1c2128"
-        stroke = "#f85149" if in_cycle else "#3b434d"
+        is_root = pid in root_pids and not in_cycle
+        fill = "#2d1418" if in_cycle else ("#2b1d12" if is_root else "#1c2128")
+        stroke = "#f85149" if in_cycle else ("#f0883e" if is_root else "#3b434d")
         label = escape(_short_name(snapshot.process_name_for_pid(pid)))
-        badge = "DEADLOCK" if in_cycle else "IPC"
+        badge = "DEADLOCK" if in_cycle else ("ROOT" if is_root else "IPC")
         items.append(
             f'<g><rect x="{x - _NODE_W / 2:.1f}" y="{y - _NODE_H / 2:.1f}" '
             f'width="{_NODE_W}" height="{_NODE_H}" rx="8" fill="{fill}" '
@@ -142,16 +145,17 @@ def render_wait_for_svg(snapshot: Snapshot) -> str:
         )
 
     cycle_pids = {pid for cycle in find_cycles(graph) for pid in cycle}
+    root_pids = find_root_blockers(snapshot)
     positions = _node_positions(nodes)
     parts = [
         f'<svg viewBox="0 0 {_SVG_WIDTH} {_SVG_HEIGHT}" width="100%" role="img" '
         'aria-label="IPC process wait-for graph">',
         "<title>IPC Process Wait-For Graph</title>",
         "<desc>Directed SEND and REPLY dependencies between QNX processes; "
-        "deadlock cycles are marked in red.</desc>",
+        "deadlock cycles are marked in red and root blockers in amber.</desc>",
         _render_defs(),
         *_render_edges(graph, positions, cycle_pids),
-        *_render_nodes(snapshot, nodes, positions, cycle_pids),
+        *_render_nodes(snapshot, nodes, positions, cycle_pids, root_pids),
         "</svg>",
     ]
     return "".join(parts)

@@ -18,7 +18,7 @@ SEVERITY_ORDER: dict[Severity, int] = {
 
 @dataclass(frozen=True)
 class Thread:
-    """Single thread entry parsed from ``pidin`` output."""
+    """Single thread entry parsed from ``pidin`` or ``hangwatchd`` JSON output."""
 
     pid: int
     tid: int
@@ -30,6 +30,17 @@ class Thread:
     blocked_raw: str
     blocked_int: int | None
     raw_line: str
+    blocked_tid: int | None = None
+    mutex_owner_tid: int | None = None
+
+
+@dataclass(frozen=True)
+class DaemonCycle:
+    """Cycle summary emitted by the on-target ``hangwatchd`` resource manager."""
+
+    kind: str
+    members: list[tuple[int, int]]
+    seen: int
 
 
 @dataclass(frozen=True)
@@ -121,6 +132,7 @@ class Snapshot:
     capture_time: str = ""
     thread_snapshots: list[list[Thread]] = field(default_factory=list)
     interval_s: float = 2.0
+    daemon_cycles: list[DaemonCycle] = field(default_factory=list)
 
     def process_name_for_pid(self, pid: int) -> str:
         """Return the process name for ``pid`` from ``pidin`` threads, or fallback."""

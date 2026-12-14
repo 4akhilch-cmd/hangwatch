@@ -10,9 +10,10 @@ from typing import Any, Protocol
 
 import paramiko
 
-from hangwatch.model import BuildEntry, Snapshot, SystemInfo, Thread
+from hangwatch.model import BuildEntry, DaemonCycle, Snapshot, SystemInfo, Thread
 from hangwatch.parsers import (
     parse_buildfile,
+    parse_hangwatchd,
     parse_hogs,
     parse_pidin,
     parse_pidin_info,
@@ -66,6 +67,30 @@ def _infer_capture_time(folder: Path, last_log_ts: str) -> str:
 
 
 _INDEXED_PIDIN_RE = re.compile(r"^pidin_(\d+)\.txt$")
+_INDEXED_DAEMON_RE = re.compile(r"^hangwatch_(\d+)\.json$")
+
+
+def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[DaemonCycle], int]:
+    """Load ``hangwatch_1.json..N`` or ``hangwatch.json`` if present."""
+    indexed: list[tuple[int, Path]] = []
+    for path in folder.iterdir():
+        if not path.is_file():
+            continue
+        match = _INDEXED_DAEMON_RE.match(path.name)
+        if match:
+            indexed.append((int(match.group(1)), path))
+    paths = [p for _, p in sorted(indexed)] if indexed else [folder / "hangwatch.json"]
+    frames: list[list[Thread]] = []
+    cycles: list[DaemonCycle] = []
+    ncpus = 1
+    for path in paths:
+        parsed = parse_hangwatchd(_read_optional(path))
+        if parsed is None:
+            continue
+        frames.append(parsed.threads)
+        cycles = parsed.cycles
+        ncpus = max(ncpus, parsed.ncpus)
+    return frames, cycles, ncpus
 
 
 def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
@@ -88,15 +113,16 @@ def load_snapshot(folder: Path) -> Snapshot:
     """Load and parse a QNX diagnostic capture folder into a :class:`Snapshot`."""
     info_text = _read_optional(folder / "pidin_info.txt")
     info = parse_pidin_info(info_text) if info_text else SystemInfo()
-    thread_snapshots = _load_thread_snapshots(folder)
+    daemon_frames, daemon_cycles, daemon_ncpus = _load_daemon_snapshots(folder)
+    thread_snapshots = daemon_frames if daemon_frames else _load_thread_snapshots(folder)
     threads = thread_snapshots[-1] if thread_snapshots else []
     cpu, hogs_ncpus = parse_hogs(
         _read_optional(folder / "hogs.txt"),
-        ncpus_hint=info.ncpus,
+        ncpus_hint=max(info.ncpus, daemon_ncpus),
     )
     logs = parse_slog2(_read_optional(folder / "slog2info.txt"))
     build_entries = _load_buildfiles(folder)
-    ncpus = max(info.ncpus, hogs_ncpus)
+    ncpus = max(info.ncpus, hogs_ncpus, daemon_ncpus)
     last_ts = logs[-1].timestamp if logs else ""
     return Snapshot(
         source=str(folder),
@@ -108,6 +134,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         ncpus=ncpus,
         capture_time=_infer_capture_time(folder, last_ts),
         thread_snapshots=thread_snapshots,
+        daemon_cycles=daemon_cycles,
     )
 
 

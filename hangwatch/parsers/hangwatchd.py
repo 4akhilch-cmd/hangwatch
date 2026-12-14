@@ -1,0 +1,93 @@
+"""Parser for on-target ``hangwatchd`` JSON snapshots (``/dev/hangwatch/snapshot``)."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from hangwatch.model import DaemonCycle, Thread
+
+
+@dataclass(frozen=True)
+class DaemonSnapshot:
+    """Parsed payload from a ``hangwatchd`` JSON document."""
+
+    uptime_ms: int
+    ncpus: int
+    threads: list[Thread]
+    cycles: list[DaemonCycle]
+
+
+def _parse_thread(item: dict[str, Any]) -> Thread:
+    """Convert one ``hangwatchd`` thread dict into a :class:`Thread`."""
+    pid = int(item["pid"])
+    tid = int(item["tid"])
+    proc = str(item.get("proc", ""))
+    tname = str(item.get("thread", ""))
+    prio = int(item.get("prio", 0))
+    policy = str(item.get("policy", "")).lower()
+    state = str(item.get("state", ""))
+    blocked_pid = int(item.get("blocked_pid", 0))
+    blocked_tid = int(item.get("blocked_tid", 0))
+    mutex_owner_tid = int(item.get("mutex_owner_tid", 0))
+    blocked_int = blocked_pid if blocked_pid > 0 else None
+    blocked_raw = (
+        f"mutex_owner={mutex_owner_tid}"
+        if state == "MUTEX" and mutex_owner_tid > 0
+        else (str(blocked_pid) if blocked_pid > 0 else "")
+    )
+    raw_line = (
+        f"{pid:8d} {tid:3d} {proc:<28s} {tname:<20s} "
+        f"{prio:>3d}{policy:<1s} {state:<14s} {blocked_raw}"
+    ).rstrip()
+    return Thread(
+        pid=pid,
+        tid=tid,
+        process_name=proc,
+        thread_name=tname,
+        prio=prio,
+        policy=policy,
+        state=state,
+        blocked_raw=blocked_raw,
+        blocked_int=blocked_int,
+        raw_line=raw_line,
+        blocked_tid=blocked_tid if blocked_tid > 0 else None,
+        mutex_owner_tid=mutex_owner_tid if mutex_owner_tid > 0 else None,
+    )
+
+
+_PAIR_LEN = 2
+
+
+def _parse_cycle(item: dict[str, Any]) -> DaemonCycle:
+    """Convert one ``hangwatchd`` cycle dict into a :class:`DaemonCycle`."""
+    raw_members = item.get("members", [])
+    members = [(int(pair[0]), int(pair[1])) for pair in raw_members if len(pair) >= _PAIR_LEN]
+    return DaemonCycle(
+        kind=str(item.get("kind", "ipc")),
+        members=members,
+        seen=int(item.get("seen", 1)),
+    )
+
+
+def parse_hangwatchd(text: str) -> DaemonSnapshot | None:
+    """Parse ``hangwatch.json`` text into a :class:`DaemonSnapshot`, or ``None`` if invalid."""
+    if not text.strip():
+        return None
+    try:
+        data: Any = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or "threads" not in data:
+        return None
+    raw_threads = data.get("threads", [])
+    raw_cycles = data.get("cycles", [])
+    threads = [_parse_thread(item) for item in raw_threads if isinstance(item, dict)]
+    cycles = [_parse_cycle(item) for item in raw_cycles if isinstance(item, dict)]
+    return DaemonSnapshot(
+        uptime_ms=int(data.get("uptime_ms", 0)),
+        ncpus=max(1, int(data.get("ncpus", 1))),
+        threads=threads,
+        cycles=cycles,
+    )
