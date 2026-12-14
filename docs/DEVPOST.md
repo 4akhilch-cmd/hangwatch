@@ -11,7 +11,7 @@ In automotive and robotics software the bugs that hurt most are not crashes. The
 
 ## What it does
 QNX Lens connects to a QNX 8.0 target over SSH (or reads saved captures), collects `pidin`, `hogs`, `slog2info`, `pidin info` and the image buildfiles, and:
-- **Finds message-passing deadlocks.** It builds a wait-for graph from threads in `SEND`/`REPLY` state and the pid they are blocked on, and reports every cycle. Normal client→server chains are not flagged.
+- **Finds message-passing deadlocks.** It builds a wait-for graph from threads in `SEND`/`REPLY` state and the pid they are blocked on, and reports every cycle. Normal clientâ†’server chains are not flagged.
 - **Finds priority starvation.** A thread stuck `READY` at a low priority while a higher-priority thread of a process using a full CPU is `RUNNING`, confirmed by deadline-miss lines in `slog2`.
 - **Finds CPU hogs, log storms and error messages.**
 - **Checks the image buildfile.** It reads `DT_NEEDED` from your QNX ELF binaries and flags any shared library missing from the buildfiles, before you flash the image.
@@ -44,11 +44,11 @@ QNX Lens connects to a QNX 8.0 target over SSH (or reads saved captures), collec
 - Multiple snapshots over time to measure how long each thread has been blocked.
 - Mutex and condvar deadlocks (`MUTEX`/`CONDVAR` states with owner threads).
 - Tracelogger (`kev`) import for exact event timelines.
-- An adaptive partitioning (`aps`) budget suggestion for starved control loops.
+- A `SCHED_SPORADIC` budget suggestion for starved control loops (adaptive partitioning is discontinued in QNX 8.0).
 - A CI mode for automotive and robotics teams: run QNX Lens against a test rig after every build and fail the pipeline on a critical finding (the CLI already exits non-zero).
 
 ## Where to find the QNX connection
 See the README section "Where to find the QNX connection": `target/src/deadlock_demo.c`, `target/src/hog_demo.c`, `target/qnxlens_demo.build`, `target/build.sh` (qcc), `target/rebuild_vm.sh` (mkqnximage), `qnx_lens/parsers/` (pidin, hogs, slog2info, buildfile, ELF), `qnx_lens/rules/`, and the real QNX 8.0 captures in `samples/`.
 
 ## Build and run
-QNX SDP 8.0 · target: QEMU x86_64 (mkqnximage) · toolchain: qcc (gcc_ntox86_64) from SDP 8.0 · host: Windows 11 + WSL2 Ubuntu 24.04. Step-by-step instructions are in the README.
+QNX SDP 8.0 Â· target: QEMU x86_64 (mkqnximage) Â· toolchain: qcc (gcc_ntox86_64) from SDP 8.0 Â· host: Windows 11 + WSL2 Ubuntu 24.04. Step-by-step instructions are in the README.

@@ -18,11 +18,13 @@ QNX Lens is a host-side diagnostics tool for QNX 8.0 developers. It collects `pi
 
 On a real-time system the scariest bugs are not crashes. They are threads that silently stop making progress: two services that `MsgSend()` to each other and wait forever, or a high-priority thread that starves a control loop so it misses every deadline. QNX already exposes everything you need to see this (`pidin` states and blocked-on pids, `hogs`, `slog2`), but reading it under pressure takes expertise. QNX Lens does that reading for you, in seconds, and shows the evidence.
 
+**First responder, not a trace lab.** Kernel-trace tools (tracelogger + Momentics System Profiler) give the deepest view, but they need an instrumented kernel, a capture plan and an expert. QNX Lens needs only what every QNX 8.0 image already has (`pidin`, `hogs`, `slog2info`) plus SSH, so it works on a test rig or a field unit in the first minute of an incident, and tells you whether a trace is even needed.
+
 ## What it detects
 
 | Rule | Severity | How |
 |---|---|---|
-| **Message-passing deadlock** | critical | Builds a wait-for graph from threads in `SEND`/`REPLY` state and the pid they are blocked on; reports every cycle. Ordinary client→server `REPLY` chains are not flagged. |
+| **Message-passing deadlock** | critical | Builds a wait-for graph from threads in `SEND`/`REPLY` state and the pid they are blocked on; reports every cycle. Ordinary clientâ†’server `REPLY` chains are not flagged. |
 | **Priority starvation** | high | A thread sits `READY` at priority *p* while a higher-priority thread of a process using about a full CPU is `RUNNING`; confirmed with deadline/overrun lines from `slog2`. |
 | **CPU hog** | medium | `hogs` usage converted to CPU-equivalents (uses the CPU count from `pidin info`). |
 | **Log storms and errors** | low/medium | Repeated `slog2` messages (numbers normalised) and error-like messages. |
@@ -37,14 +39,14 @@ flowchart LR
     subgraph T["QNX 8.0 target (QEMU x86_64)"]
         D1["deadlock_demo a/b<br/>MsgSend cycle"]
         D2["hog_demo<br/>FIFO 60 vs RR 10"]
-        CMD["pidin · hogs · slog2info · pidin info"]
+        CMD["pidin Â· hogs Â· slog2info Â· pidin info"]
     end
     subgraph H["Host: QNX Lens (Python)"]
         C["collect.py<br/>SSH (paramiko) or folder"]
-        P["parsers<br/>pidin · hogs · slog2 · buildfile · ELF"]
-        R["rules<br/>deadlock · starvation · cpu · logs · buildfile"]
+        P["parsers<br/>pidin Â· hogs Â· slog2 Â· buildfile Â· ELF"]
+        R["rules<br/>deadlock Â· starvation Â· cpu Â· logs Â· buildfile"]
         E["explain.py<br/>LLM or offline"]
-        O["reports<br/>terminal · HTML · JSON"]
+        O["reports<br/>terminal Â· HTML Â· JSON"]
     end
     B["*.build files +<br/>qcc binaries"]
     CMD -- SSH --> C
@@ -77,7 +79,7 @@ Tested on Windows 11 + WSL2 Ubuntu 24.04. A native Ubuntu host works the same wa
    sudo apt install qemu-system-x86 qemu-utils bridge-utils net-tools libvirt-daemon-system libvirt-clients build-essential python3-venv
    ```
    `libvirt` provides the `virbr0` bridge with DHCP that `mkqnximage` uses for QEMU networking.
-3. **Install SDP 8.0** with the QNX Software Center (Linux host installer `qnx-setup-2.0.4-…-linux.run`), into `~/qnx800`. Command-line form:
+3. **Install SDP 8.0** with the QNX Software Center (Linux host installer `qnx-setup-2.0.4-â€¦-linux.run`), into `~/qnx800`. Command-line form:
    ```bash
    qnxsoftwarecenter_clt -myqnx.user <email> -myqnx.password <pw> -syncLicenseKeys
    qnxsoftwarecenter_clt -myqnx.user <email> -myqnx.password <pw> -activateAll
@@ -138,7 +140,7 @@ CI runs the same gates on every push (GitHub Actions).
 
 - `pidin` is a snapshot: a long `SEND` block is visible, its duration is not. Next: sample several snapshots and report how long each block lasted.
 - Mutex deadlocks (`MUTEX` state, owner from `pidin` mutex info) and condvar waits are the next rules.
-- Planned: tracelogger (`kev`) import for exact timelines, and an adaptive partitioning (`aps`) budget suggestion.
+- Planned: tracelogger (`kev`) import for exact timelines, and a `SCHED_SPORADIC` budget suggestion for starved control loops (APS is discontinued in QNX 8.0).
 
 ## Licence
 
