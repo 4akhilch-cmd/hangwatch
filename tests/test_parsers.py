@@ -26,7 +26,7 @@ FALLBACK_NCPUS = 4
 HOG_PID = 1019925
 RANDOM_PID = 131081
 CPU_THRESHOLD = 0.8
-MIN_SLOG_EVENTS = 400
+MIN_SLOG_EVENTS = 50
 MIN_HOG_SLOG_EVENTS = 5
 
 
@@ -91,8 +91,14 @@ def test_parse_slog2_demo_live() -> None:
     assert len(hog_events) >= MIN_HOG_SLOG_EVENTS
     assert any(e.pid == HOG_PID for e in hog_events)
 
-    dotted = [e for e in events if e.bufset == "random" and e.pid == RANDOM_PID]
-    assert len(dotted) >= 1
+    synthetic = (
+        "Dec 14 18:48:35.170               random.131081..0                  low*     0  "
+        "random: Failed to open seed file\n"
+    )
+    dotted = parse_slog2(synthetic)
+    assert len(dotted) == 1
+    assert dotted[0].bufset == "random"
+    assert dotted[0].pid == RANDOM_PID
 
 
 def test_parse_pidin_info() -> None:

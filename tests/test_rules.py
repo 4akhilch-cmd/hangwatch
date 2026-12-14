@@ -81,12 +81,11 @@ def test_rules_on_demo_live() -> None:
     assert deadline_logs[0].severity == "medium"
 
 
-def test_rules_on_healthy_zero_critical_or_high() -> None:
-    """healthy capture must yield zero critical and zero high findings."""
+def test_rules_on_healthy_zero_findings() -> None:
+    """Sanitized healthy capture must yield zero findings."""
     snapshot = _load_sample(HEALTHY_DIR)
     findings = run_all(snapshot, RuleConfig())
-    severe = [f for f in findings if f.severity in {"critical", "high"}]
-    assert severe == []
+    assert findings == []
 
 
 def test_reply_chain_without_cycle_not_reported() -> None:

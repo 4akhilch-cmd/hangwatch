@@ -1,6 +1,0 @@
-# QNX Lens demo payload: system-partition buildfile snippet for mkqnximage
-# (installed as local/snippets/system_files.custom by target/build.sh).
-# Paths on the right are relative to the mkqnximage VM directory.
-[uid=0 gid=0 perms=0755] bin/deadlock_demo=local/lens/deadlock_demo
-[uid=0 gid=0 perms=0755] bin/hog_demo=local/lens/hog_demo
-[uid=0 gid=0 perms=0755] bin/lens_bugs.sh=local/lens/lens_bugs.sh
