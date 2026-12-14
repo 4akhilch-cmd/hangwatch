@@ -1,9 +1,13 @@
-"""Snapshot collection from a local capture directory."""
+"""Snapshot collection from a local capture folder or a live QNX target over SSH."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, Protocol
+
+import paramiko
 
 from qnx_lens.model import BuildEntry, Snapshot, SystemInfo
 from qnx_lens.parsers import (
@@ -13,6 +17,24 @@ from qnx_lens.parsers import (
     parse_pidin_info,
     parse_slog2,
 )
+
+REMOTE_COMMANDS: dict[str, str] = {
+    "pidin.txt": 'pidin -F "%a %b %28n %h %p %J %B"',
+    "hogs.txt": "hogs -i 3 -s 2",
+    "slog2info.txt": "slog2info",
+    "pidin_info.txt": "pidin info",
+}
+
+
+@dataclass(frozen=True)
+class SshTarget:
+    """Connection parameters for collecting diagnostics from a QNX target over SSH."""
+
+    host: str
+    user: str = "root"
+    key: Path | None = None
+    port: int = 22
+    timeout: float = 10.0
 
 
 def _read_optional(path: Path) -> str:
@@ -65,3 +87,57 @@ def load_snapshot(folder: Path) -> Snapshot:
         ncpus=ncpus,
         capture_time=_infer_capture_time(folder, last_ts),
     )
+
+
+class SshClientProtocol(Protocol):
+    """Minimal SSH client interface satisfied by ``paramiko.SSHClient`` and test doubles."""
+
+    def set_missing_host_key_policy(self, policy: Any) -> None:
+        """Configure host key policy."""
+
+    def connect(self, hostname: str, **kwargs: Any) -> None:
+        """Open an SSH session."""
+
+    def exec_command(self, command: str) -> tuple[Any, Any, Any]:
+        """Run a remote command and return ``(stdin, stdout, stderr)``."""
+
+    def close(self) -> None:
+        """Close the SSH connection."""
+
+
+def _run_remote_command(
+    client: SshClientProtocol | paramiko.SSHClient,
+    command: str,
+) -> str:
+    """Execute ``command`` on an open SSH client and return decoded stdout."""
+    _, stdout, _ = client.exec_command(command)
+    raw_bytes: bytes = stdout.read()
+    return raw_bytes.decode("utf-8", errors="replace")
+
+
+def collect_ssh(
+    target: SshTarget,
+    out_dir: Path,
+    client: SshClientProtocol | None = None,
+) -> Snapshot:
+    """Capture QNX diagnostics over SSH into ``out_dir`` and return a :class:`Snapshot`."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ssh = client if client is not None else paramiko.SSHClient()
+    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    key_path = str(target.key.expanduser()) if target.key is not None else None
+    try:
+        ssh.connect(
+            hostname=target.host,
+            port=target.port,
+            username=target.user,
+            key_filename=key_path,
+            timeout=target.timeout,
+        )
+        for filename, command in REMOTE_COMMANDS.items():
+            output = _run_remote_command(ssh, command)
+            (out_dir / filename).write_text(output, encoding="utf-8")
+    finally:
+        ssh.close()
+    snapshot = load_snapshot(out_dir)
+    snapshot.source = f"{target.user}@{target.host}"
+    return snapshot
