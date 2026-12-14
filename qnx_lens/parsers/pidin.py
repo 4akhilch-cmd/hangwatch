@@ -1,0 +1,98 @@
+"""Parser for QNX ``pidin -F "%a %b %28n %h %p %J %B"`` output."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from qnx_lens.model import Thread
+
+_PRIO_RE = re.compile(r"^(\d+)([A-Za-z]?)$")
+
+
+@dataclass(frozen=True)
+class _Columns:
+    """Column start offsets derived from the ``pidin`` header line."""
+
+    pid_end: int
+    tid_end: int
+    name_start: int
+    thread_start: int
+    prio_start: int
+    state_start: int
+    blocked_start: int
+
+
+def _parse_header(header: str) -> _Columns:
+    """Locate column boundaries from the ``pidin`` header."""
+    pid_pos = header.index("pid")
+    tid_pos = header.index("tid")
+    return _Columns(
+        pid_end=pid_pos + len("pid"),
+        tid_end=tid_pos + len("tid"),
+        name_start=header.index("name"),
+        thread_start=header.index("thread name"),
+        prio_start=header.index("prio"),
+        state_start=header.index("STATE"),
+        blocked_start=header.index("Blocked"),
+    )
+
+
+def _parse_prio(raw: str) -> tuple[int, str]:
+    """Split a priority token like ``60f`` or ``255i`` into ``(prio, policy)``."""
+    match = _PRIO_RE.match(raw.strip())
+    if not match:
+        return 0, ""
+    return int(match.group(1)), match.group(2).lower()
+
+
+def _parse_blocked_int(raw: str) -> int | None:
+    """Parse ``Blocked`` as an integer when it is a plain decimal pid/tid."""
+    token = raw.strip()
+    if token.isdigit():
+        return int(token)
+    return None
+
+
+def _parse_row(line: str, cols: _Columns) -> Thread | None:
+    """Parse a single ``pidin`` data row using header column positions."""
+    pid_str = line[: cols.pid_end].strip()
+    tid_str = line[cols.pid_end : cols.tid_end].strip()
+    if not pid_str.isdigit() or not tid_str.isdigit():
+        return None
+    prio_raw = line[cols.prio_start : cols.state_start].strip()
+    prio, policy = _parse_prio(prio_raw)
+    blocked_raw = line[cols.blocked_start :].strip()
+    return Thread(
+        pid=int(pid_str),
+        tid=int(tid_str),
+        process_name=line[cols.name_start : cols.thread_start].strip(),
+        thread_name=line[cols.thread_start : cols.prio_start].strip(),
+        prio=prio,
+        policy=policy,
+        state=line[cols.state_start : cols.blocked_start].strip(),
+        blocked_raw=blocked_raw,
+        blocked_int=_parse_blocked_int(blocked_raw),
+        raw_line=line.rstrip(),
+    )
+
+
+def parse_pidin(text: str) -> list[Thread]:
+    """Parse ``pidin`` output into a list of :class:`Thread` records."""
+    lines = text.splitlines()
+    header_idx: int | None = None
+    for idx, line in enumerate(lines):
+        if "pid" in line and "STATE" in line and "Blocked" in line:
+            header_idx = idx
+            break
+    if header_idx is None:
+        return []
+    cols = _parse_header(lines[header_idx])
+    threads: list[Thread] = []
+    for line in lines[header_idx + 1 :]:
+        if not line.strip():
+            continue
+        thread = _parse_row(line, cols)
+        if thread is not None:
+            threads.append(thread)
+    return threads
