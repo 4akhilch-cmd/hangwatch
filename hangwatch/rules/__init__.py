@@ -1,13 +1,13 @@
-"""Rule runner combining all QNX Lens diagnostic checks."""
+"""Rule runner combining all Hangwatch diagnostic checks."""
 
 from __future__ import annotations
 
-from qnx_lens.model import SEVERITY_ORDER, Finding, RuleConfig, Snapshot
-from qnx_lens.rules.buildfile import check_buildfiles
-from qnx_lens.rules.cpu import check_cpu_hogs
-from qnx_lens.rules.deadlock import check_deadlocks
-from qnx_lens.rules.logs import check_logs
-from qnx_lens.rules.starvation import check_starvation
+from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Snapshot
+from hangwatch.rules.buildfile import check_buildfiles
+from hangwatch.rules.cpu import check_cpu_hogs
+from hangwatch.rules.deadlock import check_deadlocks
+from hangwatch.rules.logs import check_logs
+from hangwatch.rules.starvation import check_starvation
 
 
 def run_all(snapshot: Snapshot, config: RuleConfig | None = None) -> list[Finding]:

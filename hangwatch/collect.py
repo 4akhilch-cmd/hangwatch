@@ -9,8 +9,8 @@ from typing import Any, Protocol
 
 import paramiko
 
-from qnx_lens.model import BuildEntry, Snapshot, SystemInfo
-from qnx_lens.parsers import (
+from hangwatch.model import BuildEntry, Snapshot, SystemInfo
+from hangwatch.parsers import (
     parse_buildfile,
     parse_hogs,
     parse_pidin,

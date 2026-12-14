@@ -1,4 +1,4 @@
-"""Core data models for QNX Lens snapshots and diagnostic findings."""
+"""Core data models for Hangwatch snapshots and diagnostic findings."""
 
 from __future__ import annotations
 
@@ -102,6 +102,7 @@ class RuleConfig:
     cpu_threshold: float = 0.8
     log_repeat_threshold: int = 5
     binaries: list[Path] = field(default_factory=list)
+    include_all: bool = False
 
 
 @dataclass
@@ -126,3 +127,8 @@ class Snapshot:
             if proc.pid == pid and not proc.is_idle:
                 return proc.name
         return f"pid:{pid}"
+
+    def process_basename_for_pid(self, pid: int) -> str:
+        """Return the process basename for ``pid`` for concise finding titles."""
+        full = self.process_name_for_pid(pid)
+        return Path(full).name or full

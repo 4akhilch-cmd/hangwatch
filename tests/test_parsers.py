@@ -1,10 +1,10 @@
-"""Tests for all QNX Lens parsers against real QNX 8.0 captures."""
+"""Tests for all Hangwatch parsers against real QNX 8.0 captures."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from qnx_lens.parsers import (
+from hangwatch.parsers import (
     parse_buildfile,
     parse_elf_needed,
     parse_hogs,

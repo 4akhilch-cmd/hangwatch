@@ -10,12 +10,12 @@ from pathlib import Path
 from rich.console import Console
 from typer.testing import CliRunner
 
-from qnx_lens.cli import app
-from qnx_lens.collect import load_snapshot
-from qnx_lens.model import Snapshot
-from qnx_lens.report import render_html_report, render_text_report
-from qnx_lens.report.svg import render_wait_for_svg
-from qnx_lens.rules import run_all
+from hangwatch.cli import app
+from hangwatch.collect import load_snapshot
+from hangwatch.model import Snapshot
+from hangwatch.report import ReportOptions, build_verdict, render_html_report, render_text_report
+from hangwatch.report.svg import render_wait_for_svg
+from hangwatch.rules import run_all
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"
@@ -24,17 +24,34 @@ HEALTHY_DIR = ROOT / "samples" / "healthy"
 CRITICAL_EXIT = 2
 
 
-def test_html_report_contains_svg_and_findings() -> None:
-    """HTML report includes inline SVG wait-for graph and all finding titles."""
+def test_html_report_hero_graph_first_and_verdict() -> None:
+    """HTML report places verdict and inline SVG wait-for graph above findings."""
     snapshot = load_snapshot(DEMO_DIR)
     findings = run_all(snapshot)
-    html = render_html_report(snapshot, findings, mode="offline")
+    verdict = build_verdict(findings)
+    assert "2 processes are deadlocked" in verdict
+    assert "1 control thread is starved" in verdict
+
+    html = render_html_report(snapshot, findings, options=ReportOptions(mode="offline"))
+    assert "Hangwatch Report" in html
     assert "<svg" in html
-    assert "IPC Process Wait-For Graph" in html
     assert "DEADLOCK" in html
+    assert html.index("<svg") < html.index("<h2>Findings")
+    assert verdict in html
     for finding in findings:
-        assert escape(finding.title) in html
+        if finding.severity != "low":
+            assert escape(finding.title) in html
     assert "QNX 8.0.0" in html
+
+
+def test_no_aps_mentions_in_findings() -> None:
+    """No finding explanation or fix may reference discontinued QNX APS."""
+    snapshot = load_snapshot(DEMO_DIR)
+    for finding in run_all(snapshot):
+        combined = f"{finding.title} {finding.explanation} {finding.fix}".lower()
+        assert "adaptive partitioning" not in combined
+        assert " aps" not in combined
+        assert "(aps)" not in combined
 
 
 def test_empty_snapshot_reports() -> None:
@@ -42,20 +59,22 @@ def test_empty_snapshot_reports() -> None:
     snapshot = Snapshot(source="empty")
     svg = render_wait_for_svg(snapshot)
     assert "No active SEND/REPLY" in svg
-    html = render_html_report(snapshot, [], mode="offline", ai_explanation="Summary text")
+    opts = ReportOptions(mode="offline", ai_explanation="Summary text")
+    html = render_html_report(snapshot, [], options=opts)
     assert "No diagnostic issues detected" in html
+    assert "No hangs, deadlocks, or thread starvation detected." in html
     assert "Summary text" in html
 
     buf = StringIO()
     console = Console(file=buf, force_terminal=False)
-    render_text_report(snapshot, [], mode="offline", ai_explanation="Summary", console=console)
+    render_text_report(snapshot, [], options=opts, console=console)
     output = buf.getvalue()
     assert "No diagnostic issues detected" in output
-    assert "Summary" in output
+    assert "Summary text" in output
 
 
 def test_cli_analyze_demo_live_and_outputs(tmp_path: Path) -> None:
-    """CLI analyze on demo_live exits 2 and writes HTML + JSON reports."""
+    """CLI analyze on demo_live exits 2, uses basenames, and writes HTML + JSON reports."""
     runner = CliRunner()
     html_path = tmp_path / "demo.html"
     json_path = tmp_path / "demo.json"
@@ -80,14 +99,17 @@ def test_cli_analyze_demo_live_and_outputs(tmp_path: Path) -> None:
     assert "<svg" in html_path.read_text(encoding="utf-8")
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     assert payload["release"] == "8.0.0"
-    assert any(f["rule_id"] == "deadlock" for f in payload["findings"])
+    deadlock = next(f for f in payload["findings"] if f["rule_id"] == "deadlock")
+    assert "deadlock_demo(1019906) <-> deadlock_demo(1019918)" in deadlock["title"]
 
 
-def test_cli_analyze_healthy_exits_zero() -> None:
-    """CLI analyze on healthy sample exits 0."""
+def test_cli_analyze_healthy_and_all_flag() -> None:
+    """CLI analyze on healthy sample exits 0; --all includes low-severity notes."""
     runner = CliRunner()
     result = runner.invoke(app, ["analyze", str(HEALTHY_DIR), "--offline"])
     assert result.exit_code == 0
+    result_all = runner.invoke(app, ["analyze", str(HEALTHY_DIR), "--offline", "--all"])
+    assert result_all.exit_code == 0
 
 
 def test_cli_analyze_missing_folder_exits_one(tmp_path: Path) -> None:

@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "qnx-lens"
-version = "0.1.0"
-description = "QNX Neutrino 8.0 diagnostic analyzer for IPC deadlocks, thread starvation, CPU hogs, logs, and buildfiles"
+name = "hangwatch"
+version = "0.2.0"
+description = "Hangwatch: catches QNX 8.0 hangs live, explains them, and proves the fix on the real target"
 readme = "LICENSE"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
@@ -29,10 +29,10 @@ dev = [
 ]
 
 [project.scripts]
-qnx-lens = "qnx_lens.cli:app"
+hangwatch = "hangwatch.cli:app"
 
 [tool.setuptools.packages.find]
-include = ["qnx_lens*"]
+include = ["hangwatch*"]
 
 [tool.ruff]
 target-version = "py311"

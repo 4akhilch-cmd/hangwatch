@@ -1,4 +1,4 @@
-"""Typer CLI entry point for ``qnx-lens``."""
+"""Typer CLI entry point for ``hangwatch``."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ from typing import Annotated
 
 import typer
 
-from qnx_lens.collect import SshTarget, collect_ssh, load_snapshot
-from qnx_lens.explain import explain_findings
-from qnx_lens.model import Finding, RuleConfig, Snapshot
-from qnx_lens.report import render_html_report, render_text_report
-from qnx_lens.rules import run_all
+from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
+from hangwatch.explain import explain_findings
+from hangwatch.model import Finding, RuleConfig, Snapshot
+from hangwatch.report import ReportOptions, render_html_report, render_text_report
+from hangwatch.rules import run_all
 
-app = typer.Typer(help="QNX Neutrino 8.0 diagnostic analyzer.")
+app = typer.Typer(help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer.")
 
 _CRITICAL_EXIT_CODE = 2
 _EXTRA_CONTEXT = {"allow_extra_args": True, "ignore_unknown_options": True}
@@ -31,21 +31,26 @@ class _AnalyzeExtras:
     user: str = "root"
     key: Path | None = None
     json_out: Path | None = None
+    include_all: bool = False
 
 
 @app.callback()
 def main() -> None:
-    """QNX Lens CLI root command."""
+    """Hangwatch CLI root command."""
 
 
 def _parse_extra_options(args: list[str]) -> _AnalyzeExtras:
-    """Parse optional folder argument and ``--user``, ``--key``, ``--json`` flags."""
+    """Parse optional folder argument and ``--user``, ``--key``, ``--json``, ``--all`` flags."""
     values: dict[str, str] = {}
     folder: Path | None = None
+    include_all = False
     idx = 0
     while idx < len(args):
         token = args[idx]
-        if "=" in token and token.startswith("--"):
+        if token == "--all":
+            include_all = True
+            idx += 1
+        elif "=" in token and token.startswith("--"):
             opt, val = token.split("=", 1)
             values[opt] = val
             idx += 1
@@ -63,6 +68,7 @@ def _parse_extra_options(args: list[str]) -> _AnalyzeExtras:
         user=values.get("--user", "root"),
         key=Path(values["--key"]) if "--key" in values else None,
         json_out=Path(values["--json"]) if "--json" in values else None,
+        include_all=include_all,
     )
 
 
@@ -82,12 +88,11 @@ def _write_html(
     path: Path,
     snapshot: Snapshot,
     findings: list[Finding],
-    mode: str,
-    ai_text: str | None,
+    options: ReportOptions,
 ) -> None:
     """Render and write the offline single-file HTML report."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    html = render_html_report(snapshot, findings, mode=mode, ai_explanation=ai_text)
+    html = render_html_report(snapshot, findings, options=options)
     path.write_text(html, encoding="utf-8")
 
 
@@ -95,7 +100,7 @@ def _acquire_snapshot(host: str | None, extras: _AnalyzeExtras) -> Snapshot:
     """Load a snapshot from a local folder or collect one live over SSH."""
     if host:
         target = SshTarget(host=host, user=extras.user, key=extras.key)
-        with tempfile.TemporaryDirectory(prefix="qnx_lens_") as tmp_dir:
+        with tempfile.TemporaryDirectory(prefix="hangwatch_") as tmp_dir:
             return collect_ssh(target, Path(tmp_dir))
     if extras.folder is None or not extras.folder.is_dir():
         typer.echo(f"Error: folder not found: {extras.folder}", err=True)
@@ -125,18 +130,23 @@ def analyze(
 ) -> None:
     """Analyze a QNX diagnostic snapshot folder (or live --host) and report findings.
 
-    Usage: qnx-lens analyze [FOLDER] [--host HOST] [--user USER] [--key KEY]
-           [--binary PATH]... [--html PATH] [--json PATH] [--offline]
+    Usage: hangwatch analyze [FOLDER] [--host HOST] [--user USER] [--key KEY]
+           [--binary PATH]... [--html PATH] [--json PATH] [--offline] [--all]
     """
     extras = _parse_extra_options(list(ctx.args))
     snapshot = _acquire_snapshot(host, extras)
-    config = RuleConfig(binaries=binary or [])
+    config = RuleConfig(binaries=binary or [], include_all=extras.include_all)
     findings = run_all(snapshot, config)
     mode, ai_text = explain_findings(snapshot, findings, offline=offline)
-    shown_ai = ai_text if mode == "online" else None
-    render_text_report(snapshot, findings, mode=mode, ai_explanation=shown_ai)
+    text_opts = ReportOptions(
+        mode=mode,
+        ai_explanation=ai_text if mode == "online" else None,
+        show_all=extras.include_all,
+    )
+    render_text_report(snapshot, findings, options=text_opts)
     if html is not None:
-        _write_html(html, snapshot, findings, mode=mode, ai_text=ai_text)
+        html_opts = ReportOptions(mode=mode, ai_explanation=ai_text, show_all=extras.include_all)
+        _write_html(html, snapshot, findings, options=html_opts)
     if extras.json_out is not None:
         _write_json(extras.json_out, snapshot, findings)
     if any(finding.severity == "critical" for finding in findings):

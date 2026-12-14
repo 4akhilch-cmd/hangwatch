@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from qnx_lens.model import ProcessCpu
+from hangwatch.model import ProcessCpu
 
 _ROW_RE = re.compile(r"^\s*(\d+)\s+(\S+)\s+(\d+)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\s+(.*)$")
 

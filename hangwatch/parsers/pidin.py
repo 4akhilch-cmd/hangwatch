@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from qnx_lens.model import Thread
+from hangwatch.model import Thread
 
 _PRIO_RE = re.compile(r"^(\d+)([A-Za-z]?)$")
 

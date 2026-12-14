@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from qnx_lens.model import LogEvent
+from hangwatch.model import LogEvent
 
 _LOG_RE = re.compile(
     r"^([A-Z][a-z]{2}\s+\d+\s+\d{2}:\d{2}:\d{2}\.\d+)\s+(\S+)\s+(\S+)\s+(\d+)\s*(.*)$"

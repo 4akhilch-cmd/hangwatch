@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from qnx_lens.model import RuleConfig, Snapshot
-from qnx_lens.parsers.buildfile import parse_buildfile
-from qnx_lens.rules.buildfile import check_buildfiles
+from hangwatch.model import RuleConfig, Snapshot
+from hangwatch.parsers.buildfile import parse_buildfile
+from hangwatch.rules.buildfile import check_buildfiles
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"

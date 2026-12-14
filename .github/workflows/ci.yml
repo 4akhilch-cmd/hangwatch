@@ -35,7 +35,7 @@ jobs:
         run: ruff format --check .
 
       - name: Mypy strict type check
-        run: mypy --strict qnx_lens
+        run: mypy --strict hangwatch
 
       - name: Pytest with coverage gate
-        run: pytest --cov=qnx_lens --cov-fail-under=90
+        run: pytest --cov=hangwatch --cov-fail-under=90

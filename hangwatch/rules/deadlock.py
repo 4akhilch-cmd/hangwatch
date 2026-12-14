@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from qnx_lens.model import Finding, Snapshot, Thread
+from hangwatch.model import Finding, Snapshot, Thread
 
 _IPC_WAIT_STATES = frozenset({"SEND", "REPLY"})
 _MIN_CYCLE_LEN = 2
@@ -85,7 +85,7 @@ def check_deadlocks(snapshot: Snapshot) -> list[Finding]:
     findings: list[Finding] = []
     for cycle in cycles:
         cycle_set = set(cycle)
-        names = [f"{snapshot.process_name_for_pid(pid)}({pid})" for pid in cycle]
+        names = [f"{snapshot.process_basename_for_pid(pid)}({pid})" for pid in cycle]
         chain = " <-> ".join(names)
         findings.append(
             Finding(

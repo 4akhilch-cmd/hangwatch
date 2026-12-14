@@ -10,8 +10,8 @@ import paramiko
 import pytest
 from typer.testing import CliRunner
 
-from qnx_lens.cli import app
-from qnx_lens.collect import REMOTE_COMMANDS, SshTarget, collect_ssh
+from hangwatch.cli import app
+from hangwatch.collect import REMOTE_COMMANDS, SshTarget, collect_ssh
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"

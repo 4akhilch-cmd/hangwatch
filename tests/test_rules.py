@@ -1,20 +1,20 @@
-"""Tests for QNX Lens diagnostic rules against real samples and synthetic cases."""
+"""Tests for Hangwatch diagnostic rules against real samples and synthetic cases."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from qnx_lens.model import ProcessCpu, RuleConfig, Snapshot, Thread
-from qnx_lens.parsers import (
+from hangwatch.model import ProcessCpu, RuleConfig, Snapshot, Thread
+from hangwatch.parsers import (
     parse_buildfile,
     parse_hogs,
     parse_pidin,
     parse_pidin_info,
     parse_slog2,
 )
-from qnx_lens.rules import run_all
-from qnx_lens.rules.deadlock import check_deadlocks
-from qnx_lens.rules.starvation import check_starvation
+from hangwatch.rules import run_all
+from hangwatch.rules.deadlock import check_deadlocks
+from hangwatch.rules.starvation import check_starvation
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"

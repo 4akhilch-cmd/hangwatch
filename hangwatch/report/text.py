@@ -1,12 +1,14 @@
-"""Rich terminal report renderer for QNX Lens findings."""
+"""Rich terminal report renderer for Hangwatch findings."""
 
 from __future__ import annotations
+
+from dataclasses import dataclass
 
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from qnx_lens.model import Finding, Severity, Snapshot
+from hangwatch.model import Finding, Severity, Snapshot
 
 _SEVERITY_STYLE: dict[Severity, str] = {
     "critical": "bold red",
@@ -14,6 +16,15 @@ _SEVERITY_STYLE: dict[Severity, str] = {
     "medium": "bold cyan",
     "low": "dim",
 }
+
+
+@dataclass(frozen=True)
+class ReportOptions:
+    """Rendering options shared by terminal and HTML reports."""
+
+    mode: str = "offline"
+    ai_explanation: str | None = None
+    show_all: bool = False
 
 
 def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
@@ -29,11 +40,11 @@ def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
         f"[bold]Threads:[/bold] {len(snapshot.threads)} | "
         f"[bold]Slog2:[/bold] {len(snapshot.logs)} | [bold]Mode:[/bold] {mode}"
     )
-    console.print(Panel(body, title="QNX Lens Diagnostic Report", border_style="blue"))
+    console.print(Panel(body, title="Hangwatch Report", border_style="blue"))
 
 
 def _render_summary_table(console: Console, findings: list[Finding]) -> None:
-    """Render a compact summary table of all findings."""
+    """Render a compact summary table of visible findings."""
     table = Table(title=f"Findings ({len(findings)})", show_lines=False)
     table.add_column("Severity", width=10)
     table.add_column("Rule", width=22)
@@ -74,17 +85,21 @@ def _render_finding_details(console: Console, findings: list[Finding]) -> None:
 def render_text_report(
     snapshot: Snapshot,
     findings: list[Finding],
-    mode: str = "offline",
-    ai_explanation: str | None = None,
+    options: ReportOptions | None = None,
     console: Console | None = None,
 ) -> None:
     """Render a full diagnostic report to the terminal using Rich."""
+    opts = options or ReportOptions()
     out = console or Console()
-    _render_header(out, snapshot, mode)
-    if not findings:
+    _render_header(out, snapshot, opts.mode)
+    visible = findings if opts.show_all else [f for f in findings if f.severity != "low"]
+    hidden_low = 0 if opts.show_all else sum(1 for f in findings if f.severity == "low")
+    if not visible:
         out.print("[bold green]No diagnostic issues detected.[/bold green]")
     else:
-        _render_summary_table(out, findings)
-        _render_finding_details(out, findings)
-    if ai_explanation:
-        out.print(Panel(ai_explanation, title="AI Explanation", border_style="magenta"))
+        _render_summary_table(out, visible)
+        _render_finding_details(out, visible)
+    if hidden_low > 0:
+        out.print(f"[dim]{hidden_low} low-severity log notes (use --all)[/dim]")
+    if opts.ai_explanation:
+        out.print(Panel(opts.ai_explanation, title="Incident Analysis", border_style="magenta"))

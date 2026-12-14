@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from qnx_lens.model import Finding, RuleConfig, Snapshot
+from hangwatch.model import Finding, RuleConfig, Snapshot
 
 
 def check_cpu_hogs(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
@@ -12,6 +12,7 @@ def check_cpu_hogs(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
         if proc.is_idle or proc.cpu_equiv < config.cpu_threshold:
             continue
         full_name = snapshot.process_name_for_pid(proc.pid)
+        short_name = snapshot.process_basename_for_pid(proc.pid)
         running_lines = [
             t.raw_line for t in snapshot.threads if t.pid == proc.pid and t.state == "RUNNING"
         ]
@@ -25,7 +26,7 @@ def check_cpu_hogs(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
                 rule_id="cpu_hog",
                 severity="medium",
                 title=(
-                    f"CPU hog: {full_name} (pid {proc.pid}) using "
+                    f"CPU hog: {short_name} (pid {proc.pid}) using "
                     f"{proc.cpu_equiv:.2f} CPUs ({proc.pids_pct:.0f}% total)"
                 ),
                 evidence=[hogs_line, *running_lines],
@@ -36,9 +37,11 @@ def check_cpu_hogs(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
                     f"{config.cpu_threshold:.2f} threshold."
                 ),
                 fix=(
-                    "Profile the hot loop with tracelogger / QNX System Profiler, replace "
-                    "busy-waiting with event-driven IPC or timers, or cap execution with "
-                    "SCHED_SPORADIC or Adaptive Partitioning (APS)."
+                    "Lower the hog thread's priority below real-time control loops, configure "
+                    "SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, "
+                    "sched_ss_init_budget), move it to another CPU with "
+                    "ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep "
+                    "in the busy loop."
                 ),
                 pids=[proc.pid],
             )

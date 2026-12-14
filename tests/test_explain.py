@@ -12,15 +12,15 @@ from typing import Any
 
 import pytest
 
-from qnx_lens.collect import load_snapshot
-from qnx_lens.explain import (
+from hangwatch.collect import load_snapshot
+from hangwatch.explain import (
     SYSTEM_PROMPT,
     build_offline_summary,
     build_user_prompt,
     explain_findings,
 )
-from qnx_lens.model import Snapshot
-from qnx_lens.rules import run_all
+from hangwatch.model import Snapshot
+from hangwatch.rules import run_all
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"
@@ -101,10 +101,10 @@ def test_openai_compatible_provider_mocked(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=20: _FakeResp(payload))
 
     env = {
-        "QNX_LENS_LLM": "openai",
+        "HANGWATCH_LLM": "openai",
         "OPENAI_API_KEY": "test-key",
         "OPENAI_BASE_URL": "http://localhost:9999/v1",
-        "QNX_LENS_MODEL": "local-qwen",
+        "HANGWATCH_MODEL": "local-qwen",
     }
     mode, text = explain_findings(snapshot, findings, env=env)
     assert mode == "online"

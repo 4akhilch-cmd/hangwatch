@@ -6,8 +6,8 @@ import math
 from html import escape
 from pathlib import Path
 
-from qnx_lens.model import Snapshot
-from qnx_lens.rules.deadlock import build_wait_for_graph, find_cycles
+from hangwatch.model import Snapshot
+from hangwatch.rules.deadlock import build_wait_for_graph, find_cycles
 
 _SVG_WIDTH = 760
 _SVG_HEIGHT = 280

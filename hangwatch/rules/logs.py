@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from qnx_lens.model import Finding, LogEvent, RuleConfig, Severity, Snapshot
+from hangwatch.model import Finding, LogEvent, RuleConfig, Severity, Snapshot
 
 _NUM_RE = re.compile(r"0x[0-9a-fA-F]+|\b[0-9a-fA-F]{8,}\b|\b\d+\b")
 _ERROR_RE = re.compile(
@@ -65,9 +65,13 @@ def _make_log_finding(
 
 def check_logs(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
     """Detect repeated slog2 message patterns and error/deadline-like log lines."""
+    live_pids = {thread.pid for thread in snapshot.threads}
+    filter_live = bool(live_pids) and not config.include_all
     grouped: dict[tuple[str, str], list[LogEvent]] = defaultdict(list)
     for event in snapshot.logs:
         if not event.message:
+            continue
+        if filter_live and event.pid not in live_pids:
             continue
         key = (event.bufset, normalise_message(event.message))
         grouped[key].append(event)

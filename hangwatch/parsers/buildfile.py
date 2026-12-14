@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from qnx_lens.model import BuildEntry
+from hangwatch.model import BuildEntry
 
 _ATTR_BLOCK_RE = re.compile(r"^\[([^\]]*)\]\s*(.*)$")
 _KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s\]]+)")

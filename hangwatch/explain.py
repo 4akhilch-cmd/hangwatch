@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
-from qnx_lens.model import Finding, Snapshot
+from hangwatch.model import Finding, Snapshot
 
 SYSTEM_PROMPT = (
     "You are a QNX Neutrino 8.0 real-time systems expert. Analyze the diagnostic findings "
@@ -71,7 +71,7 @@ def build_user_prompt(snapshot: Snapshot, findings: list[Finding]) -> str:
 
 def _resolve_provider_name(env: dict[str, str]) -> str:
     """Determine active LLM provider name from environment variables."""
-    explicit = env.get("QNX_LENS_LLM", "").strip().lower()
+    explicit = env.get("HANGWATCH_LLM", "").strip().lower()
     if explicit in {"gemini", "openai", "none"}:
         return explicit
     if env.get("GEMINI_API_KEY"):
@@ -88,7 +88,7 @@ def _call_gemini(system_prompt: str, user_prompt: str, env: dict[str, str]) -> s
         msg = "GEMINI_API_KEY is not set"
         raise RuntimeError(msg)
     genai: Any = importlib.import_module("google.genai")
-    model = env.get("QNX_LENS_MODEL", _DEFAULT_GEMINI_MODEL).strip() or _DEFAULT_GEMINI_MODEL
+    model = env.get("HANGWATCH_MODEL", _DEFAULT_GEMINI_MODEL).strip() or _DEFAULT_GEMINI_MODEL
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=model,
@@ -108,7 +108,7 @@ def _call_openai_compat(system_prompt: str, user_prompt: str, env: dict[str, str
         msg = "OPENAI_API_KEY is not set"
         raise RuntimeError(msg)
     base_url = env.get("OPENAI_BASE_URL", _DEFAULT_OPENAI_BASE).strip().rstrip("/")
-    model = env.get("QNX_LENS_MODEL", _DEFAULT_OPENAI_MODEL).strip() or _DEFAULT_OPENAI_MODEL
+    model = env.get("HANGWATCH_MODEL", _DEFAULT_OPENAI_MODEL).strip() or _DEFAULT_OPENAI_MODEL
     body = json.dumps(
         {
             "model": model,

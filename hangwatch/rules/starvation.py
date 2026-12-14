@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from pathlib import Path
 
-from qnx_lens.model import Finding, ProcessCpu, RuleConfig, Snapshot, Thread
+from hangwatch.model import Finding, ProcessCpu, RuleConfig, Snapshot, Thread
 
 _DEADLINE_RE = re.compile(r"deadline|overrun|late|miss", re.IGNORECASE)
 _MAX_LOG_EVIDENCE = 3
@@ -54,8 +55,8 @@ def _make_starvation_finding(
     victim_logs: list[str],
 ) -> Finding:
     """Construct a starvation :class:`Finding` with evidence and remediation."""
-    victim_label = victim.thread_name or victim.process_name
-    hog_label = hog.thread_name or hog.process_name
+    victim_label = victim.thread_name or Path(victim.process_name).name or victim.process_name
+    hog_label = hog.thread_name or Path(hog.process_name).name or hog.process_name
     evidence = [victim.raw_line, hog.raw_line, *victim_logs[:_MAX_LOG_EVIDENCE]]
     return Finding(
         rule_id="starvation",
@@ -72,10 +73,11 @@ def _make_starvation_finding(
             f"consuming {hog_cpu.cpu_equiv:.2f} CPUs."
         ),
         fix=(
-            "Lower the hog thread's priority or switch it to SCHED_SPORADIC, add a "
-            "periodic yield/sleep budget, isolate it onto another CPU with "
-            "ThreadCtl(_NTO_TCTL_RUNMASK), or configure Adaptive Partitioning (APS) "
-            "to guarantee CPU budget for the real-time loop."
+            "Lower the hog thread's priority below the control loop, switch it from "
+            "SCHED_FIFO to SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, "
+            "sched_ss_init_budget), move it to another CPU via "
+            "ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep in "
+            "the busy loop."
         ),
         pids=sorted({victim.pid, hog.pid}),
     )

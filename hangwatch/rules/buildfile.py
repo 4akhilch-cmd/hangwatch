@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from qnx_lens.model import BuildEntry, Finding, RuleConfig, Snapshot
-from qnx_lens.parsers.elf import parse_elf_needed
+from hangwatch.model import BuildEntry, Finding, RuleConfig, Snapshot
+from hangwatch.parsers.elf import parse_elf_needed
 
 _VALID_EXEC_MODES = frozenset({0o555, 0o755})
 _PERM_MASK = 0o777

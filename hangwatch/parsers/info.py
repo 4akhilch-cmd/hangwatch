@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from qnx_lens.model import SystemInfo
+from hangwatch.model import SystemInfo
 
 _CPU_RE = re.compile(r"CPU:(\S+)")
 _RELEASE_RE = re.compile(r"Release:(\S+)")
