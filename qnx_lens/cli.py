@@ -10,6 +10,7 @@ from typing import Annotated
 import typer
 
 from qnx_lens.collect import load_snapshot
+from qnx_lens.explain import explain_findings
 from qnx_lens.model import Finding, RuleConfig, Snapshot
 from qnx_lens.report import render_html_report, render_text_report
 from qnx_lens.rules import run_all
@@ -77,10 +78,11 @@ def analyze(
     snapshot = load_snapshot(folder)
     config = RuleConfig(binaries=binary or [])
     findings = run_all(snapshot, config)
-    mode = "offline" if offline else "online"
-    render_text_report(snapshot, findings, mode=mode)
+    mode, ai_text = explain_findings(snapshot, findings, offline=offline)
+    shown_ai = ai_text if mode == "online" else None
+    render_text_report(snapshot, findings, mode=mode, ai_explanation=shown_ai)
     if html is not None:
-        _write_html(html, snapshot, findings, mode=mode, ai_text=None)
+        _write_html(html, snapshot, findings, mode=mode, ai_text=ai_text)
     if json_out is not None:
         _write_json(json_out, snapshot, findings)
     if any(finding.severity == "critical" for finding in findings):

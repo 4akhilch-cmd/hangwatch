@@ -1,0 +1,174 @@
+"""LLM-assisted diagnostic explanation with Gemini, OpenAI-compatible, and offline fallback."""
+
+from __future__ import annotations
+
+import importlib
+import json
+import os
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from dataclasses import asdict
+from typing import Any
+
+from qnx_lens.model import Finding, Snapshot
+
+SYSTEM_PROMPT = (
+    "You are a QNX Neutrino 8.0 real-time systems expert. Analyze the diagnostic findings "
+    "and trimmed target context below. Provide: (1) a 3-sentence summary, (2) root cause, "
+    "and (3) numbered concrete fixes with exact C/QNX API calls or buildfile lines."
+)
+
+_DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+_DEFAULT_OPENAI_BASE = "https://api.openai.com/v1"
+_DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+_MAX_PROMPT_BYTES = 8000
+_MAX_SLOG_LINES = 30
+_HTTP_TIMEOUT_SEC = 20
+
+ProviderFn = Callable[[str, str], str]
+
+
+def build_offline_summary(findings: list[Finding]) -> str:
+    """Build a deterministic plain-English summary directly from rule findings."""
+    if not findings:
+        return "No diagnostic anomalies detected in this QNX snapshot."
+    lines = [f"Detected {len(findings)} finding(s) (offline deterministic summary):"]
+    for idx, finding in enumerate(findings, start=1):
+        lines.append(
+            f"{idx}. [{finding.severity.upper()}] {finding.title}\n"
+            f"   Cause: {finding.explanation}\n"
+            f"   Fix: {finding.fix}"
+        )
+    return "\n".join(lines)
+
+
+def build_user_prompt(snapshot: Snapshot, findings: list[Finding]) -> str:
+    """Build a compact prompt (<= 8 KB) with findings JSON and involved context."""
+    involved_pids = {pid for finding in findings for pid in finding.pids}
+    thread_rows = [t.raw_line for t in snapshot.threads if t.pid in involved_pids]
+    relevant_logs = [
+        ev.raw_line
+        for ev in snapshot.logs
+        if (ev.pid in involved_pids) or ("deadline" in ev.message.lower())
+    ][-1 * _MAX_SLOG_LINES :]
+    payload = {
+        "target": {
+            "release": snapshot.info.release,
+            "cpu": snapshot.info.cpu,
+            "ncpus": snapshot.ncpus,
+        },
+        "findings": [asdict(finding) for finding in findings],
+        "involved_threads": thread_rows,
+        "recent_logs": relevant_logs,
+    }
+    text = json.dumps(payload, indent=2)
+    encoded = text.encode("utf-8")
+    if len(encoded) <= _MAX_PROMPT_BYTES:
+        return text
+    return encoded[: _MAX_PROMPT_BYTES - 24].decode("utf-8", errors="ignore") + "\n...[truncated]"
+
+
+def _resolve_provider_name(env: dict[str, str]) -> str:
+    """Determine active LLM provider name from environment variables."""
+    explicit = env.get("QNX_LENS_LLM", "").strip().lower()
+    if explicit in {"gemini", "openai", "none"}:
+        return explicit
+    if env.get("GEMINI_API_KEY"):
+        return "gemini"
+    if env.get("OPENAI_API_KEY"):
+        return "openai"
+    return "none"
+
+
+def _call_gemini(system_prompt: str, user_prompt: str, env: dict[str, str]) -> str:
+    """Invoke Gemini via ``google-genai`` (free-tier default ``gemini-2.5-flash``)."""
+    api_key = env.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        msg = "GEMINI_API_KEY is not set"
+        raise RuntimeError(msg)
+    genai: Any = importlib.import_module("google.genai")
+    model = env.get("QNX_LENS_MODEL", _DEFAULT_GEMINI_MODEL).strip() or _DEFAULT_GEMINI_MODEL
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=model,
+        contents=f"{system_prompt}\n\n{user_prompt}",
+    )
+    text = getattr(response, "text", None)
+    if not isinstance(text, str) or not text.strip():
+        msg = "Empty response from Gemini"
+        raise RuntimeError(msg)
+    return text.strip()
+
+
+def _call_openai_compat(system_prompt: str, user_prompt: str, env: dict[str, str]) -> str:
+    """Invoke an OpenAI-compatible ``/chat/completions`` endpoint using stdlib HTTP."""
+    api_key = env.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        msg = "OPENAI_API_KEY is not set"
+        raise RuntimeError(msg)
+    base_url = env.get("OPENAI_BASE_URL", _DEFAULT_OPENAI_BASE).strip().rstrip("/")
+    model = env.get("QNX_LENS_MODEL", _DEFAULT_OPENAI_MODEL).strip() or _DEFAULT_OPENAI_MODEL
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+    ).encode("utf-8")
+    request = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=_HTTP_TIMEOUT_SEC) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    content = data["choices"][0]["message"]["content"]
+    if not isinstance(content, str) or not content.strip():
+        msg = "Empty response from OpenAI-compatible endpoint"
+        raise RuntimeError(msg)
+    return content.strip()
+
+
+def _invoke_provider(provider_name: str, user_prompt: str, env: dict[str, str]) -> str:
+    """Dispatch to the configured Gemini or OpenAI-compatible provider."""
+    if provider_name == "gemini":
+        return _call_gemini(SYSTEM_PROMPT, user_prompt, env)
+    return _call_openai_compat(SYSTEM_PROMPT, user_prompt, env)
+
+
+def explain_findings(
+    snapshot: Snapshot,
+    findings: list[Finding],
+    offline: bool = False,
+    provider: ProviderFn | None = None,
+    env: dict[str, str] | None = None,
+) -> tuple[str, str]:
+    """Generate an explanation for ``findings`` and return ``(mode, text)``.
+
+    Falls back cleanly to offline deterministic text on ``offline=True``, missing
+    credentials, or any network/provider error.
+    """
+    offline_text = build_offline_summary(findings)
+    if offline or not findings:
+        return "offline", offline_text
+
+    user_prompt = build_user_prompt(snapshot, findings)
+    active_env = dict(os.environ) if env is None else env
+    provider_name = _resolve_provider_name(active_env)
+    if provider is None and provider_name == "none":
+        return "offline", offline_text
+
+    try:
+        if provider is not None:
+            return "online", provider(SYSTEM_PROMPT, user_prompt)
+        return "online", _invoke_provider(provider_name, user_prompt, active_env)
+    except (RuntimeError, ImportError, OSError, urllib.error.URLError, KeyError, ValueError) as exc:
+        warning = f"Warning: LLM explanation unavailable ({exc}); falling back to offline summary."
+        return "offline", f"{warning}\n\n{offline_text}"
