@@ -173,6 +173,24 @@ def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
     )
 
 
+def _render_header(snapshot: Snapshot, mode: str) -> str:
+    """Render semantic page header with target metadata."""
+    release = escape(snapshot.info.release or "unknown")
+    arch = escape(snapshot.info.cpu or "unknown")
+    freemem = escape(snapshot.info.freemem or "n/a")
+    captured = escape(snapshot.capture_time or "n/a")
+    return (
+        "<header><h1>QNX Lens Diagnostic Report</h1>"
+        '<div class="meta">'
+        f"<span><strong>Target:</strong> QNX {release} ({arch})</span>"
+        f"<span><strong>CPUs:</strong> {snapshot.ncpus}</span>"
+        f"<span><strong>FreeMem:</strong> {freemem}</span>"
+        f"<span><strong>Captured:</strong> {captured}</span>"
+        f"<span><strong>Mode:</strong> {escape(mode)}</span>"
+        "</div></header>"
+    )
+
+
 def render_html_report(
     snapshot: Snapshot,
     findings: list[Finding],
@@ -181,10 +199,6 @@ def render_html_report(
 ) -> str:
     """Render a complete, single-file offline HTML diagnostic report."""
     involved_pids = {pid for finding in findings for pid in finding.pids}
-    release = escape(snapshot.info.release or "unknown")
-    arch = escape(snapshot.info.cpu or "unknown")
-    freemem = escape(snapshot.info.freemem or "n/a")
-    captured = escape(snapshot.capture_time or "n/a")
     svg_html = render_wait_for_svg(snapshot)
     ai_text = (
         escape(ai_explanation)
@@ -198,14 +212,7 @@ def render_html_report(
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>QNX Lens Report - {escape(snapshot.source)}</title>"
         f"<style>{_CSS}</style></head><body>"
-        "<header><h1>QNX Lens Diagnostic Report</h1>"
-        '<div class="meta">'
-        f"<span><strong>Target:</strong> QNX {release} ({arch})</span>"
-        f"<span><strong>CPUs:</strong> {snapshot.ncpus}</span>"
-        f"<span><strong>FreeMem:</strong> {freemem}</span>"
-        f"<span><strong>Captured:</strong> {captured}</span>"
-        f"<span><strong>Mode:</strong> {escape(mode)}</span>"
-        "</div></header><main>"
+        f"{_render_header(snapshot, mode)}<main>"
         f"{_render_kpis(snapshot, findings)}"
         f"{_render_findings(findings)}"
         f'<section><h2>IPC Wait-For Graph</h2><div class="svg-wrap">{svg_html}</div></section>'

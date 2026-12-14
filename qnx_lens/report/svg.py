@@ -78,6 +78,55 @@ def _render_defs() -> str:
     )
 
 
+def _render_edges(
+    graph: dict[int, set[int]],
+    positions: dict[int, tuple[float, float]],
+    cycle_pids: set[int],
+) -> list[str]:
+    """Render SVG path elements for all directed wait-for edges."""
+    edges: list[str] = []
+    for src, dsts in sorted(graph.items()):
+        for dst in sorted(dsts):
+            in_cycle = src in cycle_pids and dst in cycle_pids
+            bidir = src in graph.get(dst, set())
+            path_d = _edge_path(positions[src], positions[dst], bidir)
+            stroke = "#f85149" if in_cycle else "#58a6ff"
+            marker = "url(#arrow-cycle)" if in_cycle else "url(#arrow-normal)"
+            width = "3" if in_cycle else "2"
+            edges.append(
+                f'<path d="{path_d}" fill="none" stroke="{stroke}" '
+                f'stroke-width="{width}" marker-end="{marker}"/>'
+            )
+    return edges
+
+
+def _render_nodes(
+    snapshot: Snapshot,
+    nodes: list[int],
+    positions: dict[int, tuple[float, float]],
+    cycle_pids: set[int],
+) -> list[str]:
+    """Render SVG process boxes with PID and deadlock status badges."""
+    items: list[str] = []
+    for pid in nodes:
+        x, y = positions[pid]
+        in_cycle = pid in cycle_pids
+        fill = "#2d1418" if in_cycle else "#1c2128"
+        stroke = "#f85149" if in_cycle else "#3b434d"
+        label = escape(_short_name(snapshot.process_name_for_pid(pid)))
+        badge = "DEADLOCK" if in_cycle else "IPC"
+        items.append(
+            f'<g><rect x="{x - _NODE_W / 2:.1f}" y="{y - _NODE_H / 2:.1f}" '
+            f'width="{_NODE_W}" height="{_NODE_H}" rx="8" fill="{fill}" '
+            f'stroke="{stroke}" stroke-width="2"/>'
+            f'<text x="{x:.1f}" y="{y - 4:.1f}" text-anchor="middle" '
+            f'fill="#e6edf3" font-size="12" font-weight="600">{label}</text>'
+            f'<text x="{x:.1f}" y="{y + 14:.1f}" text-anchor="middle" '
+            f'fill="#9eaab7" font-size="11">PID {pid} [{badge}]</text></g>'
+        )
+    return items
+
+
 def render_wait_for_svg(snapshot: Snapshot) -> str:
     """Render the process-level IPC wait-for graph as an accessible inline SVG."""
     graph = build_wait_for_graph(snapshot.threads)
@@ -101,34 +150,8 @@ def render_wait_for_svg(snapshot: Snapshot) -> str:
         "<desc>Directed SEND and REPLY dependencies between QNX processes; "
         "deadlock cycles are marked in red.</desc>",
         _render_defs(),
+        *_render_edges(graph, positions, cycle_pids),
+        *_render_nodes(snapshot, nodes, positions, cycle_pids),
+        "</svg>",
     ]
-    for src, dsts in sorted(graph.items()):
-        for dst in sorted(dsts):
-            in_cycle = src in cycle_pids and dst in cycle_pids
-            bidir = src in graph.get(dst, set())
-            path_d = _edge_path(positions[src], positions[dst], bidir)
-            stroke = "#f85149" if in_cycle else "#58a6ff"
-            marker = "url(#arrow-cycle)" if in_cycle else "url(#arrow-normal)"
-            width = "3" if in_cycle else "2"
-            parts.append(
-                f'<path d="{path_d}" fill="none" stroke="{stroke}" '
-                f'stroke-width="{width}" marker-end="{marker}"/>'
-            )
-    for pid in nodes:
-        x, y = positions[pid]
-        in_cycle = pid in cycle_pids
-        fill = "#2d1418" if in_cycle else "#1c2128"
-        stroke = "#f85149" if in_cycle else "#3b434d"
-        label = escape(_short_name(snapshot.process_name_for_pid(pid)))
-        badge = "DEADLOCK" if in_cycle else "IPC"
-        parts.append(
-            f'<g><rect x="{x - _NODE_W / 2:.1f}" y="{y - _NODE_H / 2:.1f}" '
-            f'width="{_NODE_W}" height="{_NODE_H}" rx="8" fill="{fill}" '
-            f'stroke="{stroke}" stroke-width="2"/>'
-            f'<text x="{x:.1f}" y="{y - 4:.1f}" text-anchor="middle" '
-            f'fill="#e6edf3" font-size="12" font-weight="600">{label}</text>'
-            f'<text x="{x:.1f}" y="{y + 14:.1f}" text-anchor="middle" '
-            f'fill="#9eaab7" font-size="11">PID {pid} [{badge}]</text></g>'
-        )
-    parts.append("</svg>")
     return "".join(parts)

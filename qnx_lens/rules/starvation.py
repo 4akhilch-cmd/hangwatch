@@ -47,6 +47,40 @@ def _select_starving_hog(victim: Thread, hogs: list[Thread]) -> Thread | None:
     return higher[0] if higher else None
 
 
+def _make_starvation_finding(
+    victim: Thread,
+    hog: Thread,
+    hog_cpu: ProcessCpu,
+    victim_logs: list[str],
+) -> Finding:
+    """Construct a starvation :class:`Finding` with evidence and remediation."""
+    victim_label = victim.thread_name or victim.process_name
+    hog_label = hog.thread_name or hog.process_name
+    evidence = [victim.raw_line, hog.raw_line, *victim_logs[:_MAX_LOG_EVIDENCE]]
+    return Finding(
+        rule_id="starvation",
+        severity="high",
+        title=(
+            f"Thread starvation: {victim_label} (prio {victim.prio}{victim.policy}) "
+            f"starved by {hog_label} (prio {hog.prio}{hog.policy})"
+        ),
+        evidence=evidence,
+        explanation=(
+            f"Thread '{victim_label}' (pid {victim.pid}, tid {victim.tid}) is READY at "
+            f"priority {victim.prio}{victim.policy} while '{hog_label}' (pid {hog.pid}, "
+            f"tid {hog.tid}) is RUNNING at higher priority {hog.prio}{hog.policy} "
+            f"consuming {hog_cpu.cpu_equiv:.2f} CPUs."
+        ),
+        fix=(
+            "Lower the hog thread's priority or switch it to SCHED_SPORADIC, add a "
+            "periodic yield/sleep budget, isolate it onto another CPU with "
+            "ThreadCtl(_NTO_TCTL_RUNMASK), or configure Adaptive Partitioning (APS) "
+            "to guarantee CPU budget for the real-time loop."
+        ),
+        pids=sorted({victim.pid, hog.pid}),
+    )
+
+
 def check_starvation(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
     """Detect READY lower-priority threads starved by a RUNNING higher-priority CPU hog."""
     hog_procs = {
@@ -72,32 +106,5 @@ def check_starvation(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
         victim_logs = logs_by_pid.get(victim.pid, [])
         if not (all_cpus_busy or victim.pid == hog.pid or victim_logs):
             continue
-        hog_cpu = hog_procs[hog.pid]
-        victim_label = victim.thread_name or victim.process_name
-        hog_label = hog.thread_name or hog.process_name
-        evidence = [victim.raw_line, hog.raw_line, *victim_logs[:_MAX_LOG_EVIDENCE]]
-        findings.append(
-            Finding(
-                rule_id="starvation",
-                severity="high",
-                title=(
-                    f"Thread starvation: {victim_label} (prio {victim.prio}{victim.policy}) "
-                    f"starved by {hog_label} (prio {hog.prio}{hog.policy})"
-                ),
-                evidence=evidence,
-                explanation=(
-                    f"Thread '{victim_label}' (pid {victim.pid}, tid {victim.tid}) is READY at "
-                    f"priority {victim.prio}{victim.policy} while '{hog_label}' (pid {hog.pid}, "
-                    f"tid {hog.tid}) is RUNNING at higher priority {hog.prio}{hog.policy} "
-                    f"consuming {hog_cpu.cpu_equiv:.2f} CPUs."
-                ),
-                fix=(
-                    "Lower the hog thread's priority or switch it to SCHED_SPORADIC, add a "
-                    "periodic yield/sleep budget, isolate it onto another CPU with "
-                    "ThreadCtl(_NTO_TCTL_RUNMASK), or configure Adaptive Partitioning (APS) "
-                    "to guarantee CPU budget for the real-time loop."
-                ),
-                pids=sorted({victim.pid, hog.pid}),
-            )
-        )
+        findings.append(_make_starvation_finding(victim, hog, hog_procs[hog.pid], victim_logs))
     return findings
