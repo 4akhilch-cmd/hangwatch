@@ -12,6 +12,7 @@ import typer
 
 from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
 from hangwatch.explain import explain_findings
+from hangwatch.mcp import serve_stdio
 from hangwatch.model import Finding, RuleConfig, Severity, Snapshot
 from hangwatch.report import ReportOptions, render_html_report, render_text_report
 from hangwatch.rules import run_all
@@ -234,3 +235,9 @@ def check(
     render_text_report(snapshot, findings, options=ReportOptions(mode="offline"))
     if exceeds_fail_threshold(findings, severity_level):
         raise typer.Exit(code=_CRITICAL_EXIT_CODE)
+
+
+@app.command()
+def mcp() -> None:
+    """Start the Hangwatch stdio JSON-RPC 2.0 MCP server."""
+    serve_stdio()

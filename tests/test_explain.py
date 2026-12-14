@@ -34,13 +34,17 @@ def test_offline_and_no_key_modes() -> None:
 
     mode, text = explain_findings(snapshot, findings, offline=True)
     assert mode == "offline"
+    assert "1. Incident Summary" in text
+    assert "2. Root Cause" in text
+    assert "3. Ordered Fix Plan" in text
+    assert "4. What To Capture Next If Unsure" in text
     assert "IPC deadlock cycle" in text
 
     mode_no_key, text_no_key = explain_findings(snapshot, findings, offline=False, env={})
     assert mode_no_key == "offline"
     assert "IPC deadlock cycle" in text_no_key
 
-    assert "No diagnostic anomalies" in build_offline_summary([])
+    assert "No hangs, deadlocks, or thread starvation" in build_offline_summary([])
 
 
 def test_prompt_stays_within_8kb_budget() -> None:
@@ -144,4 +148,4 @@ def test_gemini_provider_mocked(monkeypatch: pytest.MonkeyPatch) -> None:
         env={"GEMINI_API_KEY": "fake-gemini-key"},
     )
     assert mode_empty == "offline"
-    assert "No diagnostic anomalies" in text_empty
+    assert "No hangs, deadlocks, or thread starvation" in text_empty

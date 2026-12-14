@@ -1,4 +1,4 @@
-"""LLM-assisted diagnostic explanation with Gemini, OpenAI-compatible, and offline fallback."""
+"""LLM-assisted incident explanation with Gemini, OpenAI-compatible, and offline fallback."""
 
 from __future__ import annotations
 
@@ -14,9 +14,16 @@ from typing import Any
 from hangwatch.model import Finding, Snapshot
 
 SYSTEM_PROMPT = (
-    "You are a QNX Neutrino 8.0 real-time systems expert. Analyze the diagnostic findings "
-    "and trimmed target context below. Provide: (1) a 3-sentence summary, (2) root cause, "
-    "and (3) numbered concrete fixes with exact C/QNX API calls or buildfile lines."
+    "You are a QNX Neutrino 8.0 real-time systems expert. Key QNX 8.0 facts: "
+    "(a) Adaptive Partitioning is discontinued in QNX 8.0 — never recommend it; "
+    "(b) priority inheritance is enabled by default on pthread mutexes and IPC message passing; "
+    "(c) MsgSend() blocks in SEND state until the server calls MsgReceive(), and then blocks "
+    "in REPLY state until the server calls MsgReply(). "
+    "Analyze all findings, blame chains, and persistence below and respond with exactly four "
+    "sections: (1) Incident Summary (one paragraph for an engineering manager), "
+    "(2) Root Cause (the single underlying cause linking the findings), "
+    "(3) Ordered Fix Plan (numbered steps with exact C/QNX API calls or buildfile lines), "
+    "and (4) What To Capture Next If Unsure (e.g. a tracelogger run)."
 )
 
 _DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
@@ -30,21 +37,43 @@ ProviderFn = Callable[[str, str], str]
 
 
 def build_offline_summary(findings: list[Finding]) -> str:
-    """Build a deterministic plain-English summary directly from rule findings."""
+    """Compose a deterministic 4-section incident report directly from rule findings."""
     if not findings:
-        return "No diagnostic anomalies detected in this QNX snapshot."
-    lines = [f"Detected {len(findings)} finding(s) (offline deterministic summary):"]
-    for idx, finding in enumerate(findings, start=1):
-        lines.append(
-            f"{idx}. [{finding.severity.upper()}] {finding.title}\n"
-            f"   Cause: {finding.explanation}\n"
-            f"   Fix: {finding.fix}"
+        return (
+            "1. Incident Summary\n"
+            "No hangs, deadlocks, or thread starvation were detected in this QNX 8.0 snapshot.\n\n"
+            "2. Root Cause\nNone — all monitored processes and threads appear healthy.\n\n"
+            "3. Ordered Fix Plan\nNo action required.\n\n"
+            "4. What To Capture Next If Unsure\n"
+            "If intermittent latency is still suspected, capture a 5-second kernel trace with "
+            "`tracelogger -s 5 -f /tmp/trace.kev` and inspect with QNX System Profiler."
         )
-    return "\n".join(lines)
+    top = findings[0]
+    severe_count = sum(1 for f in findings if f.severity in {"critical", "high"})
+    blockers = sorted({f.root_blocker for f in findings if f.root_blocker})
+    root_text = "; ".join(blockers) if blockers else f"{top.title} ({top.explanation})"
+    fixes = "\n".join(
+        f"  {idx}. [{f.severity.upper()}] {f.title}: {f.fix}"
+        for idx, f in enumerate(findings[:5], start=1)
+    )
+    return (
+        "1. Incident Summary\n"
+        f"Hangwatch detected {len(findings)} finding(s) ({severe_count} critical/high) on the "
+        f"QNX 8.0 target, led by '{top.title}'. Immediate remediation is required before release "
+        "to restore real-time determinism and IPC responsiveness.\n\n"
+        "2. Root Cause\n"
+        f"{root_text}\n\n"
+        "3. Ordered Fix Plan\n"
+        f"{fixes}\n\n"
+        "4. What To Capture Next If Unsure\n"
+        "Capture a 5-second kernel event trace (`tracelogger -s 5 -f /tmp/trace.kev`) alongside "
+        "a multi-poll `hangwatch watch --host <IP>` run to confirm lock/IPC ordering and "
+        "CPU scheduling timelines."
+    )
 
 
 def build_user_prompt(snapshot: Snapshot, findings: list[Finding]) -> str:
-    """Build a compact prompt (<= 8 KB) with findings JSON and involved context."""
+    """Build a compact prompt (<= 8 KB) with findings, blame chains, persistence, and context."""
     involved_pids = {pid for finding in findings for pid in finding.pids}
     thread_rows = [t.raw_line for t in snapshot.threads if t.pid in involved_pids]
     relevant_logs = [
@@ -59,6 +88,11 @@ def build_user_prompt(snapshot: Snapshot, findings: list[Finding]) -> str:
             "ncpus": snapshot.ncpus,
         },
         "findings": [asdict(finding) for finding in findings],
+        "blame_chains": [
+            {"rule_id": f.rule_id, "root_blocker": f.root_blocker, "persistence": f.persistence}
+            for f in findings
+            if f.root_blocker or f.persistence
+        ],
         "involved_threads": thread_rows,
         "recent_logs": relevant_logs,
     }
@@ -150,11 +184,7 @@ def explain_findings(
     provider: ProviderFn | None = None,
     env: dict[str, str] | None = None,
 ) -> tuple[str, str]:
-    """Generate an explanation for ``findings`` and return ``(mode, text)``.
-
-    Falls back cleanly to offline deterministic text on ``offline=True``, missing
-    credentials, or any network/provider error.
-    """
+    """Generate a 4-section incident report for ``findings`` and return ``(mode, text)``."""
     offline_text = build_offline_summary(findings)
     if offline or not findings:
         return "offline", offline_text
