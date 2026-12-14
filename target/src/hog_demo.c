@@ -28,6 +28,13 @@
 #define HOG_BUSY_NS    950000000LL
 #define HOG_IDLE_US    50000
 
+/* -DHANGWATCH_FIXED: the background job runs BELOW the control loop. */
+#ifdef HANGWATCH_FIXED
+#define HOG_PRIO       5
+#else
+#define HOG_PRIO       60
+#endif
+
 static slog2_buffer_t log_buf;
 static int hog_delay_s = 5;
 
@@ -96,7 +103,7 @@ static void *telemetry_compress(void *arg)
     (void)arg;
     pin_to_cpu1();
     sleep((unsigned)hog_delay_s);
-    slog2f(log_buf, 0, SLOG2_WARNING, "telemetry_compress started at FIFO prio 60 on CPU 1");
+    slog2f(log_buf, 0, SLOG2_WARNING, "telemetry_compress started at FIFO prio %d on CPU 1", HOG_PRIO);
     volatile uint64_t acc = 0;
     for (;;) {
         int64_t until = now_ns() + HOG_BUSY_NS;
@@ -134,7 +141,7 @@ int main(int argc, char **argv)
     pthread_t sensor;
     pthread_t hog;
     if (start_thread(&sensor, "sensor_loop", SCHED_RR, 10, sensor_loop) != EOK ||
-        start_thread(&hog, "telemetry_compress", SCHED_FIFO, 60, telemetry_compress) != EOK) {
+        start_thread(&hog, "telemetry_compress", SCHED_FIFO, HOG_PRIO, telemetry_compress) != EOK) {
         slog2f(log_buf, 0, SLOG2_ERROR, "pthread_create failed");
         return EXIT_FAILURE;
     }

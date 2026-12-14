@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs on the QNX target. Starts hangwatchd (if not running) and the demo bugs.
+#   lens_demo.sh bugs  [hog_delay_s]   buggy versions (deadlock, mutex ABBA, CPU hog)
+#   lens_demo.sh fixed [hog_delay_s]   corrected builds from fixed/ (same program names)
+#   lens_demo.sh stop                  stop every demo
+D=$(dirname "$0")
+MODE=${1:-bugs}
+slay -f deadlock_demo hog_demo mutex_demo >/dev/null 2>&1
+rm -f /tmp/lens_a.chan /tmp/lens_b.chan
+[ "$MODE" = "stop" ] && exit 0
+[ -e /dev/hangwatch ] || { "$D/hangwatchd" & sleep 1; }
+B=$D
+[ "$MODE" = "fixed" ] && B=$D/fixed
+"$B/deadlock_demo" a &
+"$B/deadlock_demo" b &
+"$B/mutex_demo" &
+"$B/hog_demo" ${2:-5} &
+echo "Hangwatch demo ($MODE) started"

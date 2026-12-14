@@ -21,6 +21,8 @@
 
 static slog2_buffer_t log_buf;
 
+/* Build with -DHANGWATCH_FIXED for the corrected version used by 'hangwatch verify'. */
+
 static void log_init(const char *set_name)
 {
     slog2_buffer_set_config_t cfg;
@@ -73,6 +75,24 @@ static int connect_peer(const char *peer_id)
     }
 }
 
+#ifdef HANGWATCH_FIXED
+static int g_chid;
+
+static void *serve(void *arg)
+{
+    (void)arg;
+    pthread_setname_np(pthread_self(), "ipc_server");
+    for (;;) {
+        char msg[32];
+        rcvid_t rcvid = MsgReceive(g_chid, msg, sizeof msg, NULL);
+        if (rcvid > 0) {
+            MsgReply(rcvid, EOK, "OK", 3);
+        }
+    }
+    return NULL;
+}
+#endif
+
 int main(int argc, char **argv)
 {
     const char *me = (argc > 1) ? argv[1] : "a";
@@ -87,8 +107,24 @@ int main(int argc, char **argv)
         slog2f(log_buf, 0, SLOG2_ERROR, "setup failed: %s", strerror(errno));
         return EXIT_FAILURE;
     }
+#ifdef HANGWATCH_FIXED
+    /* FIX: serve our channel from a dedicated thread before sending anything. */
+    g_chid = chid;
+    pthread_t server;
+    pthread_create(&server, NULL, serve, NULL);
+#endif
     int coid = connect_peer(peer);
     sleep(2); /* let both sides connect so the cycle is deterministic */
+#ifdef HANGWATCH_FIXED
+    for (;;) {
+        char req[] = "STATUS?";
+        char rep[32];
+        if (MsgSend(coid, req, sizeof req, rep, sizeof rep) == -1) {
+            slog2f(log_buf, 0, SLOG2_ERROR, "MsgSend failed: %s", strerror(errno));
+        }
+        sleep(1);
+    }
+#endif
 
     /* BUG (intentional): send to the peer before serving our own channel. */
     slog2f(log_buf, 0, SLOG2_WARNING, "MsgSend to peer %s before MsgReceive on chid %d", peer, chid);

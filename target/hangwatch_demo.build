@@ -1,0 +1,13 @@
+# Hangwatch payload: system-partition buildfile snippet for mkqnximage
+# (installed as local/snippets/system_files.custom by target/build.sh).
+# Paths on the right are relative to the mkqnximage VM directory.
+# Corrected builds keep the same program names under bin/fixed/, so pidin and
+# 'hangwatch verify' compare like with like.
+[uid=0 gid=0 perms=0755] bin/hangwatchd=local/lens/hangwatchd
+[uid=0 gid=0 perms=0755] bin/deadlock_demo=local/lens/deadlock_demo
+[uid=0 gid=0 perms=0755] bin/hog_demo=local/lens/hog_demo
+[uid=0 gid=0 perms=0755] bin/mutex_demo=local/lens/mutex_demo
+[uid=0 gid=0 perms=0755] bin/fixed/deadlock_demo=local/lens/deadlock_demo_fixed
+[uid=0 gid=0 perms=0755] bin/fixed/hog_demo=local/lens/hog_demo_fixed
+[uid=0 gid=0 perms=0755] bin/fixed/mutex_demo=local/lens/mutex_demo_fixed
+[uid=0 gid=0 perms=0755] bin/lens_demo.sh=local/lens/lens_demo.sh

@@ -1,0 +1,14 @@
+{"hangwatchd": 1, "uptime_ms": 23300, "ncpus": 2, "nthreads": 122,
+"threads": [
+  {"pid": 421890, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 0, "ready_scans": 0},
+  {"pid": 57351, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 49157, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 21968, "ready_scans": 0},
+  {"pid": 163853, "tid": 16, "proc": "io-sock", "thread": "clock (1)", "prio": 21, "policy": "r", "state": "READY", "blocked_pid": 0, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 0, "ready_scans": 10},
+  {"pid": 434195, "tid": 1, "proc": "deadlock_demo", "thread": "ipc_main", "prio": 10, "policy": "r", "state": "SEND", "blocked_pid": 434197, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 12225, "ready_scans": 0},
+  {"pid": 434197, "tid": 1, "proc": "deadlock_demo", "thread": "ipc_main", "prio": 10, "policy": "r", "state": "SEND", "blocked_pid": 434195, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 12224, "ready_scans": 0},
+  {"pid": 434200, "tid": 2, "proc": "mutex_demo", "thread": "config_writer", "prio": 10, "policy": "r", "state": "MUTEX", "blocked_pid": 0, "blocked_tid": 3, "mutex_owner_tid": 3, "sync": "0x240b3bb008", "blocked_ms": 14021, "ready_scans": 0},
+  {"pid": 434200, "tid": 3, "proc": "mutex_demo", "thread": "stats_reporter", "prio": 10, "policy": "r", "state": "MUTEX", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 2, "sync": "0x240b3bb010", "blocked_ms": 14021, "ready_scans": 0},
+  {"pid": 434201, "tid": 1, "proc": "hog_demo", "thread": "hog_main", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 14221, "ready_scans": 0},
+  {"pid": 434201, "tid": 2, "proc": "hog_demo", "thread": "sensor_loop", "prio": 10, "policy": "r", "state": "READY", "blocked_pid": 0, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 0, "ready_scans": 12}],
+"cycles": [
+  {"kind": "ipc", "seen": 13, "members": [[434195, 1], [434197, 1]]},
+  {"kind": "mutex", "seen": 14, "members": [[434200, 2], [434200, 3]]}]}

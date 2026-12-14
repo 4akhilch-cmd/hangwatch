@@ -1,27 +1,34 @@
 #!/bin/bash
-# Host side (Linux/WSL): capture QNX diagnostics from the QEMU target into
-# samples/<name>/ for QNX Lens.
-#   ./target/run_demo.sh [bugs|healthy] [sample_name] [target_ip]
-#   bugs    (default) start both demo bugs, wait 15 s, then capture
-#   healthy stop the demo bugs, then capture a clean baseline
+# Host side (Linux/WSL): run the Hangwatch demo on the QEMU target and capture
+# diagnostics into samples/<name>/.
+#   ./target/run_demo.sh [bugs|fixed|healthy] [sample_name] [target_ip]
+#   bugs     start the buggy demos + hangwatchd, wait, capture
+#   fixed    start the corrected demos (*_fixed) + hangwatchd, wait, capture
+#   healthy  stop every demo, capture a clean baseline
+# Captures N=3 snapshots 2 s apart (pidin_K.txt, hangwatch_K.json), then
+# hogs, slog2info (demo buffers only), pidin info and the image buildfiles.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODE="${1:-bugs}"
-NAME="${2:-demo_live}"
+NAME="${2:-incident_$MODE}"
 IP="${3:-$(cat "$HOME/vm-ip")}"
 OUT="$HERE/../samples/$NAME"
 SSH=(ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=5 "root@$IP")
-mkdir -p "$OUT"
+rm -rf "$OUT"; mkdir -p "$OUT"
 
-"${SSH[@]}" 'slay -f deadlock_demo hog_demo >/dev/null 2>&1; rm -f /tmp/lens_*.chan'
-if [ "$MODE" = "bugs" ]; then
-    "${SSH[@]}" '/system/bin/lens_bugs.sh 3 >/dev/null 2>&1 </dev/null &'
-    sleep 15
-else
+if [ "$MODE" = "healthy" ]; then
+    "${SSH[@]}" '/system/bin/lens_demo.sh stop'
     sleep 3
+else
+    "${SSH[@]}" "/system/bin/lens_demo.sh $MODE 3 >/dev/null 2>&1 </dev/null &"
+    sleep 15
 fi
-# Thread table with process + thread names (pidin "threads" layout plus prio).
-"${SSH[@]}" 'pidin -F "%a %b %28n %h %p %J %B"' > "$OUT/pidin.txt"
+for k in 1 2 3; do
+    "${SSH[@]}" 'pidin -F "%a %b %28n %h %p %J %B"' > "$OUT/pidin_$k.txt"
+    "${SSH[@]}" 'cat /dev/hangwatch 2>/dev/null' > "$OUT/hangwatch_$k.json"
+    [ -s "$OUT/hangwatch_$k.json" ] || rm -f "$OUT/hangwatch_$k.json"
+    [ $k -lt 3 ] && sleep 2
+done
 "${SSH[@]}" 'hogs -i 3 -s 2'  > "$OUT/hogs.txt"
 "${SSH[@]}" 'slog2info'       > "$OUT/slog2info.txt"
 "${SSH[@]}" 'pidin info'      > "$OUT/pidin_info.txt"
