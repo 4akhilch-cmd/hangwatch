@@ -10,6 +10,9 @@
  *
  * With -t, a confirmed hang also starts `tracelogger` for that many seconds,
  * so a kernel trace of the hung system is ready for the System Profiler.
+ * With -x CMD, a confirmed hang runs `sh -c CMD hangwatch KIND PID...` once
+ * (e.g. kill the hung process so HAM or a supervisor restarts it) and slog2
+ * records how many ms after it the hang cleared.
  *
  * The daemon is a QNX resource manager: `cat /dev/hangwatch` returns the
  * latest snapshot as JSON, which the Hangwatch host tool collects over SSH.
@@ -40,6 +43,9 @@ static unsigned           confirm_scans = 3;
 static unsigned           trace_s;            /* 0 = no automatic kernel trace */
 static char               trace_path[64];
 static uint64_t           trace_at_ms;
+static const char        *recover_cmd;        /* -x: shell command run on a confirmed hang */
+static uint64_t           recover_at_ms;      /* when it ran; 0 = none pending */
+static enum hw_kind       recover_kind;
 extern char             **environ;
 static slog2_buffer_t     log_buf;
 
@@ -81,6 +87,47 @@ static void start_trace(const struct hw_snapshot *s, const struct hw_cycle *c)
     }
 }
 
+/* -x: run the recovery action as `sh -c CMD hangwatch KIND PID...`. */
+static void start_recovery(const struct hw_snapshot *s, const struct hw_cycle *c)
+{
+    if (recover_cmd == NULL || recover_at_ms != 0) {
+        return;
+    }
+    char pids[HW_MAX_MEMBERS][16];
+    char *argv[5 + HW_MAX_MEMBERS] = { "sh", "-c", (char *)recover_cmd, "hangwatch",
+                                       c->kind == HW_KIND_IPC ? "ipc" : "mutex" };
+    int n = 5;
+    for (int i = 0; i < c->n && i < HW_MAX_MEMBERS; i++) {
+        snprintf(pids[i], sizeof pids[i], "%d", (int)c->pid[i]);
+        argv[n++] = pids[i];
+    }
+    argv[n] = NULL;
+    pid_t pid;
+    if (posix_spawnp(&pid, "sh", NULL, NULL, argv, environ) == 0) {
+        recover_at_ms = s->uptime_ms;
+        recover_kind = c->kind;
+        slog2f(log_buf, 0, SLOG2_WARNING, "recovery action started (pid %d): %s",
+               (int)pid, recover_cmd);
+    }
+}
+
+/* Log how long the hang took to clear after the recovery action ran. */
+static void check_recovered(const struct hw_snapshot *s)
+{
+    if (recover_at_ms == 0) {
+        return;
+    }
+    for (int k = 0; k < s->ncycles; k++) {
+        if (s->c[k].kind == recover_kind) {
+            return;
+        }
+    }
+    slog2f(log_buf, 0, SLOG2_CRITICAL, "HANG %s cleared %llu ms after recovery action",
+           recover_kind == HW_KIND_IPC ? "ipc" : "mutex",
+           (unsigned long long)(s->uptime_ms - recover_at_ms));
+    recover_at_ms = 0;
+}
+
 static void *scanner(void *arg)
 {
     (void)arg;
@@ -95,8 +142,10 @@ static void *scanner(void *arg)
                 if (s->c[k].seen == confirm_scans) {
                     log_cycle(&s->c[k]);
                     start_trace(s, &s->c[k]);
+                    start_recovery(s, &s->c[k]);
                 }
             }
+            check_recovered(s);
             pthread_mutex_lock(&json_lock);
             json_len = hw_to_json(s, json, sizeof json, trace_path);
             pthread_mutex_unlock(&json_lock);
@@ -150,13 +199,15 @@ static int setup_log(void)
 static void parse_args(int argc, char **argv)
 {
     int opt;
-    while ((opt = getopt(argc, argv, "i:n:t:")) != -1) {
+    while ((opt = getopt(argc, argv, "i:n:t:x:")) != -1) {
         if (opt == 'i') {
             interval_ms = (unsigned)strtoul(optarg, NULL, 10);
         } else if (opt == 'n') {
             confirm_scans = (unsigned)strtoul(optarg, NULL, 10);
         } else if (opt == 't') {
             trace_s = (unsigned)strtoul(optarg, NULL, 10);
+        } else if (opt == 'x') {
+            recover_cmd = optarg;
         }
     }
     if (interval_ms < 100) {
@@ -187,11 +238,19 @@ int main(int argc, char **argv)
         perror("resmgr_attach /dev/hangwatch");
         return EXIT_FAILURE;
     }
+    char release[64];
+    if (!hw_version_guard(release, sizeof release)) {
+        slog2f(log_buf, 0, SLOG2_WARNING,
+               "QNX %s: mutex owner layout verified on 8.0 only, owner reading off", release);
+    }
+    if (hw_drop_abilities() != 0) {
+        slog2f(log_buf, 0, SLOG2_WARNING, "procmgr_ability: could not drop abilities");
+    }
     pthread_t tid;
     pthread_create(&tid, NULL, scanner, NULL);
     pthread_setname_np(pthread_self(), "hw_resmgr");
-    slog2f(log_buf, 0, SLOG2_INFO, "hangwatchd started: interval %u ms, confirm %u scans",
-           interval_ms, confirm_scans);
+    slog2f(log_buf, 0, SLOG2_INFO, "hangwatchd started on QNX %s: interval %u ms, confirm %u scans,"
+           " unused abilities locked", release, interval_ms, confirm_scans);
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);
     for (;;) {
         if (dispatch_block(ctp) != NULL) {

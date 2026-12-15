@@ -54,6 +54,9 @@ struct hw_snapshot {
 };
 
 /* hw_scan.c */
+extern int hw_owner_layout_ok; /* 0: owner word layout unverified on this release */
+int  hw_version_guard(char *release, size_t cap);
+int  hw_drop_abilities(void);
 int  hw_scan(struct hw_snapshot *snap, const struct hw_snapshot *prev, unsigned interval_ms);
 
 /* hw_graph.c */

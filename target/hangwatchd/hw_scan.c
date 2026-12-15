@@ -64,6 +64,9 @@ static int read_mutex_owner(pid_t pid, uint64_t addr)
 {
     char path[64];
     sync_t sync;
+    if (!hw_owner_layout_ok) {
+        return 0;
+    }
     snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
     int fd = open(path, O_RDONLY);
     if (fd < 0) {
