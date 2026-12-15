@@ -31,8 +31,26 @@ def _run(cmd: list[str], expected_codes: set[int] | None = None) -> None:
         raise SystemExit(msg)
 
 
+def _venv_python() -> Path:
+    """Path of the interpreter inside the repository's ``.venv``."""
+    sub = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+    return ROOT / ".venv" / sub
+
+
+def _bootstrap() -> None:
+    """On a fresh clone: create ``.venv``, install ``.[dev]`` and re-run inside it."""
+    venv_py = _venv_python()
+    if Path(sys.prefix).resolve() == (ROOT / ".venv").resolve():
+        return
+    if not venv_py.is_file():
+        _run([sys.executable, "-m", "venv", str(ROOT / ".venv")])
+    _run([str(venv_py), "-m", "pip", "install", "-q", "-e", ".[dev]"])
+    raise SystemExit(subprocess.run([str(venv_py), __file__], cwd=ROOT, check=False).returncode)
+
+
 def main() -> int:
     """Execute quality gates, sample analyses, and before/after fix verification."""
+    _bootstrap()
     (ROOT / "reports").mkdir(parents=True, exist_ok=True)
     _run([_tool_bin("ruff"), "check", "."])
     _run([_tool_bin("ruff"), "format", "--check", "."])
