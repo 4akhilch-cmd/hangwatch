@@ -409,7 +409,7 @@ def build_landing_html() -> str:
         '<div class="hw-label">Ecosystem</div>'
         '<h2 class="lp-h2">QNX Codelabs &amp; MCP agent server</h2>'
         '<div class="lp-two">'
-        '<div class="lp-card"><h3 class="lp-h3">20-minute hands-on QNX Codelab</h3>'
+        '<div class="lp-card"><h3 class="lp-h3">Hands-on QNX Codelab (about 1 hour)</h3>'
         '<p class="lp-muted">Follows the <a href="'
         f'{_CODELAB_URL}">qnx/codelabs</a> format: build, hang, diagnose, fix, and '
         f'verify on QNX 8.0. (<a href="{_REPO_URL}">docs/codelab/</a>)</p></div>'

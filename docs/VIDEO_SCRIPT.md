@@ -30,7 +30,7 @@ with no copyrighted music.
 | 6 | 1:35–1:55 | 20 s | Terminal: `hangwatch lint target/src --capture samples/incident_bugs --fixed samples/incident_fixed` | "Before code even ships, `hangwatch lint` catches four QNX hang patterns in C and links `mutex_demo.c:67` straight to the live daemon confirmation and verified fix." (26 w) |
 | 7 | 1:55–2:20 | 25 s | Terminal (`video_demo.sh` steps 6–7): `./target/run_demo.sh bugs video_bugs && ./target/run_demo.sh fixed video_fixed`; `hangwatch verify samples/video_bugs samples/video_fixed --html reports/video_verify.html`; `hangwatch check samples/video_fixed --fail-on high` | "Now we deploy the fixed builds on the same target. `hangwatch verify` diffs before against after: every critical and high finding is fixed, and the CI release gate passes." (29 w) |
 | 8 | 2:20–2:35 | 15 s | Terminal (`video_demo.sh` step 9): `sed -n 8,18p docs/evidence/MATRIX.md` | "Across fifty-five runs and nine scenarios on QNX 8.0, Hangwatch passes fifty-five of fifty-five with zero false alarms across 118 to 132 threads per scan." (25 w) |
-| 9 | 2:35–2:45 | 10 s | Browser: `https://github.com/qnx/codelabs/pull/163` | "We also submitted a twenty-minute hands-on QNX Codelab so any developer can reproduce and fix these hangs." (17 w) |
+| 9 | 2:35–2:45 | 10 s | Browser: `https://github.com/qnx/codelabs/pull/163` | "We also submitted an hour-long, hands-on QNX Codelab so any developer can reproduce and fix these hangs." (17 w) |
 | 10 | 2:45–2:50 | 5 s | Browser: `https://4akhilch-cmd.github.io/hangwatch/` | "Download release v1.0.0 or try the live replay in your browser." (11 w) |
 
 ## After recording checklist
