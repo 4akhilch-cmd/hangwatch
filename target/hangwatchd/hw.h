@@ -29,6 +29,8 @@ struct hw_thread {
     pid_t    blocked_pid;         /* SEND / REPLY: process blocked on */
     int      blocked_tid;         /* JOIN: thread; MUTEX: owner thread */
     uint64_t sync_addr;           /* MUTEX / CONDVAR: address of the sync object */
+    char     sync_obj[HW_NAME_LEN]; /* file the sync object lives in (from /proc/<pid>/pmap) */
+    uint64_t sync_off;            /* sync_addr minus that file's load base: an ELF symbol address */
     uint64_t blocked_ms;          /* time in the current blocking state */
     uint64_t sutime_ns;           /* CPU time used by this thread */
     uint32_t ready_scans;         /* consecutive scans seen READY with no CPU progress */

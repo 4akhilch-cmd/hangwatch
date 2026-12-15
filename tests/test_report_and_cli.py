@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from html import escape
 from io import StringIO
 from pathlib import Path
@@ -163,10 +164,14 @@ def test_daemon_evidence_in_incident_bugs_report() -> None:
     findings = run_all(snap)
     html = render_html_report(snap, findings, options=ReportOptions(mode="offline"))
     assert "hangwatchd (on-target) + pidin" in html
-    assert "Confirmed on target by hangwatchd: seen in 18 consecutive 1 s scans" in html
-    assert "Confirmed on target by hangwatchd: seen in 19 consecutive 1 s scans" in html
-    assert "0x45ba835008" in html
-    assert "blocked for 19 s" in html
+    assert (
+        len(re.findall(r"Confirmed on target by hangwatchd: seen in \d+ consecutive 1 s", html))
+        >= 2
+    )
+    frames = [json.loads(p.read_text()) for p in sorted(INCIDENT_DIR.glob("hangwatch_*.json"))]
+    sync = next(t["sync"] for t in frames[-1]["threads"] if t["state"] == "MUTEX")
+    assert sync in html
+    assert re.search(r"blocked for \d+ s", html)
 
 
 def test_terminal_table_readable_at_100_columns() -> None:

@@ -1,52 +1,103 @@
-Dec 15 04:16:29.826              hangwatchd.421890                 main*     0  hangwatchd started: interval 1000 ms, confirm 3 scans
-Dec 15 04:16:30.840              lens_ipc_b.434197                 main*     0  connected to peer a (pid 434195 chid 1)
-Dec 15 04:16:30.840              lens_ipc_a.434195                 main*     0  connected to peer b (pid 434197 chid 1)
-Dec 15 04:16:30.843              lens_mutex.434199                 main*     0  mutex_demo running (2 threads, 2 locks)
-Dec 15 04:16:30.844                lens_hog.434201                 main*     0  hog_demo running; hog starts in 3 s
-Dec 15 04:16:32.841              lens_ipc_b.434197                 main      0  MsgSend to peer a before MsgReceive on chid 1
-Dec 15 04:16:32.842              lens_ipc_a.434195                 main      0  MsgSend to peer b before MsgReceive on chid 1
-Dec 15 04:16:32.844              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:33.845                lens_hog.434201                 main      0  telemetry_compress started at FIFO prio 60, runmask 0x2
-Dec 15 04:16:33.916              hangwatchd.421890                 main      0  HANG mutex cycle confirmed after 3 scans: 434199/2 -> 434199/3
-Dec 15 04:16:34.796                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
-Dec 15 04:16:34.845              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:34.927              hangwatchd.421890                 main      0  HANG ipc cycle confirmed after 3 scans: 434195/1 -> 434197/1
-Dec 15 04:16:35.797                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:36.798                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:36.846              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:37.799                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:38.800                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:38.847              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:39.801                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:40.802                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:40.849              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:41.803                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:42.809                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 955 ms
-Dec 15 04:16:42.849              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:43.816                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 946 ms
-Dec 15 04:16:44.818                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:44.850              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:45.827                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:46.828                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:46.851              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:47.829                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:48.831                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:48.852              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:49.832                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:50.843                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:50.853              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:51.844                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
-Dec 15 04:16:52.845                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:52.854              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:53.846                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:54.848                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:54.855              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:55.849                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
-Dec 15 04:16:56.850                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:56.856              lens_mutex.434199                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
-Dec 15 04:16:57.851                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
-Dec 15 04:16:58.246              lens_ipc_a.925710                 main*     0  connected to peer b (pid 925711 chid 1)
-Dec 15 04:16:58.246              lens_ipc_b.925711                 main*     0  connected to peer a (pid 925710 chid 1)
-Dec 15 04:16:58.247              lens_mutex.925715                 main*     0  mutex_demo running (2 threads, 2 locks)
-Dec 15 04:16:58.247                lens_hog.925717                 main*     0  hog_demo running; hog starts in 3 s
-Dec 15 04:17:01.247                lens_hog.925717                 main      0  telemetry_compress started at FIFO prio 5, runmask 0x1
+Dec 15 05:01:47.334              hangwatchd.421890                 main*     0  hangwatchd started: interval 1000 ms, confirm 3 scans
+Dec 15 05:01:48.348              lens_ipc_a.434195                 main*     0  connected to peer b (pid 434197 chid 1)
+Dec 15 05:01:48.348              lens_ipc_b.434197                 main*     0  connected to peer a (pid 434195 chid 1)
+Dec 15 05:01:48.353              lens_mutex.434200                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 05:01:48.354                lens_hog.434201                 main*     0  hog_demo running; hog starts in 5 s
+Dec 15 05:01:50.349              lens_ipc_a.434195                 main      0  MsgSend to peer b before MsgReceive on chid 1
+Dec 15 05:01:50.349              lens_ipc_b.434197                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 15 05:01:50.354              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:01:51.436              hangwatchd.421890                 main      0  HANG mutex cycle confirmed after 3 scans: 434200/2 -> 434200/3
+Dec 15 05:01:51.445              hangwatchd.421890                 main      0  kernel trace of the hang (2 s) for System Profiler: /tmp/hangwatch-mutex-11846.kev
+Dec 15 05:01:52.355              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:01:52.471              hangwatchd.421890                 main      0  HANG ipc cycle confirmed after 3 scans: 434195/1 -> 434197/1
+Dec 15 05:01:53.355                lens_hog.434201                 main      0  telemetry_compress started at FIFO prio 60, runmask 0x2
+Dec 15 05:01:54.305                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:01:54.356              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:01:55.306                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:01:56.307                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:01:56.357              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:01:57.308                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:01:58.309                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:01:58.358              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:01:59.310                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:00.311                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:00.359              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:01.312                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:02.313                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:02.360              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:03.314                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:04.315                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:04.361              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:05.316                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:06.318                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 05:02:06.362              lens_mutex.434200                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:07.319                lens_hog.434201                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:07.774              lens_ipc_a.634895                 main*     0  waiting for peer b
+Dec 15 05:02:07.775              lens_ipc_b.634896                 main*     0  connected to peer a (pid 634895 chid 1)
+Dec 15 05:02:07.776              lens_mutex.634901                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 05:02:07.776                lens_hog.634904                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 05:02:08.776              lens_ipc_a.634895                 main      0  connected to peer b (pid 634896 chid 1)
+Dec 15 05:02:09.673                lens_hog.634904                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 7 ms
+Dec 15 05:02:09.776              lens_ipc_b.634896                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 15 05:02:09.777              lens_mutex.634901                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:10.424              lens_ipc_a.729103                 main*     0  waiting for peer b
+Dec 15 05:02:10.428              lens_mutex.729109                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 05:02:10.428              lens_ipc_b.729104                 main*     0  connected to peer a (pid 729103 chid 1)
+Dec 15 05:02:10.430                lens_hog.729110                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 05:02:11.425              lens_ipc_a.729103                 main      0  connected to peer b (pid 729104 chid 1)
+Dec 15 05:02:12.429              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:12.429              lens_ipc_b.729104                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 15 05:02:12.788              hangwatchd.421890                 main      0  HANG mutex cycle confirmed after 3 scans: 729109/2 -> 729109/3
+Dec 15 05:02:13.427              lens_ipc_a.729103                 main      0  MsgSend to peer b before MsgReceive on chid 1
+Dec 15 05:02:13.431                lens_hog.729110                 main      0  telemetry_compress started at FIFO prio 60, runmask 0x2
+Dec 15 05:02:14.381                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 942 ms
+Dec 15 05:02:14.430              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:15.382                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:15.817              hangwatchd.421890                 main      0  HANG ipc cycle confirmed after 3 scans: 729103/1 -> 729104/1
+Dec 15 05:02:16.383                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:16.431              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:17.384                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:18.386                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:18.432              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:19.386                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:20.387                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:20.433              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:21.388                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:22.390                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:22.434              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:23.390                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:24.391                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:24.435              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:25.392                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:26.396                lens_hog.729110                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 954 ms
+Dec 15 05:02:26.436              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:27.397                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:28.398                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:28.437              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:29.401                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 05:02:30.411                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 948 ms
+Dec 15 05:02:30.438              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:31.412                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:32.413                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:32.439              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:33.414                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:34.415                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:34.441              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:35.416                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:36.417                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 05:02:36.442              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:37.421                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:38.432                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 05:02:38.443              lens_mutex.729109                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 05:02:38.645              lens_ipc_b.729104                 main      0  MsgSend failed: No such process
+Dec 15 05:02:38.885             lens_ipc_a.1441807                 main*     0  waiting for peer b
+Dec 15 05:02:38.886             lens_mutex.1441814                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 05:02:38.886               lens_hog.1445912                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 05:02:38.886             lens_ipc_b.1441808                 main*     0  connected to peer a (pid 1441807 chid 1)
+Dec 15 05:02:39.864               lens_hog.1581077                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 05:02:39.865             lens_mutex.1581075                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 05:02:39.865             lens_ipc_a.1581071                 main*     0  connected to peer b (pid 1581072 chid 1)
+Dec 15 05:02:39.865             lens_ipc_b.1581072                 main*     0  connected to peer a (pid 1581071 chid 1)
+Dec 15 05:02:42.866               lens_hog.1581077                 main      0  telemetry_compress started at FIFO prio 5, runmask 0x1
+Dec 15 05:02:59.960               lens_hog.1581077                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 6 ms
+Dec 15 05:03:00.965               lens_hog.1581077                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 10 ms

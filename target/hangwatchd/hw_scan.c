@@ -77,6 +77,44 @@ static int read_mutex_owner(pid_t pid, uint64_t addr)
     return (int)(sync.__owner & OWNER_TID_MASK);
 }
 
+/*
+ * Find which file mapping holds `addr` (the program's .data/.bss for a global
+ * mutex) and its load base, from the CSV in /proc/<pid>/pmap:
+ *   vaddr,size,flags,prot,maxprot,dev,ino,offset,rsv,guardsize,refcnt,mapcnt,path,asinfo
+ * The host turns base-relative offsets into symbol names with the ELF file.
+ */
+static void locate_sync(struct hw_thread *t)
+{
+    char path[64];
+    char line[512];
+    char obj[256] = "";
+    uint64_t base = 0;
+    snprintf(path, sizeof path, "/proc/%d/pmap", (int)t->pid);
+    FILE *f = fopen(path, "r");
+    if (f == NULL) {
+        return;
+    }
+    while (fgets(line, sizeof line, f) != NULL) {
+        unsigned long long va, sz, off;
+        char name[256];
+        if (sscanf(line, "%llx,%llx,%*x,%*x,%*x,%*x,%*x,%llx,%*x,%*x,%*x,%*x,%255[^,]",
+                   &va, &sz, &off, name) != 4 || name[0] != '/') {
+            continue;
+        }
+        if (off == 0 && (strcmp(name, obj) != 0 || va < base)) {
+            snprintf(obj, sizeof obj, "%s", name); /* candidate load base for this file */
+            base = va;
+        }
+        if (t->sync_addr >= va && t->sync_addr < va + sz && strcmp(name, obj) == 0) {
+            const char *b = strrchr(name, '/');
+            snprintf(t->sync_obj, sizeof t->sync_obj, "%.*s", HW_NAME_LEN - 1, b ? b + 1 : name);
+            t->sync_off = t->sync_addr - base;
+            break;
+        }
+    }
+    fclose(f);
+}
+
 static void fill_blocking(struct hw_thread *t, const procfs_status *st)
 {
     switch (t->state) {
@@ -87,6 +125,7 @@ static void fill_blocking(struct hw_thread *t, const procfs_status *st)
     case STATE_MUTEX:
         t->sync_addr = (uint64_t)st->blocked.sync.sync;
         t->blocked_tid = read_mutex_owner(t->pid, t->sync_addr);
+        locate_sync(t);
         break;
     case STATE_CONDVAR:
         t->sync_addr = (uint64_t)st->blocked.sync.sync;

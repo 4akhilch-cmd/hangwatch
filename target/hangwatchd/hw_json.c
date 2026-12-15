@@ -88,14 +88,17 @@ static void put_thread(struct out *o, const struct hw_thread *t, int first)
 {
     char proc[2 * HW_NAME_LEN + 8];
     char name[2 * HW_NAME_LEN + 8];
+    char obj[2 * HW_NAME_LEN + 8];
     put(o, "%s\n  {\"pid\": %d, \"tid\": %d, \"proc\": \"%s\", \"thread\": \"%s\", "
            "\"prio\": %u, \"policy\": \"%c\", \"state\": \"%s\", "
            "\"blocked_pid\": %d, \"blocked_tid\": %d, \"mutex_owner_tid\": %d, "
-           "\"sync\": \"%#llx\", \"blocked_ms\": %llu, \"ready_scans\": %u}",
+           "\"sync\": \"%#llx\", \"sync_obj\": \"%s\", \"sync_off\": \"%#llx\", "
+           "\"blocked_ms\": %llu, \"ready_scans\": %u}",
         first ? "" : ",", (int)t->pid, t->tid, esc(t->proc, proc, sizeof proc),
         esc(t->name, name, sizeof name), t->prio,
         policy_char(t->policy), state_name(t->state), (int)t->blocked_pid,
         t->blocked_tid, t->state == STATE_MUTEX ? t->blocked_tid : 0, (unsigned long long)t->sync_addr,
+        esc(t->sync_obj, obj, sizeof obj), (unsigned long long)t->sync_off,
         (unsigned long long)t->blocked_ms, t->ready_scans);
 }
 
