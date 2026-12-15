@@ -35,7 +35,7 @@ with no copyrighted music.
 
 ## After recording checklist
 - [ ] Duration under 2:55 (target 2:50)
-- [ ] Real QNX 8.0 target visible (`uname -a`, `/dev/hangwatch`, `slog2info -b hangwatchd`)
-- [ ] Zero company logos, zero API keys, zero personal emails on screen
-- [ ] Upload to YouTube as **Public**, title: `Hangwatch: Catch QNX 8.0 Hangs Live, Name the Lock, Verify the Fix`
-- [ ] Paste the YouTube URL into `VIDEO_URL_TODO` in [`docs/DEVPOST_FORM.md`](DEVPOST_FORM.md)
+- [x] Real QNX 8.0 target visible (`uname -a`, `/dev/hangwatch`, `slog2info -b hangwatchd`)
+- [x] Zero company logos, zero API keys, zero personal emails on screen
+- [x] Upload to YouTube as **Public**, title: `Hangwatch: Catch QNX 8.0 Hangs Live, Name the Lock, Verify the Fix`
+- [x] YouTube URL added to [`docs/DEVPOST_FORM.md`](DEVPOST_FORM.md)

@@ -38,7 +38,7 @@ Upload: [`docs/img/thumbnail.png`](img/thumbnail.png) (`1200x800`, 3:2, dark bac
 
 ## Video Demo URL
 
-`VIDEO_URL_TODO` (script ready in [`docs/VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md))
+https://youtu.be/aEP7uGdcvpE (script: [`docs/VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md))
 
 ---
 

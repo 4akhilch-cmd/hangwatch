@@ -25,11 +25,14 @@ WIDTH = 1920
 HEIGHT = 1080
 FPS = 30
 
-WINGET_FFMPEG_BIN = Path(
-    r"C:\Users\4akhi\AppData\Local\Microsoft\WinGet\Packages"
-    r"\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe"
-    r"\ffmpeg-N-127043-g5a54fcf75e-win64-gpl\bin"
-)
+
+def _winget_ffmpeg_bin() -> Path:
+    """First winget-installed FFmpeg bin folder (Windows), or a path that does not exist."""
+    local = os.environ.get("LOCALAPPDATA")
+    if not local:
+        return Path("winget-ffmpeg-not-found")
+    hits = sorted((Path(local) / "Microsoft" / "WinGet" / "Packages").glob("*FFmpeg*/*/bin"))
+    return hits[0] if hits else Path("winget-ffmpeg-not-found")
 
 
 @dataclass(frozen=True)
@@ -66,8 +69,9 @@ def find_ffmpeg_tools() -> tuple[str, str]:
         fp = env_fp if (env_fp and _is_runnable(Path(env_fp))) else fp_default
         return env_ff, fp
 
-    winget_ff = WINGET_FFMPEG_BIN / "ffmpeg.exe"
-    winget_fp = WINGET_FFMPEG_BIN / "ffprobe.exe"
+    winget_bin = _winget_ffmpeg_bin()
+    winget_ff = winget_bin / "ffmpeg.exe"
+    winget_fp = winget_bin / "ffprobe.exe"
     if _is_runnable(winget_ff) and _is_runnable(winget_fp):
         return str(winget_ff), str(winget_fp)
 
