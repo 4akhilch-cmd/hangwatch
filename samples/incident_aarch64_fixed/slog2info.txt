@@ -1,0 +1,146 @@
+Dec 15 15:43:33.835              hangwatchd.602114                 main*     0  hangwatchd started on QNX 8.0.0: interval 1000 ms, confirm 3 scans, unused abilities locked
+Dec 15 15:43:35.131              lens_ipc_a.614414                 main*     0  waiting for peer b
+Dec 15 15:43:35.201              lens_mutex.618516                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 15:43:35.253                lens_hog.618517                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 15:43:35.268              lens_ipc_b.614415                 main*     0  connected to peer a (pid 614414 chid 1)
+Dec 15 15:43:36.149              lens_ipc_a.614414                 main      0  connected to peer b (pid 614415 chid 1)
+Dec 15 15:43:37.204              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:37.271              lens_ipc_b.614415                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 15 15:43:38.151              lens_ipc_a.614414                 main      0  MsgSend to peer b before MsgReceive on chid 1
+Dec 15 15:43:38.253                lens_hog.618517                 main      0  telemetry_compress started at FIFO prio 60, runmask 0x2
+Dec 15 15:43:38.808              hangwatchd.602114                 main      0  HANG mutex cycle confirmed after 3 scans: 618516/2 -> 618516/3
+Dec 15 15:43:38.841              hangwatchd.602114                 main      0  kernel trace of the hang (2 s) for System Profiler: /tmp/hangwatch-mutex-41058.kev
+Dec 15 15:43:39.205              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:39.208                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 946 ms
+Dec 15 15:43:40.218                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 947 ms
+Dec 15 15:43:41.208              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:41.221                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:43:41.248              hangwatchd.602114                 main      0  HANG ipc cycle confirmed after 3 scans: 614414/1 -> 614415/1
+Dec 15 15:43:42.232                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:43:43.211              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:43.232                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:43:44.233                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:43:45.213              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:45.235                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:43:46.237                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:43:47.224              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:47.239                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:43:48.242                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:43:49.226              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:49.245                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:43:50.258                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 949 ms
+Dec 15 15:43:51.227              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:51.260                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 952 ms
+Dec 15 15:43:52.264                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:43:53.228              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:53.266                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:43:54.269                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:43:55.230              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:56.229                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 951 ms
+Dec 15 15:43:57.232                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:43:57.233              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:58.233                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:43:59.234              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:43:59.244                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 979 ms
+Dec 15 15:44:00.246                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:01.236              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:01.250                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:02.259                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 949 ms
+Dec 15 15:44:03.240              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:03.262                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:04.262                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:05.242              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:05.263                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:06.267                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:07.244              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:07.276                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:08.277                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:09.246              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:09.281                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 954 ms
+Dec 15 15:44:10.283                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 962 ms
+Dec 15 15:44:11.250              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:11.293                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 948 ms
+Dec 15 15:44:12.296                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:44:13.254              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:13.296                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:14.299                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:15.256              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:15.301                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:16.301                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:17.257              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:17.302                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:19.261                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 950 ms
+Dec 15 15:44:19.266              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:20.264                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:44:21.267              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:21.275                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 949 ms
+Dec 15 15:44:22.276                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:23.269              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:23.286                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 959 ms
+Dec 15 15:44:24.289                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 943 ms
+Dec 15 15:44:25.270              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:25.291                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:26.292                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:27.272              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:27.302                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:28.303                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:29.274              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:29.305                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:30.306                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:31.276              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:31.306                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:32.309                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:44:33.277              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:33.309                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 949 ms
+Dec 15 15:44:34.311                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:35.281              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:35.312                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 15 15:44:36.315                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 15 15:44:37.283              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:37.318                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 953 ms
+Dec 15 15:44:38.319                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 949 ms
+Dec 15 15:44:39.288              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:39.330                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 948 ms
+Dec 15 15:44:40.330                lens_hog.618517                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 15 15:44:41.290              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:41.335                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 949 ms
+Dec 15 15:44:43.289                lens_hog.618517                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 951 ms
+Dec 15 15:44:43.291              lens_mutex.618516                 main      0  no progress for 2 s: worker threads stuck (0 cycles)
+Dec 15 15:44:49.189             lens_mutex.1191957                 main*     0  mutex_demo running (2 threads, 2 locks)
+Dec 15 15:44:49.213             lens_ipc_b.1191951                 main*     0  connected to peer a (pid 1191950 chid 1)
+Dec 15 15:44:49.214             lens_ipc_a.1191950                 main*     0  connected to peer b (pid 1191951 chid 1)
+Dec 15 15:44:49.216               lens_hog.1191958                 main*     0  hog_demo running; hog starts in 3 s
+Dec 15 15:44:52.218               lens_hog.1191958                 main      0  telemetry_compress started at FIFO prio 5, runmask 0x1
+Dec 15 15:44:55.124               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 9 ms
+Dec 15 15:44:56.197               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 32 ms
+Dec 15 15:44:57.207               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 10 ms
+Dec 15 15:44:58.208               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 6 ms
+Dec 15 15:44:59.209               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 31 ms
+Dec 15 15:45:00.212               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 42 ms
+Dec 15 15:45:01.216               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 63 ms
+Dec 15 15:45:02.219               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 42 ms
+Dec 15 15:45:03.222               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 42 ms
+Dec 15 15:45:04.337               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 6 ms
+Dec 15 15:45:05.341               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 15 ms
+Dec 15 15:45:06.350               lens_hog.1191958                 main      0  sensor_loop deadline miss: 4 misses in last second, worst late by 21 ms
+Dec 15 15:45:07.360               lens_hog.1191958                 main      0  sensor_loop deadline miss: 4 misses in last second, worst late by 26 ms
+Dec 15 15:45:08.752               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 6 ms
+Dec 15 15:45:09.823               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 8 ms
+Dec 15 15:45:10.829               lens_hog.1191958                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 8 ms
+Dec 15 15:45:11.836               lens_hog.1191958                 main      0  sensor_loop deadline miss: 4 misses in last second, worst late by 8 ms
+Dec 15 15:45:12.840               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 8 ms
+Dec 15 15:45:13.847               lens_hog.1191958                 main      0  sensor_loop deadline miss: 5 misses in last second, worst late by 10 ms
+Dec 15 15:45:16.202               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 55 ms
+Dec 15 15:45:17.207               lens_hog.1191958                 main      0  sensor_loop deadline miss: 8 misses in last second, worst late by 14 ms
+Dec 15 15:45:18.217               lens_hog.1191958                 main      0  sensor_loop deadline miss: 5 misses in last second, worst late by 9 ms
+Dec 15 15:45:19.221               lens_hog.1191958                 main      0  sensor_loop deadline miss: 5 misses in last second, worst late by 23 ms
+Dec 15 15:45:20.227               lens_hog.1191958                 main      0  sensor_loop deadline miss: 3 misses in last second, worst late by 13 ms
+Dec 15 15:45:21.235               lens_hog.1191958                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 7 ms
+Dec 15 15:45:22.237               lens_hog.1191958                 main      0  sensor_loop deadline miss: 3 misses in last second, worst late by 20 ms
+Dec 15 15:45:23.246               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 8 ms
+Dec 15 15:45:24.397               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 12 ms
+Dec 15 15:45:26.496               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 8 ms
+Dec 15 15:45:27.500               lens_hog.1191958                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 12 ms
+Dec 15 15:45:28.510               lens_hog.1191958                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 16 ms
+Dec 15 15:45:29.518               lens_hog.1191958                 main      0  sensor_loop deadline miss: 2 misses in last second, worst late by 59 ms
+Dec 15 15:45:30.527               lens_hog.1191958                 main      0  sensor_loop deadline miss: 4 misses in last second, worst late by 29 ms

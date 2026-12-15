@@ -1,0 +1,15 @@
+{"hangwatchd": 1, "uptime_ms": 65628, "ncpus": 2, "nthreads": 114,
+"threads": [
+  {"pid": 602114, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 0},
+  {"pid": 36870, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 28676, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 64760, "ready_scans": 0},
+  {"pid": 143372, "tid": 16, "proc": "io-sock", "thread": "clock (1)", "prio": 21, "policy": "r", "state": "READY", "blocked_pid": 0, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 5},
+  {"pid": 614414, "tid": 1, "proc": "deadlock_demo", "thread": "ipc_main", "prio": 10, "policy": "r", "state": "SEND", "blocked_pid": 614415, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 25429, "ready_scans": 0},
+  {"pid": 614415, "tid": 1, "proc": "deadlock_demo", "thread": "ipc_main", "prio": 10, "policy": "r", "state": "SEND", "blocked_pid": 614414, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 26313, "ready_scans": 0},
+  {"pid": 618516, "tid": 2, "proc": "mutex_demo", "thread": "config_writer", "prio": 10, "policy": "r", "state": "MUTEX", "blocked_pid": 0, "blocked_tid": 3, "mutex_owner_tid": 3, "sync": "0x12a4fc5010", "sync_obj": "mutex_demo", "sync_off": "0x2010", "owner_alive": true, "blocked_ms": 28209, "ready_scans": 0},
+  {"pid": 618516, "tid": 3, "proc": "mutex_demo", "thread": "stats_reporter", "prio": 10, "policy": "r", "state": "MUTEX", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 2, "sync": "0x12a4fc5008", "sync_obj": "mutex_demo", "sync_off": "0x2008", "owner_alive": true, "blocked_ms": 28209, "ready_scans": 0},
+  {"pid": 618517, "tid": 1, "proc": "hog_demo", "thread": "hog_main", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 28367, "ready_scans": 0},
+  {"pid": 618517, "tid": 2, "proc": "hog_demo", "thread": "sensor_loop", "prio": 10, "policy": "r", "state": "READY", "blocked_pid": 0, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 1}],
+"cycles": [
+  {"kind": "ipc", "seen": 19, "members": [[614414, 1], [614415, 1]]},
+  {"kind": "mutex", "seen": 21, "members": [[618516, 2], [618516, 3]]}],
+"trace": "/tmp/hangwatch-mutex-41058.kev"}

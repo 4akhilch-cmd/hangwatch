@@ -1,0 +1,8 @@
+{"hangwatchd": 1, "uptime_ms": 142258, "ncpus": 2, "nthreads": 116,
+"threads": [
+  {"pid": 602114, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 0},
+  {"pid": 36870, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 28676, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 141361, "ready_scans": 0},
+  {"pid": 1191958, "tid": 1, "proc": "hog_demo", "thread": "hog_main", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 30798, "ready_scans": 0},
+  {"pid": 1392663, "tid": 1, "proc": "sshd-session", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 40, "ready_scans": 0}],
+"cycles": [],
+"trace": "/tmp/hangwatch-mutex-41058.kev"}

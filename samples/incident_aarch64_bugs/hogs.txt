@@ -1,0 +1,25 @@
+      PID           NAME  MSEC PIDS  SYS       MEMORY
+   614414  /system/bin/d     1   0%   0%    620k   0%
+   614415  /system/bin/d     1   0%   0%    620k   0%
+   618516  /system/bin/m     1   0%   0%   1132k   0%
+   602114  /system/bin/h    81   1%   4%   2868k   0%
+   618517  /system/bin/h  1986  47%  99%   1132k   0%
+        0         [idle]  1612  38%  80%      0k   0%
+        1         [idle]    94   2%   4%      0k   0%
+
+   614414  /system/bin/d     1   0%   0%    620k   0%
+   614415  /system/bin/d     1   0%   0%    620k   0%
+   618516  /system/bin/m     1   0%   0%   1132k   0%
+   602114  /system/bin/h    76   1%   3%   2868k   0%
+   618517  /system/bin/h  1956  47%  97%   1132k   0%
+        0         [idle]  1637  39%  81%      0k   0%
+        1         [idle]    95   2%   4%      0k   0%
+
+   614414  /system/bin/d     1   0%   0%    620k   0%
+   614415  /system/bin/d     1   0%   0%    620k   0%
+   618516  /system/bin/m     1   0%   0%   1132k   0%
+   602114  /system/bin/h    57   1%   2%   2868k   0%
+   618517  /system/bin/h  2040  49% 102%   1132k   0%
+        0         [idle]  1730  41%  86%      0k   0%
+        1         [idle]    76   1%   3%      0k   0%
+

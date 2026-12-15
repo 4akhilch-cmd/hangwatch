@@ -16,3 +16,4 @@ samples/**/*.kev
 samples/video_*/
 incidents/
 /video/
+target/build-aarch64le/
