@@ -1,0 +1,3 @@
+Dec 15 06:34:31.390              hangwatchd.421890                 main*     0  hangwatchd started: interval 1000 ms, confirm 3 scans
+Dec 15 06:34:32.397              lens_ipc_a.434195                 main*     0  connected to peer b (pid 434197 chid 1)
+Dec 15 06:34:32.397              lens_ipc_b.434197                 main*     0  connected to peer a (pid 434195 chid 1)

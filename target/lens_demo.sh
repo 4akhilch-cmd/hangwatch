@@ -27,11 +27,9 @@ if [ "$MODE" = "hostage" ] || [ "$MODE" = "hostage_fixed" ]; then
     B=$D/fixed
     "$B/deadlock_demo" a &
     "$B/deadlock_demo" b &
-    if [ "$MODE" = "hostage" ]; then
-        sleep 3
-        PID_B=$(pidin -p deadlock_demo -F "%a" | tr -d ' ' | grep -E '^[0-9]+$' | sort -u | sed -n '2p')
-        [ -n "$PID_B" ] && kill -STOP "$PID_B" >/dev/null 2>&1
-    fi
+    # the stop is sent later by run_demo.sh in its own ssh session: stopping it here
+    # would orphan a stopped process group when this shell exits, and the kernel
+    # then sends SIGHUP + SIGCONT, killing the server instead of freezing it.
     echo "Hangwatch demo ($MODE) started"; exit 0
 fi
 B=$D

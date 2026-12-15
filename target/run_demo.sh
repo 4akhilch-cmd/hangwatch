@@ -23,6 +23,10 @@ if [ "$MODE" = "healthy" ]; then
     sleep 3
 else
     "${SSH[@]}" "$LENS_DEMO $MODE 3 >/dev/null 2>&1 </dev/null &"
+    if [ "$MODE" = "hostage" ]; then
+        sleep 4   # freeze peer b while a waits on it: SIGSTOP, as a debugger would
+        "${SSH[@]}" 'kill -STOP $(pidin -p deadlock_demo -F "%a" | tr -d " " | grep -E "^[0-9]+$" | sort -u | sed -n 2p)'
+    fi
     sleep 15
 fi
 for k in 1 2 3; do
