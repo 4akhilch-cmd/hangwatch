@@ -19,27 +19,24 @@ class DaemonSnapshot:
     cycles: list[DaemonCycle]
 
 
+def _format_blocked(state: str, blocked_pid: int, mutex_owner_tid: int) -> str:
+    """Format the display string for a thread's blocked-on target."""
+    if state == "MUTEX" and mutex_owner_tid > 0:
+        return f"mutex_owner={mutex_owner_tid}"
+    return str(blocked_pid) if blocked_pid > 0 else ""
+
+
 def _parse_thread(item: dict[str, Any]) -> Thread:
     """Convert one ``hangwatchd`` thread dict into a :class:`Thread`."""
-    pid = int(item["pid"])
-    tid = int(item["tid"])
-    proc = str(item.get("proc", ""))
-    tname = str(item.get("thread", ""))
-    prio = int(item.get("prio", 0))
-    policy = str(item.get("policy", "")).lower()
+    pid, tid = int(item["pid"]), int(item["tid"])
+    proc, tname = str(item.get("proc", "")), str(item.get("thread", ""))
+    prio, policy = int(item.get("prio", 0)), str(item.get("policy", "")).lower()
     state = str(item.get("state", ""))
     blocked_pid = int(item.get("blocked_pid", 0))
     blocked_tid = int(item.get("blocked_tid", 0))
     mutex_owner_tid = int(item.get("mutex_owner_tid", 0))
     raw_sync = str(item.get("sync", "")).strip()
-    sync_addr = "" if raw_sync in {"", "0"} else raw_sync
-    blocked_ms = int(item.get("blocked_ms", 0))
-    blocked_int = blocked_pid if blocked_pid > 0 else None
-    blocked_raw = (
-        f"mutex_owner={mutex_owner_tid}"
-        if state == "MUTEX" and mutex_owner_tid > 0
-        else (str(blocked_pid) if blocked_pid > 0 else "")
-    )
+    blocked_raw = _format_blocked(state, blocked_pid, mutex_owner_tid)
     raw_line = (
         f"{pid:8d} {tid:3d} {proc:<28s} {tname:<20s} "
         f"{prio:>3d}{policy:<1s} {state:<14s} {blocked_raw}"
@@ -53,12 +50,12 @@ def _parse_thread(item: dict[str, Any]) -> Thread:
         policy=policy,
         state=state,
         blocked_raw=blocked_raw,
-        blocked_int=blocked_int,
+        blocked_int=blocked_pid if blocked_pid > 0 else None,
         raw_line=raw_line,
         blocked_tid=blocked_tid if blocked_tid > 0 else None,
         mutex_owner_tid=mutex_owner_tid if mutex_owner_tid > 0 else None,
-        sync_addr=sync_addr,
-        blocked_ms=blocked_ms,
+        sync_addr="" if raw_sync in {"", "0"} else raw_sync,
+        blocked_ms=int(item.get("blocked_ms", 0)),
     )
 
 

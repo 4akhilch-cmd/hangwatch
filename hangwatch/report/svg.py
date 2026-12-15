@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from hangwatch.model import Finding, Snapshot, Thread
+from hangwatch.report.assets import EMPTY_SVG, SVG_DEFS
 from hangwatch.rules.blame import find_root_blockers
 from hangwatch.rules.deadlock import build_wait_for_graph
 
@@ -147,23 +148,6 @@ def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[
     return panels
 
 
-def _render_defs() -> str:
-    """Return SVG arrow marker definitions."""
-    return (
-        "<defs>"
-        '<marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f85149"/></marker>'
-        '<marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f0883e"/></marker>'
-        '<marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/></marker>'
-        "</defs>"
-    )
-
-
 def _render_box(cx: float, cy: float, box: _NodeBox) -> str:
     """Render one rounded node box centered at ``(cx, cy)``."""
     colors = {
@@ -246,14 +230,7 @@ def render_wait_for_svg(snapshot: Snapshot, findings: list[Finding] | None = Non
     """Render incident-only wait-for and starvation subgraphs as an accessible inline SVG."""
     panels = _collect_panels(snapshot, findings)
     if not panels:
-        return (
-            '<svg viewBox="0 0 760 84" width="100%" role="img" '
-            'aria-label="No active hang incidents">'
-            "<title>Incident Wait-For Graph</title>"
-            '<text x="380" y="47" text-anchor="middle" fill="#3fb950" font-size="14" '
-            'font-weight="600">No active deadlock, mutex cycle, or thread starvation incidents.'
-            "</text></svg>"
-        )
+        return EMPTY_SVG
     total_w = _MARGIN_X * 2 + len(panels) * _PANEL_W + (len(panels) - 1) * _PANEL_GAP
     total_h = _MARGIN_Y * 2 + _PANEL_H + _LEGEND_H
     parts = [
@@ -261,7 +238,7 @@ def render_wait_for_svg(snapshot: Snapshot, findings: list[Finding] | None = Non
         'aria-label="Incident wait-for and starvation graph">',
         "<title>Incident Wait-For Graph</title>",
         "<desc>Active IPC deadlock, mutex deadlock, and CPU starvation incidents only.</desc>",
-        _render_defs(),
+        SVG_DEFS,
     ]
     for idx, panel in enumerate(panels):
         x0 = _MARGIN_X + idx * (_PANEL_W + _PANEL_GAP)

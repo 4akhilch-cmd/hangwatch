@@ -63,3 +63,26 @@ function filterTable(inputId, tableId) {
   rows.forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
 }
 """
+
+SVG_DEFS = (
+    "<defs>"
+    '<marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" '
+    'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f85149"/></marker>'
+    '<marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" '
+    'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f0883e"/></marker>'
+    '<marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" '
+    'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/></marker>'
+    "</defs>"
+)
+
+EMPTY_SVG = (
+    '<svg viewBox="0 0 760 84" width="100%" role="img" '
+    'aria-label="No active hang incidents">'
+    "<title>Incident Wait-For Graph</title>"
+    '<text x="380" y="47" text-anchor="middle" fill="#3fb950" font-size="14" '
+    'font-weight="600">No active deadlock, mutex cycle, or thread starvation incidents.'
+    "</text></svg>"
+)
