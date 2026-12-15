@@ -20,8 +20,26 @@ from hangwatch.rules import run_all
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"
 HEALTHY_DIR = ROOT / "samples" / "healthy"
+INCIDENT_DIR = ROOT / "samples" / "incident_bugs"
 
 CRITICAL_EXIT = 2
+
+
+def test_svg_shows_only_incident_nodes_mutex_and_legend() -> None:
+    """SVG draws only incident findings (IPC, mutex, starvation) and excludes system noise."""
+    snapshot = load_snapshot(INCIDENT_DIR)
+    findings = run_all(snapshot)
+    svg = render_wait_for_svg(snapshot, findings)
+    assert "IPC Deadlock" in svg
+    assert "Mutex Deadlock" in svg
+    assert "CPU Starvation" in svg
+    assert "mutex_demo:config_writer" in svg
+    assert "mutex_demo:stats_reporter" in svg
+    assert "waits for mutex owned by" in svg
+    assert "MsgSend -&gt; (SEND)" in svg
+    assert "Deadlock cycle (IPC / Mutex)" in svg
+    for noise in ("procnto-smp-instr", "devc-ser8250", "ksh", "hangwatchd", "pidin"):
+        assert noise not in svg
 
 
 def test_html_report_hero_graph_first_and_verdict() -> None:
@@ -58,7 +76,7 @@ def test_empty_snapshot_reports() -> None:
     """Empty snapshot renders cleanly in both text and HTML/SVG reports."""
     snapshot = Snapshot(source="empty")
     svg = render_wait_for_svg(snapshot)
-    assert "No active SEND/REPLY" in svg
+    assert "No active deadlock" in svg
     opts = ReportOptions(mode="offline", ai_explanation="Summary text")
     html = render_html_report(snapshot, [], options=opts)
     assert "No diagnostic issues detected" in html

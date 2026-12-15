@@ -174,7 +174,7 @@ def render_html_report(
     """Render a complete, single-file offline HTML diagnostic report."""
     opts = options or ReportOptions()
     involved_pids = {pid for finding in findings for pid in finding.pids}
-    svg_html = render_wait_for_svg(snapshot)
+    svg_html = render_wait_for_svg(snapshot, findings)
     verdict = build_verdict(findings)
     has_severe = any(f.severity in {"critical", "high"} for f in findings)
     verdict_cls = "verdict verdict-alert" if has_severe else "verdict"
