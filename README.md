@@ -61,6 +61,17 @@ Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` 
 - **The failure mode in QNX markets is a stall, not a crash.** In a vehicle ECU, an infusion pump or a robot controller, a deadlocked service keeps its process alive and stops answering. A watchdog resets the board, the field log says "watchdog reset", and the evidence is gone. Hangwatch confirms the cycle on the target within seconds and freezes a hash-manifested bundle (and, with `-t`, a kernel trace) before anything resets.
 - **On a microkernel a hang usually spans processes.** Drivers, file systems and the network stack are separate processes reached with `MsgSend()`, so a hang is often a cycle across several of them that no single-process debugger shows. `hangwatchd` builds the system-wide wait-for graph from procfs and follows `SEND`/`REPLY` and mutex edges across process boundaries. The serial-driver capture (`samples/incident_system_hostage`) shows the console shell stuck on QNX's own stopped `devc-ser8250`.
 - **Real-time behaviour makes hangs deterministic, so they can be gated.** Fixed priorities, priority inheritance and synchronous message passing mean the same bug hangs the same way every run (55/55 in our matrix). That makes a release gate practical: `hangwatch verify` blocks the build until every critical/high finding of the incident is gone in the fixed build, and `hangwatch lint` flags the same patterns in C before the code runs.
+- **Each hang class is one that real-time products actually ship with:**
+
+  | Hang class | Where it bites in QNX markets | What Hangwatch gives the engineer |
+  |---|---|---|
+  | IPC deadlock (`MsgSend` cycle) | Two services that call each other, e.g. a sensor-fusion server and a diagnostics server, each waiting for the other's reply | Both processes, both `MsgSend` edges, frozen bundle |
+  | Mutex deadlock (ABBA) | A config writer and a stats reporter in the same process taking two locks in opposite orders | The lock names (`stats_lock`, `cfg_lock`), owners, and the two source lines (`hangwatch lint`) |
+  | Priority inversion | The classic real-time failure (the 1997 Mars Pathfinder resets were a priority inversion); on QNX it appears when a channel opts out of priority inheritance with `_NTO_CHF_FIXED_PRIORITY` | The high-priority client, the low-priority server and the middle-priority thread starving it |
+  | Starvation | A FIFO job (compression, logging) on the CPU of a 10 ms control loop | The starved loop, the hog, its CPU share from `hogs` |
+  | Orphaned mutex | An error path that returns while holding a lock; the waiter hangs forever with no cycle to find | The waiter, the lock name, and "owner tid N exited" |
+  | Hostage server | A driver or service stopped by a debugger, a crash handler or `kill -STOP`; every client blocks | Every blocked client and the stopped server, including QNX's own `devc-ser8250` |
+
 - **Who uses it:** QNX application and middleware teams in automotive, medical, industrial and robotics who debug "it froze once in the field" reports, and CI owners who want hang regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence (it is not a certified tool).
 
 ## Try it in 30 seconds (no QNX needed)

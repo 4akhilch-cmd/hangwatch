@@ -1,3 +1,4 @@
+#!/bin/bash
 set -e
 # Rebuild hangwatchd (x86_64 + aarch64le) and all demos with qcc -Werror and write docs/evidence/BUILD.md. Run from WSL/Linux with SDP 8.0 in ~/qnx800.
 cd "$(dirname "$0")/.."
