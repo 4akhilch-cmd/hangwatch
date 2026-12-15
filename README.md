@@ -28,7 +28,7 @@ Hangwatch has two halves:
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS` and mutex owner read from `/proc/<pid>/as` in [`hw_scan.c`](target/hangwatchd/hw_scan.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 5 failure demos, each with a fixed build, in [`target/src/`](target/src/) |
+| Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS`, mutex owner read from `/proc/<pid>/as`, and `/proc/<pid>/pmap` mutex naming in [`hw_scan.c`](target/hangwatchd/hw_scan.c); orphaned-mutex `owner_alive` check in [`hw_json.c`](target/hangwatchd/hw_json.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 5 failure demos, each with a fixed build, in [`target/src/`](target/src/) |
 | Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
 | Potential impact | Works on any QNX 8.0 target over SSH (falls back to `pidin` without the daemon); CI gate exit codes; tamper-evident bundles for bug reports; MCP server for coding agents |
 | Innovation & AI | Mutex owners read from the stuck process (`pidin` only says `MUTEX`); fixes verified on the real target; AI incident report grounded in QNX 8.0 facts, with an identical offline mode |
@@ -41,14 +41,7 @@ Measured on QNX 8.0 in QEMU (our own demo programs, from the `slog2` timestamps 
 The repo ships **real captures from QNX 8.0** (the incident and the fixed build), so every command below runs offline:
 
 ```bash
-python scripts/judge.py          # or: make judge   (venv, 4 quality gates, analyze, verify -> PASS)
-```
-
-Or step by step:
-
-```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -e .
+python scripts/judge.py          # venv, 4 quality gates, link check, analyze + 4 verify pairs -> PASS
 hangwatch analyze samples/incident_bugs --offline --html reports/incident.html
 hangwatch verify  samples/incident_bugs samples/incident_fixed --html reports/verify.html
 ```
@@ -94,15 +87,18 @@ FIXED  MEDIUM    cpu_hog         hog_demo
 
 ## What it detects
 
-| Rule | Severity | How |
-|---|---|---|
-| **IPC deadlock** | critical | Wait-for graph from `SEND`/`REPLY` threads and the pid they are blocked on (procfs `blocked.connect.pid`); every cycle. Ordinary client->server `REPLY` chains are not flagged. |
-| **Mutex deadlock** | critical | Thread graph from `MUTEX`-blocked threads to the owner of the mutex. `hangwatchd` reads the `sync_t` owner from `/proc/<pid>/as`; without the daemon, the owner from `pidin`'s blocked column. |
-| **Orphaned mutex** | critical | A thread waits for a mutex whose owner thread **no longer exists** (it returned on an error path without unlocking). There is no cycle, so a deadlock search misses it. Owner from the mutex itself (daemon) or `pidin`'s `pid-tid`; the mutex is named from ELF symbols. Real capture: [`samples/incident_orphan`](samples/incident_orphan). |
-| **Starvation** | high | A thread stays `READY` with **no CPU progress** across scans (measured by `hangwatchd` from `sutime`; a thread that is only preempted is not flagged) while a higher-priority thread is `RUNNING`; SMP-aware (runmask), confirmed with `slog2` deadline lines. |
-| **Server saturation** | high | Clients `SEND`-blocked on a server with no thread waiting in `MsgReceive`. |
-| **Blame chain** | - | Every blocked thread is followed to its root blocker, shown on the graph. |
-| **CPU hog**, **log storms**, **buildfile gaps** | medium/low | `hogs` CPU-equivalents; repeated `slog2` patterns; `DT_NEEDED` of your ELF binaries vs the image buildfiles. |
+| Rule | Severity | How | Real sample |
+|---|---|---|---|
+| **IPC deadlock** (`deadlock`) | critical | Wait-for graph from `SEND`/`REPLY` threads and the pid they are blocked on (procfs `blocked.connect.pid`); every cycle. Ordinary client->server `REPLY` chains are not flagged. | [`samples/incident_bugs`](samples/incident_bugs) |
+| **Mutex deadlock** (`mutex_deadlock`) | critical | Thread graph from `MUTEX`-blocked threads to the owner of the mutex (`sync_t.__owner` from `/proc/<pid>/as`, named via `/proc/<pid>/pmap` + ELF symbols; falls back to `pidin`). | [`samples/incident_bugs`](samples/incident_bugs) |
+| **Orphaned mutex** (`orphaned_mutex`) | critical | A thread waits for a mutex whose owner thread **no longer exists** (`owner_alive` check in `hw_json.c` or `pidin` `pid-tid`); no cycle exists. Names the mutex from ELF symbols. | [`samples/incident_orphan`](samples/incident_orphan) |
+| **Priority inversion** (`priority_inversion`) | high (critical if 3/3) | High-priority client `SEND`/`REPLY`/`MUTEX`-blocked on a lower-priority `READY` server while a medium-priority thread is `RUNNING` (e.g. `_NTO_CHF_FIXED_PRIORITY`). | [`samples/incident_inversion`](samples/incident_inversion) |
+| **Hostage client** (`hostage`) | high (critical if 3/3) | A client thread is `SEND`- or `REPLY`-blocked on a server whose threads are all `STOPPED` (e.g. debugger or `kill -STOP`). | [`samples/incident_hostage`](samples/incident_hostage) |
+| **Starvation** (`starvation`) | high | A thread stays `READY` with **no CPU progress** across scans (`hangwatchd` `sutime`) while a higher-priority thread is `RUNNING`; SMP-aware, confirmed with `slog2` deadline lines. | [`samples/incident_bugs`](samples/incident_bugs) |
+| **Server saturation** (`server_saturation`) | high | Clients `SEND`-blocked on a server with no thread waiting in `MsgReceive`. | [`samples/incident_bugs`](samples/incident_bugs) |
+| **Blame chain** | - | Every blocked thread is followed to its root blocker, shown on the graph. | [`samples/incident_bugs`](samples/incident_bugs) |
+| **Buildfile boot race & missing libs** (`buildfile_boot_race`, `buildfile_missing_lib`) | medium / high | Detects servers launched in `.build` startup scripts without a matching `waitfor`, plus ELF `DT_NEEDED` libraries missing from the image buildfiles. | [`samples/demo_live`](samples/demo_live) |
+| **CPU hog & log storms** (`cpu_hog`, `log_anomaly`) | medium / low | `hogs` CPU-equivalents above threshold; repeated error/deadline `slog2` patterns. | [`samples/incident_bugs`](samples/incident_bugs) |
 
 Persistence matters: a finding seen once is marked *transient* and downgraded; one seen in 3/3 snapshots (or N daemon scans) is reported as is. Every finding carries evidence lines, an explanation and a concrete QNX 8.0 fix (no adaptive partitioning: it was discontinued in 8.0; Hangwatch suggests priority changes, `SCHED_SPORADIC`, runmasks, lock order, `MsgReceive` worker threads, `_NTO_TIMEOUT_SEND/REPLY`).
 
