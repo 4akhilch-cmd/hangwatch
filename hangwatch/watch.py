@@ -100,6 +100,7 @@ def _build_poll_snapshot(
         cpu=cpu,
         ncpus=max(daemon_ncpus, hogs_ncpus),
         daemon_cycles=daemon.cycles if daemon is not None else [],
+        has_daemon=daemon is not None,
     )
 
 

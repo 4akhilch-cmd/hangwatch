@@ -67,13 +67,31 @@ def _find_mutex_cycles(graph: dict[ThreadKey, set[ThreadKey]]) -> list[list[Thre
     return cycles
 
 
-def _daemon_seen_for_cycle(snapshot: Snapshot, cycle: list[ThreadKey]) -> str:
-    """Return persistence text from matching ``hangwatchd`` cycle metadata if present."""
+def _daemon_seen_for_cycle(snapshot: Snapshot, cycle: list[ThreadKey]) -> tuple[str, str]:
+    """Return ``(persistence, daemon_note)`` from matching ``hangwatchd`` cycle metadata."""
     cycle_set = set(cycle)
     for dcycle in snapshot.daemon_cycles:
         if dcycle.kind == "mutex" and set(dcycle.members) == cycle_set:
-            return f"{dcycle.seen} consecutive daemon scans"
-    return ""
+            note = f"Confirmed on target by hangwatchd: seen in {dcycle.seen} consecutive 1 s scans"
+            return f"{dcycle.seen} consecutive daemon scans", note
+    return "", ""
+
+
+def _mutex_evidence(by_key: dict[ThreadKey, Thread], cycle: list[ThreadKey]) -> list[str]:
+    """Collect thread lines plus mutex address (``sync``) and ``blocked for N s`` details."""
+    lines: list[str] = []
+    for key in cycle:
+        thread = by_key.get(key)
+        if thread is None:
+            continue
+        extras: list[str] = []
+        if thread.sync_addr:
+            extras.append(f"mutex={thread.sync_addr}")
+        if thread.blocked_ms > 0:
+            extras.append(f"blocked for {round(thread.blocked_ms / 1000)} s")
+        suffix = f"  [{', '.join(extras)}]" if extras else ""
+        lines.append(f"{thread.raw_line}{suffix}")
+    return lines
 
 
 def check_mutex_deadlocks(snapshot: Snapshot) -> list[Finding]:
@@ -91,14 +109,14 @@ def check_mutex_deadlocks(snapshot: Snapshot) -> list[Finding]:
             for pid, tid in cycle
         ]
         chain = " <-> ".join(labels)
-        evidence = [by_key[key].raw_line for key in cycle if key in by_key]
+        persistence, daemon_note = _daemon_seen_for_cycle(snapshot, cycle)
         pids = sorted({pid for pid, _ in cycle})
         findings.append(
             Finding(
                 rule_id="mutex_deadlock",
                 severity="critical",
                 title=f"Mutex deadlock: {chain}",
-                evidence=evidence,
+                evidence=_mutex_evidence(by_key, cycle),
                 explanation=(
                     f"Threads {chain} form a circular pthread_mutex_lock() wait cycle "
                     f"(lock-order inversion); root blocker: mutual mutex cycle ({chain})."
@@ -109,8 +127,9 @@ def check_mutex_deadlocks(snapshot: Snapshot) -> list[Finding]:
                     "and release locks before acquiring secondary locks."
                 ),
                 pids=pids,
-                persistence=_daemon_seen_for_cycle(snapshot, cycle),
+                persistence=persistence,
                 root_blocker=f"mutual mutex cycle ({chain})",
+                daemon_note=daemon_note,
             )
         )
     return findings

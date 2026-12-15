@@ -150,6 +150,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         capture_time=_infer_capture_time(last_ts, daemon_uptime),
         thread_snapshots=thread_snapshots,
         daemon_cycles=daemon_cycles,
+        has_daemon=bool(daemon_frames),
     )
 
 

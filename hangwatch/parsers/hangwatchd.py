@@ -31,6 +31,9 @@ def _parse_thread(item: dict[str, Any]) -> Thread:
     blocked_pid = int(item.get("blocked_pid", 0))
     blocked_tid = int(item.get("blocked_tid", 0))
     mutex_owner_tid = int(item.get("mutex_owner_tid", 0))
+    raw_sync = str(item.get("sync", "")).strip()
+    sync_addr = "" if raw_sync in {"", "0"} else raw_sync
+    blocked_ms = int(item.get("blocked_ms", 0))
     blocked_int = blocked_pid if blocked_pid > 0 else None
     blocked_raw = (
         f"mutex_owner={mutex_owner_tid}"
@@ -54,6 +57,8 @@ def _parse_thread(item: dict[str, Any]) -> Thread:
         raw_line=raw_line,
         blocked_tid=blocked_tid if blocked_tid > 0 else None,
         mutex_owner_tid=mutex_owner_tid if mutex_owner_tid > 0 else None,
+        sync_addr=sync_addr,
+        blocked_ms=blocked_ms,
     )
 
 

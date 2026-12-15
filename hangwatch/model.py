@@ -32,6 +32,8 @@ class Thread:
     raw_line: str
     blocked_tid: int | None = None
     mutex_owner_tid: int | None = None
+    sync_addr: str = ""
+    blocked_ms: int = 0
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,7 @@ class Finding:
     pids: list[int] = field(default_factory=list)
     persistence: str = ""
     root_blocker: str = ""
+    daemon_note: str = ""
 
 
 @dataclass
@@ -133,6 +136,7 @@ class Snapshot:
     thread_snapshots: list[list[Thread]] = field(default_factory=list)
     interval_s: float = 2.0
     daemon_cycles: list[DaemonCycle] = field(default_factory=list)
+    has_daemon: bool = False
 
     def process_name_for_pid(self, pid: int) -> str:
         """Return the process name for ``pid`` from ``pidin`` threads, or fallback."""

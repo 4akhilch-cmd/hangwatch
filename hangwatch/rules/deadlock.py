@@ -78,6 +78,14 @@ def _cycle_evidence(threads: list[Thread], cycle_pids: set[int]) -> list[str]:
     ]
 
 
+def _daemon_ipc_note(snapshot: Snapshot, cycle_set: set[int]) -> str:
+    """Return on-target ``hangwatchd`` confirmation note if this IPC cycle was scanned."""
+    for dcycle in snapshot.daemon_cycles:
+        if dcycle.kind == "ipc" and {pid for pid, _ in dcycle.members} == cycle_set:
+            return f"Confirmed on target by hangwatchd: seen in {dcycle.seen} consecutive 1 s scans"
+    return ""
+
+
 def check_deadlocks(snapshot: Snapshot) -> list[Finding]:
     """Detect circular IPC SEND/REPLY wait-for deadlocks in ``snapshot``."""
     graph = build_wait_for_graph(snapshot.threads)
@@ -106,6 +114,7 @@ def check_deadlocks(snapshot: Snapshot) -> list[Finding]:
                 ),
                 pids=cycle,
                 root_blocker=f"mutual cycle ({chain})",
+                daemon_note=_daemon_ipc_note(snapshot, cycle_set),
             )
         )
     return findings

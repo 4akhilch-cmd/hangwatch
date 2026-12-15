@@ -32,9 +32,10 @@ def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
     release = snapshot.info.release or "unknown"
     arch = snapshot.info.cpu or "unknown"
     freemem = snapshot.info.freemem or "n/a"
-    source = snapshot.source.replace("\\", "/")
+    capture_path = snapshot.source.replace("\\", "/")
+    source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
     body = (
-        f"[bold]Source:[/bold] {source}\n"
+        f"[bold]Capture:[/bold] {capture_path} | [bold]Source:[/bold] {source_kind}\n"
         f"[bold]Target:[/bold] QNX {release} ({arch}) | "
         f"[bold]CPUs:[/bold] {snapshot.ncpus} | [bold]FreeMem:[/bold] {freemem}\n"
         f"[bold]Captured:[/bold] {snapshot.capture_time or 'unknown'} | "
@@ -72,7 +73,9 @@ def _render_finding_details(console: Console, findings: list[Finding]) -> None:
         persist_line = (
             f"[bold]Persistence:[/bold] {finding.persistence}\n" if finding.persistence else ""
         )
+        daemon_line = f"[bold]Daemon:[/bold] {finding.daemon_note}\n" if finding.daemon_note else ""
         body = (
+            f"{daemon_line}"
             f"{persist_line}"
             f"[bold]Explanation:[/bold] {finding.explanation}\n"
             f"[bold]Evidence:[/bold]\n{evidence_lines}\n"

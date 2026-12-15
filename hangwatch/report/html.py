@@ -100,12 +100,18 @@ def _render_findings(findings: list[Finding], show_all: bool) -> str:
         evidence_html = escape("\n".join(finding.evidence))
         pids_str = ", ".join(str(p) for p in finding.pids) or "n/a"
         persist = f" | {escape(finding.persistence)}" if finding.persistence else ""
+        daemon_html = (
+            f'<p class="meta"><strong>{escape(finding.daemon_note)}</strong></p>'
+            if finding.daemon_note
+            else ""
+        )
         cards.append(
             f'<article class="card card-{sev}">'
             f'<div><span class="badge b-{sev}">{sev.upper()}</span>'
             f"<strong>{escape(finding.title)}</strong> "
             f'<span class="meta">({escape(finding.rule_id)} | '
             f"PIDs: {escape(pids_str)}{persist})</span></div>"
+            f"{daemon_html}"
             f"<p>{escape(finding.explanation)}</p>"
             f"<pre>{evidence_html}</pre>"
             f"<p><strong>Recommended fix:</strong> {escape(finding.fix)}</p>"
@@ -179,11 +185,13 @@ def _render_header(snapshot: Snapshot, mode: str) -> str:
     arch = escape(snapshot.info.cpu or "unknown")
     freemem = escape(snapshot.info.freemem or "n/a")
     captured = escape(snapshot.capture_time or "unknown")
-    source = escape(snapshot.source.replace("\\", "/"))
+    capture_path = escape(snapshot.source.replace("\\", "/"))
+    source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
     return (
         "<header><h1>Hangwatch Report</h1>"
         '<div class="meta">'
-        f"<span><strong>Capture:</strong> {source}</span>"
+        f"<span><strong>Capture:</strong> {capture_path}</span>"
+        f"<span><strong>Source:</strong> {source_kind}</span>"
         f"<span><strong>Target:</strong> QNX {release} ({arch})</span>"
         f"<span><strong>CPUs:</strong> {snapshot.ncpus}</span>"
         f"<span><strong>FreeMem:</strong> {freemem}</span>"

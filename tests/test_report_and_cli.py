@@ -153,4 +153,17 @@ def test_posix_paths_and_no_mtime_capture_time(tmp_path: Path) -> None:
     assert snap.capture_time == "unknown"
     html = render_html_report(snap, [], options=ReportOptions(mode="offline"))
     assert "unknown" in html
+    assert "pidin only" in html
     assert "\\" not in html
+
+
+def test_daemon_evidence_in_incident_bugs_report() -> None:
+    """incident_bugs HTML report shows hangwatchd confirmation, mutex sync addr, and blocked_ms."""
+    snap = load_snapshot(INCIDENT_DIR)
+    findings = run_all(snap)
+    html = render_html_report(snap, findings, options=ReportOptions(mode="offline"))
+    assert "hangwatchd (on-target) + pidin" in html
+    assert "Confirmed on target by hangwatchd: seen in 18 consecutive 1 s scans" in html
+    assert "Confirmed on target by hangwatchd: seen in 19 consecutive 1 s scans" in html
+    assert "0x45ba835008" in html
+    assert "blocked for 19 s" in html
