@@ -1,6 +1,6 @@
 # Verify Hangwatch in 5 minutes
 
-Five fast, self-contained checks — no QNX target required. Every file below is a real capture or build transcript from QNX 8.0.0 (QEMU x86_64, built with `qcc` from SDP 8.0 and `mkqnximage`).
+Five fast, self-contained checks — no QNX target required. Every file below is a real capture or build transcript from QNX 8.0.0 (QEMU x86_64, built with `qcc` from SDP 8.0 and `mkqnximage`). The same daemon also runs on a QNX 8.0 **aarch64le** target (QEMU `virt`, Cortex-A57): both cycles confirmed, locks named from the ARM ELF, fix verified ([`docs/evidence/AARCH64.md`](evidence/AARCH64.md)).
 
 ---
 

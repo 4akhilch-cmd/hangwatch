@@ -351,7 +351,8 @@ def build_landing_html() -> str:
         '<button id="tb-btn" class="hw-btn" type="button">Dark</button>'
         "</div></nav>"
         '<header class="lp-hero">'
-        '<span class="hw-chip">Tested on QNX 8.0 (QEMU x86_64) &middot; Zero kernel patches</span>'
+        '<span class="hw-chip">Runs on QNX 8.0 x86_64 + aarch64le (QEMU) '
+        "&middot; Zero kernel patches</span>"
         '<h1 class="lp-h1">'
         '<span id="h-f1" class="lp-fill">Find the QNX hang.</span> '
         '<span id="h-f2" class="lp-fill">Name the lock.</span> '

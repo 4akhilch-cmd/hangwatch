@@ -65,7 +65,7 @@ Hangwatch closes **Predict (`hangwatch lint`) -> Catch (`hangwatchd`) -> Verify 
 ### How we built it & Where QNX is used
 - **Toolchain & target build ([`docs/evidence/BUILD.md`](evidence/BUILD.md)):** Built with QNX SDP 8.0 `qcc -Wall -Wextra -Werror` for both `x86_64` and `aarch64le` (0 warnings; 10 bug/fixed demo binaries), booted on QNX 8.0.0 QEMU x86_64 (`mkqnximage`) with live `slog2`, `.kev` kernel trace, `-x` recovery clearing a mutex cycle in 1021 ms, `hangwatch doctor`, and `hangwatch dashboard` SSE output.
 - **Where QNX is used:** `target/hangwatchd/hangwatchd.c` (`resmgr_attach("/dev/hangwatch")`, `dispatch_*`, `start_trace` -> `tracelogger`, `start_recovery`, `slog2f`), `hw_scan.c` (`devctl(DCMD_PROC_TIDSTATUS)`, `read_mutex_owner` -> `/proc/<pid>/as` `sync_t.__owner`, `locate_sync` -> `/proc/<pid>/pmap`), `hw_safety.c` (`procmgr_ability`, `uname` guard), `hw_graph.c`, `target/hangwatch_demo.build` + `target/build.sh` (`qcc`, `mkqnximage`), and `samples/*` (real QNX 8.0 captures, 55/55 matrix pass across 9 scenarios, median 2.5 s detection on demo programs, 0 false alarms across 118–132 threads per scan).
-- **Host engine (`hangwatch/`):** Strictly typed Python (`mypy --strict`), 94 pytest tests (~95% coverage), offline HTML/SVG reports, Pyodide/WASM browser analyzer, and 6-tool stdio MCP server.
+- **Host engine (`hangwatch/`):** Strictly typed Python (`mypy --strict`), 96 pytest tests (~95% coverage), offline HTML/SVG reports, Pyodide/WASM browser analyzer, and 6-tool stdio MCP server.
 - **New this hackathon:** All code was written during the submission period (repo created Dec 2026).
 
 ### Challenges we ran into & What we learned (from the QNX 8.0 target)
@@ -79,7 +79,7 @@ Hangwatch closes **Predict (`hangwatch lint`) -> Catch (`hangwatchd`) -> Verify 
 
 ### What's next
 - Upstream the hands-on lab (`qnx/codelabs` PR #163).
-- Run the `aarch64le` release on Raspberry Pi 4/5 hardware.
+- Run the `aarch64le` build on physical Raspberry Pi 4/5 hardware (already verified on QNX 8.0 aarch64le in QEMU, `docs/evidence/AARCH64.md`).
 - Integrate `hangwatch verify` into standard QNX Momentics and GitHub Actions release gates.
 
 ---

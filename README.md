@@ -1,6 +1,6 @@
 # Hangwatch
 
-**Catches QNX 8.0 hangs live, explains them, and verifies the fix on a real QNX 8.0 target (QEMU x86_64, built with `mkqnximage`)** — every critical/high finding of the bug capture is gone in the fixed capture and nothing new appears.
+**Catches QNX 8.0 hangs live, explains them, and verifies the fix on a real QNX 8.0 target (QEMU x86_64, built with `mkqnximage`; also run on QNX 8.0 aarch64le, see [`docs/evidence/AARCH64.md`](docs/evidence/AARCH64.md))** — every critical/high finding of the bug capture is gone in the fixed capture and nothing new appears.
 
 ![Hangwatch live dashboard replay (bug -> fixed on QNX 8.0)](docs/img/hero.gif)
 
@@ -28,7 +28,7 @@ Hangwatch has two halves:
 | | |
 |---|---|
 | QNX version | **QNX SDP 8.0** (QNX OS 8.0.0, free non-commercial licence via QNX Everywhere) |
-| Target | **QEMU x86_64** built with `mkqnximage` (2 vCPUs, 1 GB, KVM) |
+| Target | **QEMU x86_64** built with `mkqnximage` (2 vCPUs, 1 GB, KVM); also **QEMU aarch64le** (`virt`, 2x Cortex-A57): both cycles confirmed, locks named from the ARM ELF, fix verified ([`docs/evidence/AARCH64.md`](docs/evidence/AARCH64.md)) |
 | Toolchain | **`qcc` from SDP 8.0** (`-Vgcc_ntox86_64 -Werror`), `mkqnximage`, QNX Software Center 2.0.4 |
 | Host tested | Windows 11 + **WSL2 Ubuntu 24.04** (QEMU 8.2.2, KVM); the Python CLI also runs on native Windows/macOS/Linux |
 | Licence | MIT |
@@ -279,7 +279,7 @@ scripts/     judge.py (one-command check), sanitize_samples.py
 
 - Snapshot-based: detection time is bounded by the scan interval (1 s on target, 2 s from the host). Sub-millisecond timing problems need a kernel trace (`tracelogger` + System Profiler); Hangwatch starts `tracelogger` when a hang confirms so both tools complement each other.
 - Condvar waits and `pthread_join` chains are shown but not yet turned into cycle findings.
-- Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and run the `aarch64le` release on Raspberry Pi 4/5 hardware.
+- Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and run the `aarch64le` build on physical Raspberry Pi 4/5 hardware (it already runs on QNX 8.0 aarch64le in QEMU: [`docs/evidence/AARCH64.md`](docs/evidence/AARCH64.md)).
 
 ## Codelab
 
