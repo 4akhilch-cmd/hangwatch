@@ -16,6 +16,7 @@
  */
 #include <errno.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -169,6 +170,7 @@ static void parse_args(int argc, char **argv)
 int main(int argc, char **argv)
 {
     parse_args(argc, argv);
+    signal(SIGCHLD, SIG_IGN); /* reap tracelogger children automatically */
     if (setup_log() != 0) {
         fprintf(stderr, "hangwatchd: slog2_register failed\n");
     }

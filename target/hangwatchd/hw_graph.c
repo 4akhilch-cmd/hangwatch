@@ -15,10 +15,24 @@
 
 #define NO_NODE (-1)
 
+/* A thread of `pid` waiting in MsgReceive() will take a SEND at once: not a hang. */
+static int has_receiver(const struct hw_snapshot *s, pid_t pid)
+{
+    for (int j = 0; j < s->nthreads; j++) {
+        if (s->t[j].pid == pid && s->t[j].state == STATE_RECEIVE) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static int ipc_next(const struct hw_snapshot *s, int i)
 {
     const struct hw_thread *t = &s->t[i];
     if ((t->state != STATE_SEND && t->state != STATE_REPLY) || t->blocked_pid == 0) {
+        return NO_NODE;
+    }
+    if (t->state == STATE_SEND && has_receiver(s, t->blocked_pid)) {
         return NO_NODE;
     }
     /* follow to a blocked thread of the target process, if any */

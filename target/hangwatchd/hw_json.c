@@ -32,6 +32,25 @@ static void put(struct out *o, const char *fmt, ...)
     }
 }
 
+/* Copy a name into a JSON string body, escaping quotes, backslashes and control bytes. */
+static const char *esc(const char *in, char *out, size_t cap)
+{
+    size_t n = 0;
+    for (; *in != '\0' && n + 7 < cap; in++) {
+        unsigned char ch = (unsigned char)*in;
+        if (ch == '"' || ch == '\\') {
+            out[n++] = '\\';
+            out[n++] = (char)ch;
+        } else if (ch < 0x20) {
+            n += (size_t)snprintf(out + n, cap - n, "\\u%04x", ch);
+        } else {
+            out[n++] = (char)ch;
+        }
+    }
+    out[n] = '\0';
+    return out;
+}
+
 static const char *state_name(uint8_t st)
 {
     switch (st) {
@@ -67,11 +86,14 @@ static int interesting(const struct hw_thread *t)
 
 static void put_thread(struct out *o, const struct hw_thread *t, int first)
 {
+    char proc[2 * HW_NAME_LEN + 8];
+    char name[2 * HW_NAME_LEN + 8];
     put(o, "%s\n  {\"pid\": %d, \"tid\": %d, \"proc\": \"%s\", \"thread\": \"%s\", "
            "\"prio\": %u, \"policy\": \"%c\", \"state\": \"%s\", "
            "\"blocked_pid\": %d, \"blocked_tid\": %d, \"mutex_owner_tid\": %d, "
            "\"sync\": \"%#llx\", \"blocked_ms\": %llu, \"ready_scans\": %u}",
-        first ? "" : ",", (int)t->pid, t->tid, t->proc, t->name, t->prio,
+        first ? "" : ",", (int)t->pid, t->tid, esc(t->proc, proc, sizeof proc),
+        esc(t->name, name, sizeof name), t->prio,
         policy_char(t->policy), state_name(t->state), (int)t->blocked_pid,
         t->blocked_tid, t->state == STATE_MUTEX ? t->blocked_tid : 0, (unsigned long long)t->sync_addr,
         (unsigned long long)t->blocked_ms, t->ready_scans);

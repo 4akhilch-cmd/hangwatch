@@ -11,11 +11,18 @@ _MIN_CYCLE_LEN = 2
 
 
 def build_wait_for_graph(threads: list[Thread]) -> dict[int, set[int]]:
-    """Build a directed process wait-for graph from SEND/REPLY blocked threads."""
+    """Build a directed process wait-for graph from SEND/REPLY blocked threads.
+
+    A SEND edge only blocks if no thread of the target is waiting in ``MsgReceive()``
+    (state RECEIVE): otherwise the message is received at once and the wait is transient.
+    """
     graph: dict[int, set[int]] = defaultdict(set)
+    receiving = {t.pid for t in threads if t.state == "RECEIVE"}
     for thread in threads:
         if thread.state in _IPC_WAIT_STATES and thread.blocked_int is not None:
             target_pid = thread.blocked_int
+            if thread.state == "SEND" and target_pid in receiving:
+                continue
             if target_pid != thread.pid:
                 graph[thread.pid].add(target_pid)
     return dict(graph)
