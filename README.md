@@ -46,6 +46,16 @@ Hangwatch has two halves:
 
 Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), from the second `MsgSend()` for IPC or `mutex_demo running` + 200 ms for the second lock attempt to `hangwatchd`'s `HANG ... confirmed` line; best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC **2.1 s and 2.4 s** (lines 7 -> 12, 51 -> 56) and mutex **2.9 s and 2.2 s** (lines 4 -> 9, 44 -> 50). Over 10 fresh runs ([`MATRIX.md`](docs/evidence/MATRIX.md)): IPC **2.2 / 2.5 / 3.0 s**, mutex **2.1 / 2.5 / 3.0 s** (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
 
+**Full-system noise (`python scripts/system_noise.py`):** Every scan reads the whole running QNX 8.0 system — **22–29 processes, 118–132 threads** (`procnto-smp-instr`, `slogger2`, `io-sock`, `devb-eide`, `pipe`, `random`, `dumper`, `sshd`). Across all 45 matrix runs and 8 published captures: **0 false alarms on any system thread**.
+
+| Capture | Processes | Threads | Critical/High | System false alarms |
+|---|---:|---:|---:|---:|
+| `samples/incident_bugs` | 29 | 130 | 3 | 0 |
+| `samples/incident_fixed` | 29 | 132 | 0 | 0 |
+| `samples/incident_inversion` / `_fixed` | 22 / 22 | 118 / 119 | 1 / 0 | 0 |
+| `samples/incident_orphan` / `_fixed` | 22 / 22 | 119 / 119 | 1 / 0 | 0 |
+| `samples/incident_hostage` / `_fixed` | 23 / 23 | 120 / 121 | 1 / 0 | 0 |
+
 ## Try it in 30 seconds (no QNX needed)
 
 The repo ships **real captures from QNX 8.0** (the incident and the fixed build), so every command below runs offline:
