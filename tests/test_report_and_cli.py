@@ -185,3 +185,23 @@ def test_terminal_table_readable_at_100_columns() -> None:
     assert "IPC deadlock cycle:" in output
     assert "Mutex deadlock:" in output
     assert "Thread starvation:" in output
+
+
+def test_cli_version_help_and_html_polish() -> None:
+    """CLI supports --version and analyze --help examples; HTML has print/theme/favicon."""
+    runner = CliRunner()
+    ver = runner.invoke(app, ["--version"])
+    assert ver.exit_code == 0
+    assert "hangwatch " in ver.stdout
+
+    hlp = runner.invoke(app, ["analyze", "--help"])
+    assert hlp.exit_code == 0
+    assert "Examples:" in hlp.stdout
+    assert "names the mutex" in hlp.stdout
+
+    snap = load_snapshot(INCIDENT_DIR)
+    html = render_html_report(snap, run_all(snap))
+    assert 'name="description"' in html
+    assert 'rel="icon"' in html
+    assert "@media print" in html
+    assert "prefers-color-scheme: light" in html

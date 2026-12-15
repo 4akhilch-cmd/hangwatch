@@ -6,7 +6,7 @@ import re
 from html import escape
 
 from hangwatch.model import Finding, ReportOptions, Snapshot
-from hangwatch.report.assets import REPORT_CSS, REPORT_JS
+from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_JS
 from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
 
@@ -133,11 +133,12 @@ def _render_threads(snapshot: Snapshot, involved_pids: set[int]) -> str:
         "oninput=\"filterTable('thread-filter', 'thread-table')\">"
         '<button id="clear-pid-btn" class="btn" style="display:none" '
         'onclick="clearPidFilter()">Clear PID filter</button></div>'
-        '<table id="thread-table"><thead><tr>'
+        '<div class="table-wrap"><table id="thread-table"><thead><tr>'
         '<th scope="col">PID</th><th scope="col">TID</th><th scope="col">Process</th>'
         '<th scope="col">Thread</th><th scope="col">Prio</th><th scope="col">State</th>'
         '<th scope="col">Blocked</th></tr></thead>'
-        f"<tbody>{thread_rows_html(snapshot.threads, involved_pids)}</tbody></table></section>"
+        f"<tbody>{thread_rows_html(snapshot.threads, involved_pids)}</tbody></table></div>"
+        "</section>"
     )
 
 
@@ -164,7 +165,8 @@ def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
         f"<section><h2>Slog2 Timeline (showing {len(events)} relevant events)</h2>"
         '<div class="table-wrap"><table id="slog2-table"><thead><tr><th scope="col">Time</th>'
         '<th scope="col">Bufset.PID</th><th scope="col">Buffer</th>'
-        f'<th scope="col">Message</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'
+        f'<th scope="col">Message</th></tr></thead><tbody>{"".join(rows)}</tbody>'
+        "</table></div></section>"
     )
 
 
@@ -223,16 +225,15 @@ def render_html_report(
     verdict = build_verdict(findings)
     has_severe = any(f.severity in {"critical", "high"} for f in findings)
     verdict_cls = "verdict verdict-alert" if has_severe else "verdict"
-    ai_text = (
-        escape(opts.ai_explanation)
-        if opts.ai_explanation
-        else (
-            "Offline mode active: displaying deterministic rule-based explanations and fixes above."
-        )
+    ai_text = escape(
+        opts.ai_explanation
+        or "Offline mode active: displaying deterministic rule-based explanations and fixes above."
     )
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="description" content="Hangwatch QNX Neutrino 8.0 diagnostic report.">'
+        f'<link rel="icon" href="{FAVICON_DATA_URI}">'
         f"<title>Hangwatch Report - {escape(snapshot.source.replace(chr(92), '/'))}</title>"
         f"<style>{REPORT_CSS}</style></head><body>"
         f"{_render_header(snapshot, opts.mode, findings)}<main>"

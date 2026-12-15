@@ -10,7 +10,8 @@ REPORT_CSS = """
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.5; }
+  background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
 header, main { max-width: 1160px; margin: 0 auto; padding: 1.25rem; }
 header { border-bottom: 1px solid var(--border); }
 h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
@@ -63,7 +64,30 @@ input[type="search"] { background: var(--surface); color: var(--text);
 .btn-active, .btn:hover { border-color: var(--accent); color: var(--accent); }
 svg a[role="button"] { cursor: pointer; outline: none; }
 svg a[role="button"]:focus rect { stroke: #ffffff; stroke-width: 2.5; }
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eaeef2; --border: #d0d7de;
+    --text: #1f2328; --muted: #57606a; --accent: #0969da;
+    --crit: #cf222e; --high: #bc4c00; --med: #0969da; --low: #57606a; --ok: #1a7f37;
+  }
+  .badge { color: #ffffff; }
+  pre { background: #f6f8fa; color: #1f2328; }
+  tr.involved { background: #fff1e5; }
+  tr.log-hit { background: #ffebe9; }
+}
+@media print {
+  body { background: #ffffff; color: #000000; }
+  .controls, .stepper, .btn, input { display: none !important; }
+  .card, .verdict, .svg-wrap { break-inside: avoid; border-color: #999999; }
+}
 """
+
+FAVICON_DATA_URI = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+    "%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E"
+    "%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2358a6ff' stroke-width='3'/%3E"
+    "%3Ccircle cx='16' cy='16' r='4' fill='%23f85149'/%3E%3C/svg%3E"
+)
 
 REPORT_JS = """
 function filterTable(inputId, tableId) {

@@ -10,6 +10,7 @@ from typing import Annotated
 
 import typer
 
+from hangwatch import __version__
 from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
 from hangwatch.explain import explain_findings
 from hangwatch.mcp import serve_stdio
@@ -45,9 +46,21 @@ class _AnalyzeExtras:
     include_all: bool = False
 
 
+def _version_callback(value: bool) -> None:
+    """Print package version and exit when ``--version`` is passed."""
+    if value:
+        typer.echo(f"hangwatch {__version__}")
+        raise typer.Exit
+
+
 @app.callback()
-def main() -> None:
+def main(
+    version: Annotated[
+        bool, typer.Option("--version", callback=_version_callback, is_eager=True, help="Version.")
+    ] = False,
+) -> None:
     """Hangwatch CLI root command."""
+    _ = version
 
 
 def _parse_extra_options(args: list[str]) -> _AnalyzeExtras:
@@ -83,30 +96,6 @@ def _parse_extra_options(args: list[str]) -> _AnalyzeExtras:
     )
 
 
-def _write_json(path: Path, snapshot: Snapshot, findings: list[Finding]) -> None:
-    """Serialize findings and target metadata to a JSON file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "source": snapshot.source,
-        "release": snapshot.info.release,
-        "ncpus": snapshot.ncpus,
-        "findings": [asdict(finding) for finding in findings],
-    }
-    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-
-
-def _write_html(
-    path: Path,
-    snapshot: Snapshot,
-    findings: list[Finding],
-    options: ReportOptions,
-) -> None:
-    """Render and write the offline single-file HTML report."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    html = render_html_report(snapshot, findings, options=options)
-    path.write_text(html, encoding="utf-8")
-
-
 def _acquire_snapshot(host: str | None, extras: _AnalyzeExtras) -> Snapshot:
     """Load a snapshot from a local folder or collect one live over SSH."""
     if host:
@@ -128,17 +117,28 @@ def _emit_analyze_outputs(
 ) -> None:
     """Render terminal, optional HTML, and optional JSON outputs for ``analyze``."""
     mode, ai_text = explain_findings(snapshot, findings, offline=offline)
-    text_opts = ReportOptions(
-        mode=mode,
-        ai_explanation=ai_text if mode == "online" else None,
-        show_all=extras.include_all,
+    render_text_report(
+        snapshot,
+        findings,
+        options=ReportOptions(
+            mode=mode,
+            ai_explanation=ai_text if mode == "online" else None,
+            show_all=extras.include_all,
+        ),
     )
-    render_text_report(snapshot, findings, options=text_opts)
     if html is not None:
+        html.parent.mkdir(parents=True, exist_ok=True)
         html_opts = ReportOptions(mode=mode, ai_explanation=ai_text, show_all=extras.include_all)
-        _write_html(html, snapshot, findings, options=html_opts)
+        html.write_text(render_html_report(snapshot, findings, options=html_opts), encoding="utf-8")
     if extras.json_out is not None:
-        _write_json(extras.json_out, snapshot, findings)
+        extras.json_out.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "source": snapshot.source,
+            "release": snapshot.info.release,
+            "ncpus": snapshot.ncpus,
+            "findings": [asdict(f) for f in findings],
+        }
+        extras.json_out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
 @app.command(context_settings=_EXTRA_CONTEXT)
@@ -149,9 +149,14 @@ def analyze(
     html: Annotated[Path | None, typer.Option("--html", help="HTML report path.")] = None,
     offline: Annotated[bool, typer.Option("--offline", help="Skip LLM calls.")] = False,
 ) -> None:
-    """Analyze a QNX diagnostic snapshot folder (or live --host) and report findings.
+    """Analyze a QNX snapshot folder (or live --host); names the mutex via ELF symbols.
 
     Also accepts: [FOLDER] [--user USER] [--key KEY] [--json PATH] [--all].
+
+    Examples:
+      hangwatch analyze samples/incident_bugs --html reports/bugs.html --offline
+      hangwatch analyze samples/incident_bugs --binary samples/incident_bugs/bin/mutex_demo
+      hangwatch analyze --host 192.168.122.50 --json out.json --offline
     """
     extras = _parse_extra_options(list(ctx.args))
     snapshot = _acquire_snapshot(host, extras)
@@ -163,46 +168,39 @@ def analyze(
 
 @app.command()
 def collect(
-    host: Annotated[str, typer.Option("--host", help="Target QNX IP address or hostname.")],
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP or hostname.")],
     out: Annotated[Path, typer.Option("--out", help="Output directory for captured files.")],
     user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
     key: Annotated[Path | None, typer.Option("--key", help="SSH private key path.")] = None,
 ) -> None:
     """Collect live QNX diagnostics over SSH into a local directory."""
-    snapshot = collect_ssh(SshTarget(host=host, user=user, key=key), out)
-    typer.echo(
-        f"Collected {len(snapshot.threads)} threads and {len(snapshot.logs)} slog2 events "
-        f"from {snapshot.source} into {out}"
-    )
+    snap = collect_ssh(SshTarget(host=host, user=user, key=key), out)
+    typer.echo(f"Collected {len(snap.threads)} threads, {len(snap.logs)} logs into {out}")
 
 
 @app.command()
 def watch(
-    host: Annotated[str, typer.Option("--host", help="Target QNX IP address or hostname.")],
-    interval: Annotated[float, typer.Option("--interval", help="Poll interval in seconds.")] = 2.0,
-    out: Annotated[
-        Path, typer.Option("--out", help="Output directory for frozen incident bundles.")
-    ] = Path("incidents"),
-    once: Annotated[
-        bool, typer.Option("--once", help="Run a single poll and exit immediately.")
-    ] = False,
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP or hostname.")],
+    interval: Annotated[float, typer.Option("--interval", help="Poll interval (s).")] = 2.0,
+    out: Annotated[Path, typer.Option("--out", help="Bundle output directory.")] = Path(
+        "incidents"
+    ),
+    once: Annotated[bool, typer.Option("--once", help="Run one poll and exit.")] = False,
     user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
 ) -> None:
     """Watch a live QNX target and freeze an incident bundle on persistent hangs."""
-    cfg = WatchConfig(
-        target=SshTarget(host=host, user=user), interval=interval, out_dir=out, once=once
+    watch_target(
+        WatchConfig(
+            target=SshTarget(host=host, user=user), interval=interval, out_dir=out, once=once
+        )
     )
-    watch_target(cfg)
 
 
 @app.command()
 def verify(
     before_dir: Annotated[Path, typer.Argument(help="Capture folder before the fix.")],
     after_dir: Annotated[Path, typer.Argument(help="Capture folder after the fix.")],
-    html: Annotated[
-        Path | None,
-        typer.Option("--html", help="Write before/after HTML verification report."),
-    ] = None,
+    html: Annotated[Path | None, typer.Option("--html", help="Verify HTML report path.")] = None,
 ) -> None:
     """Compare BEFORE and AFTER captures; exit 0 only if all critical/high issues are fixed."""
     result = verify_folders(before_dir, after_dir)
