@@ -164,9 +164,10 @@ def test_daemon_evidence_in_incident_bugs_report() -> None:
     findings = run_all(snap)
     html = render_html_report(snap, findings, options=ReportOptions(mode="offline"))
     assert "hangwatchd (on-target) + pidin" in html
+    min_daemon_notes = 2
     assert (
         len(re.findall(r"Confirmed on target by hangwatchd: seen in \d+ consecutive 1 s", html))
-        >= 2
+        >= min_daemon_notes
     )
     frames = [json.loads(p.read_text()) for p in sorted(INCIDENT_DIR.glob("hangwatch_*.json"))]
     sync = next(t["sync"] for t in frames[-1]["threads"] if t["state"] == "MUTEX")

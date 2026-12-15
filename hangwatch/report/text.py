@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from hangwatch.model import Finding, Severity, Snapshot
+from hangwatch.model import Finding, ReportOptions, Severity, Snapshot
 
 _SEVERITY_STYLE: dict[Severity, str] = {
     "critical": "bold red",
@@ -17,14 +15,7 @@ _SEVERITY_STYLE: dict[Severity, str] = {
     "low": "dim",
 }
 
-
-@dataclass(frozen=True)
-class ReportOptions:
-    """Rendering options shared by terminal and HTML reports."""
-
-    mode: str = "offline"
-    ai_explanation: str | None = None
-    show_all: bool = False
+__all__ = ["ReportOptions", "render_text_report"]
 
 
 def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:

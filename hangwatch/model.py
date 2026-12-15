@@ -120,6 +120,15 @@ class Finding:
     daemon_note: str = ""
 
 
+@dataclass(frozen=True)
+class ReportOptions:
+    """Rendering options shared by terminal and HTML reports."""
+
+    mode: str = "offline"
+    ai_explanation: str | None = None
+    show_all: bool = False
+
+
 @dataclass
 class RuleConfig:
     """Configuration parameters for diagnostic rules."""

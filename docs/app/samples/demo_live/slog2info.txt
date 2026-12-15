@@ -1,0 +1,80 @@
+Dec 14 18:48:41.379              lens_ipc_a.421890                 main*     0  connected to peer b (pid 421907 chid 1)
+Dec 14 18:48:41.379              lens_ipc_b.421907                 main*     0  connected to peer a (pid 421890 chid 1)
+Dec 14 18:48:41.381                lens_hog.421911                 main*     0  hog_demo running; hog starts in 3 s
+Dec 14 18:48:43.380              lens_ipc_a.421890                 main      0  MsgSend to peer b before MsgReceive on chid 1
+Dec 14 18:48:43.380              lens_ipc_b.421907                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 14 18:48:44.382                lens_hog.421911                 main      0  telemetry_compress started at FIFO prio 60 on CPU 1
+Dec 14 18:48:45.332                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:46.333                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:47.334                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:48.335                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:49.336                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:50.337                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:51.338                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:52.339                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:53.340                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:54.341                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:55.342                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:56.343                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:57.344                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:48:58.345                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:48:59.346                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:00.347                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:01.348                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:02.349                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:03.350                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:04.354                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 954 ms
+Dec 14 18:49:05.362                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 947 ms
+Dec 14 18:49:06.363                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:07.364                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:08.366                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:09.366                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:10.368                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:11.369                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:12.369                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:13.370                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:14.372                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:15.373                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:16.374                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:17.375                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:18.376                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:19.387                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:20.389                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:21.398                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:22.400                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:23.400                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:24.402                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:25.403                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:26.404                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:27.405                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:28.406                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:29.406                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:30.407                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:31.408                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:32.409                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:33.412                lens_hog.421911                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 952 ms
+Dec 14 18:49:44.236             lens_ipc_a.1019906                 main*     0  connected to peer b (pid 1019918 chid 1)
+Dec 14 18:49:44.236               lens_hog.1019925                 main*     0  hog_demo running; hog starts in 3 s
+Dec 14 18:49:44.236             lens_ipc_b.1019918                 main*     0  connected to peer a (pid 1019906 chid 1)
+Dec 14 18:49:46.237             lens_ipc_a.1019906                 main      0  MsgSend to peer b before MsgReceive on chid 1
+Dec 14 18:49:46.237             lens_ipc_b.1019918                 main      0  MsgSend to peer a before MsgReceive on chid 1
+Dec 14 18:49:47.237               lens_hog.1019925                 main      0  telemetry_compress started at FIFO prio 60 on CPU 1
+Dec 14 18:49:48.187               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:49.188               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:50.189               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:51.190               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:52.191               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:53.191               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:54.193               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:55.194               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:56.195               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:57.196               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:49:58.197               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:49:59.198               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:50:00.199               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:50:01.200               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:50:02.201               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:50:03.202               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:50:04.203               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms
+Dec 14 18:50:05.204               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms
+Dec 14 18:50:06.205               lens_hog.1019925                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms

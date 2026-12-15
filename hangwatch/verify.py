@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
-from typing import Literal
-
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
+from typing import TYPE_CHECKING, Any, Literal
 
 from hangwatch.collect import load_snapshot
 from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Severity, Snapshot
 from hangwatch.rules import run_all
+
+if TYPE_CHECKING:
+    from rich.console import Console
 
 DiffStatus = Literal["fixed", "still_present", "new"]
 
@@ -116,14 +116,17 @@ def verify_folders(before_dir: Path, after_dir: Path) -> VerifyResult:
 
 def render_verify_text(result: VerifyResult, console: Console | None = None) -> None:
     """Render a Rich before/after verification table to the terminal."""
-    out = console or Console()
+    console_mod: Any = importlib.import_module("rich.console")
+    panel_mod: Any = importlib.import_module("rich.panel")
+    table_mod: Any = importlib.import_module("rich.table")
+    out = console or console_mod.Console()
     verdict = "PASS: all critical/high issues fixed and no new high+ regressions."
     style = "green"
     if not result.passed:
         verdict = "FAIL: unresolved or newly introduced critical/high issues remain."
         style = "red"
     out.print(
-        Panel(
+        panel_mod.Panel(
             f"[bold]Before:[/bold] {result.before_source}\n"
             f"[bold]After:[/bold]  {result.after_source}\n"
             f"[bold {style}]{verdict}[/bold {style}]",
@@ -131,7 +134,7 @@ def render_verify_text(result: VerifyResult, console: Console | None = None) -> 
             border_style=style,
         )
     )
-    table = Table(title=f"Diff ({len(result.rows)} finding(s))", expand=True)
+    table = table_mod.Table(title=f"Diff ({len(result.rows)} finding(s))", expand=True)
     table.add_column("Status", width=13, no_wrap=True)
     table.add_column("Severity", width=9, no_wrap=True)
     table.add_column("Rule", width=14, no_wrap=True)

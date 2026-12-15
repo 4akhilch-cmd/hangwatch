@@ -1,8 +1,11 @@
-"""Capture README screenshots of ``docs/index.html`` and ``docs/verify.html`` via Playwright."""
+"""Capture README screenshots of docs HTML reports and the Pyodide browser app."""
 
 from __future__ import annotations
 
+import functools
+import http.server
 import importlib
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -21,8 +24,17 @@ def _launch_browser(pw: Any) -> Any:
     raise RuntimeError(msg)
 
 
+def _start_docs_server() -> tuple[http.server.ThreadingHTTPServer, int]:
+    """Serve ``docs/`` on an ephemeral localhost port for Pyodide fetch requests."""
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "docs"))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, int(server.server_address[1])
+
+
 def capture_screenshots() -> list[Path]:
-    """Render offline HTML reports in headless Chromium and save 1280x800 PNGs."""
+    """Render offline HTML reports and the live Pyodide app in headless Chromium."""
     sync_api: Any = importlib.import_module("playwright.sync_api")
     out_dir = ROOT / "docs" / "img"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -31,20 +43,36 @@ def capture_screenshots() -> list[Path]:
         (ROOT / "docs" / "verify.html", out_dir / "verify.png"),
     ]
     written: list[Path] = []
-    with sync_api.sync_playwright() as pw:
-        browser = _launch_browser(pw)
-        page = browser.new_page(viewport=VIEWPORT)
-        for html_path, png_path in targets:
-            page.goto(html_path.resolve().as_uri(), wait_until="load")
-            page.screenshot(path=str(png_path), full_page=False)
-            written.append(png_path)
-            print(f"Wrote {png_path.relative_to(ROOT).as_posix()}")
-        browser.close()
+    server, port = _start_docs_server()
+    try:
+        with sync_api.sync_playwright() as pw:
+            browser = _launch_browser(pw)
+            page = browser.new_page(viewport=VIEWPORT)
+            for html_path, png_path in targets:
+                page.goto(html_path.resolve().as_uri(), wait_until="load")
+                page.screenshot(path=str(png_path), full_page=False)
+                written.append(png_path)
+                print(f"Wrote {png_path.relative_to(ROOT).as_posix()}")
+
+            page.goto(f"http://127.0.0.1:{port}/app.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => { const f = document.getElementById('report-frame');"
+                " return f && f.srcdoc && f.srcdoc.includes('2 deadlocks'); }",
+                timeout=45000,
+            )
+            page.wait_for_timeout(500)
+            app_png = out_dir / "app.png"
+            page.screenshot(path=str(app_png), full_page=False)
+            written.append(app_png)
+            print(f"Wrote {app_png.relative_to(ROOT).as_posix()}")
+            browser.close()
+    finally:
+        server.shutdown()
     return written
 
 
 def main() -> int:
-    """Entry point for capturing README report screenshots."""
+    """Entry point for capturing README report and browser app screenshots."""
     capture_screenshots()
     return 0
 

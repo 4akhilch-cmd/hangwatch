@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
-
-import paramiko
+from typing import TYPE_CHECKING, Any, Protocol
 
 from hangwatch.model import BuildEntry, DaemonCycle, Snapshot, StartupScript, SystemInfo, Thread
+
+if TYPE_CHECKING:
+    import paramiko
 from hangwatch.parsers import (
     parse_buildfile,
     parse_hangwatchd,
@@ -190,9 +192,12 @@ def collect_ssh(
     client: SshClientProtocol | None = None,
 ) -> Snapshot:
     """Capture QNX diagnostics over SSH into ``out_dir`` and return a :class:`Snapshot`."""
+    paramiko_mod: Any = importlib.import_module("paramiko")
     out_dir.mkdir(parents=True, exist_ok=True)
-    ssh = client if client is not None else paramiko.SSHClient()
-    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    ssh: SshClientProtocol | paramiko.SSHClient = (
+        client if client is not None else paramiko_mod.SSHClient()
+    )
+    ssh.set_missing_host_key_policy(paramiko_mod.AutoAddPolicy())
     key_path = str(target.key.expanduser()) if target.key is not None else None
     try:
         ssh.connect(

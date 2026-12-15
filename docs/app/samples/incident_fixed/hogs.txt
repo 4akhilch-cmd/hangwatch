@@ -1,0 +1,25 @@
+      PID           NAME  MSEC PIDS  SYS       MEMORY
+  1581071  /system/bin/f     1   0%   0%    876k   0%
+  1581072  /system/bin/f     1   0%   0%    876k   0%
+  1581075  /system/bin/f     4   0%   0%   1132k   0%
+   421890  /system/bin/h     7   0%   0%   2868k   0%
+  1581077  /system/bin/f   575  14%  28%   1132k   0%
+        0         [idle]  1376  34%  68%      0k   0%
+        1         [idle]  1878  46%  93%      0k   0%
+
+  1581071  /system/bin/f     1   0%   0%    876k   0%
+  1581072  /system/bin/f     1   0%   0%    876k   0%
+  1581075  /system/bin/f     2   0%   0%   1132k   0%
+   421890  /system/bin/h     4   0%   0%   2868k   0%
+  1581077  /system/bin/f   581  14%  29%   1132k   0%
+        0         [idle]  1372  34%  68%      0k   0%
+        1         [idle]  1900  47%  95%      0k   0%
+
+  1581071  /system/bin/f     1   0%   0%    876k   0%
+  1581072  /system/bin/f     1   0%   0%    876k   0%
+  1581075  /system/bin/f     4   0%   0%   1132k   0%
+   421890  /system/bin/h     5   0%   0%   2868k   0%
+  1581077  /system/bin/f   561  13%  28%   1132k   0%
+        0         [idle]  1149  28%  57%      0k   0%
+        1         [idle]  1579  39%  78%      0k   0%
+

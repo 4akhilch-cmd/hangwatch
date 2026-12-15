@@ -5,11 +5,10 @@ from __future__ import annotations
 import re
 from html import escape
 
-from hangwatch.model import Finding, LogEvent, Snapshot
+from hangwatch.model import Finding, LogEvent, ReportOptions, Snapshot
 from hangwatch.report.assets import REPORT_CSS, REPORT_JS
 from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
-from hangwatch.report.text import ReportOptions
 
 _HIGHLIGHT_LOG_RE = re.compile(r"deadline|miss|error|fail|fatal|segv|abort", re.IGNORECASE)
 _MAX_TIMELINE_EVENTS = 60
@@ -185,7 +184,9 @@ def _render_header(snapshot: Snapshot, mode: str) -> str:
     capture_path = escape(snapshot.source.replace("\\", "/"))
     source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
     return (
-        "<header><h1>Hangwatch Report</h1>"
+        '<header><div class="controls" style="justify-content:space-between">'
+        "<h1>Hangwatch Report</h1>"
+        '<a href="app.html" class="btn">Try your own capture</a></div>'
         '<div class="meta">'
         f"<span><strong>Capture:</strong> {capture_path}</span>"
         f"<span><strong>Source:</strong> {source_kind}</span>"

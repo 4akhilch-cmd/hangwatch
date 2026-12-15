@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
-
-from elftools.elf.dynamic import DynamicSection
-from elftools.elf.elffile import ELFFile
+from typing import Any
 
 
 def parse_elf_needed(binary_path: Path) -> list[str]:
     """Return all ``DT_NEEDED`` shared library names declared in an ELF binary."""
+    dynamic_mod: Any = importlib.import_module("elftools.elf.dynamic")
+    elffile_mod: Any = importlib.import_module("elftools.elf.elffile")
     needed: list[str] = []
     with binary_path.open("rb") as handle:
-        elf = ELFFile(handle)
+        elf = elffile_mod.ELFFile(handle)
         for section in elf.iter_sections():
-            if not isinstance(section, DynamicSection):
+            if not isinstance(section, dynamic_mod.DynamicSection):
                 continue
             for tag in section.iter_tags():
                 if tag.entry.d_tag == "DT_NEEDED":

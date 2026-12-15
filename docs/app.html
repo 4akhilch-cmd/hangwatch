@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run the real Hangwatch QNX 8.0 diagnostic engine locally in your browser via Pyodide WebAssembly.">
+  <title>Hangwatch Live Browser Analyzer (Pyodide)</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --alt: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #9eaab7; --accent: #58a6ff; --ok: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); display: flex;
+      align-items: center; justify-content: space-between; gap: 1rem; background: var(--surface); }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .privacy { font-size: 0.82rem; color: var(--ok); }
+    .layout { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+    aside { border-right: 1px solid var(--border); padding: 0.9rem; overflow-y: auto;
+      background: var(--surface); display: flex; flex-direction: column; gap: 0.75rem; }
+    .tabs { display: flex; gap: 0.4rem; }
+    .btn { background: var(--alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.86rem; }
+    .btn-primary { background: #1f6feb; border-color: #388bfd; color: #ffffff; font-weight: 600; }
+    .btn[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+    label { font-size: 0.84rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+    select, textarea, input[type="file"] { width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0.45rem; font-size: 0.85rem; }
+    textarea { min-height: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; }
+    .dropzone { border: 1.5px dashed var(--border); border-radius: 8px; padding: 0.65rem;
+      text-align: center; font-size: 0.82rem; color: var(--muted); }
+    .dropzone.drag { border-color: var(--accent); color: var(--text); }
+    #status { font-size: 0.82rem; color: var(--muted); min-height: 1.2rem; }
+    main { display: flex; flex-direction: column; min-width: 0; }
+    iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Hangwatch &mdash; In-Browser QNX 8.0 Analyzer</h1>
+      <div class="privacy">100% local in your browser (Pyodide/WASM). Nothing is uploaded.</div>
+    </div>
+    <div>
+      <a href="index.html" class="btn">Static Report</a>
+      <a href="verify.html" class="btn">Verify Report</a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside aria-label="Capture controls">
+      <div class="tabs" role="tablist">
+        <button id="tab-analyze" class="btn" role="tab" aria-selected="true">Analyze</button>
+        <button id="tab-verify" class="btn" role="tab" aria-selected="false">Verify</button>
+      </div>
+      <div id="pane-analyze">
+        <div>
+          <label for="sample-select">Bundled QNX 8.0 capture</label>
+          <select id="sample-select" aria-label="Bundled capture"></select>
+        </div>
+        <button id="btn-run-sample" class="btn btn-primary" style="margin-top:0.5rem;width:100%">
+          Run Hangwatch Engine
+        </button>
+        <div style="margin-top:0.85rem">
+          <label for="pidin-paste">Or paste your own <code>pidin</code> output</label>
+          <textarea id="pidin-paste" placeholder="pid tid name thread name prio STATE Blocked ..."></textarea>
+          <button id="btn-run-paste" class="btn" style="margin-top:0.4rem;width:100%">
+            Analyze Pasted pidin
+          </button>
+        </div>
+        <div id="dropzone" class="dropzone" style="margin-top:0.85rem">
+          Drop capture files here (<code>pidin*.txt</code>, <code>hangwatch_*.json</code>,
+          <code>hogs.txt</code>, <code>slog2info.txt</code>, <code>*.build</code>)
+          <input id="file-input" type="file" multiple style="margin-top:0.45rem" aria-label="Upload capture files locally">
+        </div>
+      </div>
+      <div id="pane-verify" style="display:none">
+        <div>
+          <label for="before-select">BEFORE capture</label>
+          <select id="before-select"></select>
+        </div>
+        <div style="margin-top:0.55rem">
+          <label for="after-select">AFTER capture</label>
+          <select id="after-select"></select>
+        </div>
+        <button id="btn-run-verify" class="btn btn-primary" style="margin-top:0.65rem;width:100%">
+          Run Verify Diff
+        </button>
+      </div>
+      <div id="status" role="status" aria-live="polite">Loading Pyodide runtime...</div>
+    </aside>
+    <main>
+      <iframe id="report-frame" title="Hangwatch report output"></iframe>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

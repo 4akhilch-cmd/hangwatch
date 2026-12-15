@@ -1,0 +1,19 @@
+      PID           NAME  MSEC PIDS  SYS       MEMORY
+  1019906  /system/bin/d     1   0%   0%    620k   0%
+  1019918  /system/bin/d     1   0%   0%    620k   0%
+  1019925  /system/bin/h  1902  47%  95%   1132k   0%
+        0         [idle]  1976  49%  98%      0k   0%
+        1         [idle]   100   2%   5%      0k   0%
+
+  1019906  /system/bin/d     1   0%   0%    620k   0%
+  1019918  /system/bin/d     1   0%   0%    620k   0%
+  1019925  /system/bin/h  1904  47%  95%   1132k   0%
+        0         [idle]  1982  49%  99%      0k   0%
+        1         [idle]    99   2%   4%      0k   0%
+
+  1019906  /system/bin/d     1   0%   0%    620k   0%
+  1019918  /system/bin/d     1   0%   0%    620k   0%
+  1019925  /system/bin/h  1903  47%  95%   1132k   0%
+        0         [idle]  1983  49%  99%      0k   0%
+        1         [idle]   100   2%   5%      0k   0%
+

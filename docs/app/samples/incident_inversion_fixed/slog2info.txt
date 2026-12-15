@@ -1,0 +1,24 @@
+Dec 15 04:44:01.647              hangwatchd.421890                 main*     0  hangwatchd started: interval 1000 ms, confirm 3 scans
+Dec 15 04:44:02.654          lens_inversion.434195                 main*     0  inversion_demo: channel flags 0x1
+Dec 15 04:44:05.616          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 949 ms
+Dec 15 04:44:06.626          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 950 ms
+Dec 15 04:44:07.633          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:08.649          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 956 ms
+Dec 15 04:44:09.657          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 949 ms
+Dec 15 04:44:10.658          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 955 ms
+Dec 15 04:44:11.667          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 950 ms
+Dec 15 04:44:13.621          lens_inversion.434195                 main      0  brake_ctl deadline miss: 2 requests over 20 ms in last second, worst 953 ms
+Dec 15 04:44:14.627          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:15.639          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 953 ms
+Dec 15 04:44:16.646          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:17.662          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 946 ms
+Dec 15 04:44:18.677          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 956 ms
+Dec 15 04:44:20.631          lens_inversion.434195                 main      0  brake_ctl deadline miss: 2 requests over 20 ms in last second, worst 953 ms
+Dec 15 04:44:21.637          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:22.649          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 953 ms
+Dec 15 04:44:23.655          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:24.667          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 953 ms
+Dec 15 04:44:25.673          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 947 ms
+Dec 15 04:44:26.685          lens_inversion.434195                 main      0  brake_ctl deadline miss: 1 requests over 20 ms in last second, worst 952 ms
+Dec 15 04:44:28.639          lens_inversion.434195                 main      0  brake_ctl deadline miss: 2 requests over 20 ms in last second, worst 952 ms
+Dec 15 04:44:29.492          lens_inversion.901134                 main*     0  inversion_demo: channel flags 0
