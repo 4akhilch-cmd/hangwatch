@@ -340,6 +340,10 @@ a:hover { color: var(--orange); }
   .hw-cycle-draw { animation: none !important; stroke-dasharray: none !important; }
 }
 
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; }
+}
+
 @media print {
   body { background: #FFFFFF; color: #000000; }
   .hw-controls, .hw-btn, input { display: none !important; }

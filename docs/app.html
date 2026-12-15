@@ -4,76 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Run the real Hangwatch QNX 8.0 diagnostic engine locally in your browser via Pyodide WebAssembly.">
-  <title>Hangwatch Live Browser Analyzer (Pyodide)</title>
+  <title>HANGWATCH — In-Browser QNX 8.0 Analyzer (Pyodide)</title>
+  <link rel="stylesheet" href="assets/hw.css">
   <style>
-    :root {
-      --bg: #0d1117; --surface: #161b22; --alt: #1c2128; --border: #30363d;
-      --text: #e6edf3; --muted: #9eaab7; --accent: #58a6ff; --ok: #3fb950;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
-    header { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); display: flex;
-      align-items: center; justify-content: space-between; gap: 1rem; background: var(--surface); }
-    header h1 { margin: 0; font-size: 1.15rem; }
-    .privacy { font-size: 0.82rem; color: var(--ok); }
-    .layout { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
-    aside { border-right: 1px solid var(--border); padding: 0.9rem; overflow-y: auto;
-      background: var(--surface); display: flex; flex-direction: column; gap: 0.75rem; }
-    .tabs { display: flex; gap: 0.4rem; }
-    .btn { background: var(--alt); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.86rem; }
-    .btn-primary { background: #1f6feb; border-color: #388bfd; color: #ffffff; font-weight: 600; }
-    .btn[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
-    label { font-size: 0.84rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
-    select, textarea, input[type="file"] { width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px; padding: 0.45rem; font-size: 0.85rem; }
-    textarea { min-height: 110px; font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; }
-    .dropzone { border: 1.5px dashed var(--border); border-radius: 8px; padding: 0.65rem;
-      text-align: center; font-size: 0.82rem; color: var(--muted); }
-    .dropzone.drag { border-color: var(--accent); color: var(--text); }
-    #status { font-size: 0.82rem; color: var(--muted); min-height: 1.2rem; }
-    main { display: flex; flex-direction: column; min-width: 0; }
-    iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+    body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .app-hdr { margin: 8px 12px 0; }
+    .privacy { font-family: var(--font-mono); font-size: 11px; color: var(--green); font-weight: 700; }
+    .layout { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; margin: 8px 12px 12px; gap: 10px; }
+    aside { background: var(--sheet); border: 1px solid var(--ink); border-radius: 2px; padding: 10px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .tabs { display: flex; gap: 5px; }
+    .btn { font-family: var(--font-mono); font-size: 11.5px; background: var(--sheet); color: var(--ink);
+      border: 1px solid var(--ink-30); border-radius: 2px; padding: 4px 9px; cursor: pointer; text-decoration: none; }
+    .btn:hover, .btn[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .btn-primary { background: var(--orange); border-color: var(--orange); color: #FFFFFF; font-weight: 700; }
+    .btn-primary:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    label { font-family: var(--font-head); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-60); display: block; margin-bottom: 3px; }
+    select, input[type="file"] { width: 100%; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--ink-30); border-radius: 2px; padding: 4px 6px; font-family: var(--font-mono); font-size: 11.5px; }
+    textarea { width: 100%; min-height: 115px; background: #181B1F; color: #E8E4DA;
+      border: 1px solid var(--ink); border-radius: 2px; padding: 6px;
+      font-family: var(--font-mono); font-size: 11px; }
+    .dropzone { border: 1.5px dashed var(--ink-30); border-radius: 2px; padding: 8px;
+      text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-60); background: var(--paper); }
+    .dropzone.drag { border-color: var(--orange); color: var(--ink); background: var(--orange-bg); }
+    #status { font-family: var(--font-mono); font-size: 11px; color: var(--ink-60); min-height: 1.2rem; }
+    main { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ink); border-radius: 2px; background: var(--sheet); }
+    iframe { flex: 1; width: 100%; border: 0; background: var(--paper); }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Hangwatch &mdash; In-Browser QNX 8.0 Analyzer</h1>
-      <div class="privacy">100% local in your browser (Pyodide/WASM). Nothing is uploaded.</div>
+  <header class="hw-header app-hdr">
+    <div class="hw-brand">
+      <h1 class="hw-title">HANGWATCH IN-BROWSER ANALYZER</h1>
+      <span class="privacy">100% LOCAL (PYODIDE/WASM) · ZERO UPLOAD</span>
     </div>
-    <div>
-      <a href="index.html" class="btn">Static Report</a>
-      <a href="verify.html" class="btn">Verify Report</a>
+    <div class="hw-controls">
+      <a href="index.html" class="hw-btn">Overview</a>
+      <a href="live.html" class="hw-btn">Live Replay</a>
+      <a href="report.html" class="hw-btn">Static Report</a>
+      <a href="verify.html" class="hw-btn">Verify</a>
+      <button id="app-theme-btn" class="hw-btn" type="button">NIGHT</button>
     </div>
   </header>
   <div class="layout">
     <aside aria-label="Capture controls">
       <div class="tabs" role="tablist">
-        <button id="tab-analyze" class="btn" role="tab" aria-selected="true">Analyze</button>
-        <button id="tab-verify" class="btn" role="tab" aria-selected="false">Verify</button>
+        <button id="tab-analyze" class="btn" role="tab" aria-selected="true">ANALYZE</button>
+        <button id="tab-verify" class="btn" role="tab" aria-selected="false">VERIFY</button>
       </div>
       <div id="pane-analyze">
         <div>
           <label for="sample-select">Bundled QNX 8.0 capture</label>
           <select id="sample-select" aria-label="Bundled capture"></select>
         </div>
-        <button id="btn-run-sample" class="btn btn-primary" style="margin-top:0.5rem;width:100%">
-          Run Hangwatch Engine
+        <button id="btn-run-sample" class="btn btn-primary" style="margin-top:6px;width:100%">
+          RUN HANGWATCH ENGINE
         </button>
-        <div style="margin-top:0.85rem">
-          <label for="pidin-paste">Or paste your own <code>pidin</code> output</label>
+        <div style="margin-top:10px">
+          <label for="pidin-paste">Or paste raw pidin output (terminal-on-paper)</label>
           <textarea id="pidin-paste" placeholder="pid tid name thread name prio STATE Blocked ..."></textarea>
-          <button id="btn-run-paste" class="btn" style="margin-top:0.4rem;width:100%">
-            Analyze Pasted pidin
+          <button id="btn-run-paste" class="btn" style="margin-top:4px;width:100%">
+            ANALYZE PASTED PIDIN
           </button>
         </div>
-        <div id="dropzone" class="dropzone" style="margin-top:0.85rem">
+        <div id="dropzone" class="dropzone" style="margin-top:10px">
           Drop capture files here (<code>pidin*.txt</code>, <code>hangwatch_*.json</code>,
           <code>hogs.txt</code>, <code>slog2info.txt</code>, <code>*.build</code>)
-          <input id="file-input" type="file" multiple style="margin-top:0.45rem" aria-label="Upload capture files locally">
+          <input id="file-input" type="file" multiple style="margin-top:5px" aria-label="Upload capture files locally">
         </div>
       </div>
       <div id="pane-verify" style="display:none">
@@ -81,20 +81,35 @@
           <label for="before-select">BEFORE capture</label>
           <select id="before-select"></select>
         </div>
-        <div style="margin-top:0.55rem">
+        <div style="margin-top:6px">
           <label for="after-select">AFTER capture</label>
           <select id="after-select"></select>
         </div>
-        <button id="btn-run-verify" class="btn btn-primary" style="margin-top:0.65rem;width:100%">
-          Run Verify Diff
+        <button id="btn-run-verify" class="btn btn-primary" style="margin-top:8px;width:100%">
+          RUN VERIFY DIFF
         </button>
       </div>
       <div id="status" role="status" aria-live="polite">Loading Pyodide runtime...</div>
     </aside>
     <main>
-      <iframe id="report-frame" title="Hangwatch report output"></iframe>
+      <iframe id="report-frame" src="report.html" title="Hangwatch report output"></iframe>
     </main>
   </div>
+  <script>
+    (function () {
+      const btn = document.getElementById('app-theme-btn');
+      function setT(t) {
+        document.documentElement.dataset.theme = t;
+        try { localStorage.setItem('hw-theme', t); } catch (e) {}
+        btn.textContent = t === 'night' ? 'PAPER' : 'NIGHT';
+      }
+      const q = new URLSearchParams(location.search).get('theme');
+      let saved = '';
+      try { saved = localStorage.getItem('hw-theme') || ''; } catch (e) {}
+      setT(q === 'night' || (!q && saved === 'night') ? 'night' : 'paper');
+      btn.addEventListener('click', () => setT(document.documentElement.dataset.theme === 'night' ? 'paper' : 'night'));
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
   <script src="app.js"></script>
 </body>

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HW="${HW:-hangwatch}"
-"$HW" analyze samples/incident_bugs --offline --html docs/index.html >/dev/null || true
+"$HW" analyze samples/incident_bugs --offline --html docs/report.html >/dev/null || true
 "$HW" analyze samples/incident_inversion --offline --html docs/inversion.html >/dev/null || true
 "$HW" analyze samples/incident_orphan --offline --html docs/orphan.html >/dev/null || true
 "$HW" analyze samples/incident_hostage --offline --html docs/hostage.html >/dev/null || true

@@ -10,42 +10,13 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from hangwatch.collect import load_snapshot
 from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Severity, Snapshot
-from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_TAGLINE
+from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_TAGLINE, THEME_JS
 from hangwatch.rules import run_all
 
 if TYPE_CHECKING:
     from rich.console import Console
 
 DiffStatus = Literal["fixed", "still_present", "new"]
-
-_VERIFY_CSS = """
-:root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3;
-  --muted: #9eaab7; --accent: #58a6ff; --ok: #3fb950; --bad: #f85149; --warn: #f0883e; }
-body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.5; }
-header, main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
-header { border-bottom: 1px solid var(--border); }
-.hdr-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-.tagline { margin: 0.25rem 0 0.7rem; color: var(--muted); font-size: 0.92rem; }
-.tagline a { color: var(--accent); text-decoration: none; }
-.tagline a:hover { text-decoration: underline; }
-.btn { background: #1c2128; color: var(--text); border: 1px solid var(--border);
-  border-radius: 6px; padding: 0.3rem 0.65rem; text-decoration: none; font-size: 0.85rem; }
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-.verdict { background: var(--surface); border: 1px solid var(--border);
-  border-left: 4px solid var(--ok); border-radius: 8px; padding: 0.9rem 1rem;
-  font-size: 1.05rem; font-weight: 600; margin: 1rem 0; }
-.verdict-fail { border-left-color: var(--bad); }
-table { width: 100%; border-collapse: collapse; background: var(--surface);
-  border: 1px solid var(--border); font-size: 0.9rem; }
-th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; }
-th { background: #1c2128; }
-.badge { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px;
-  font-size: 0.76rem; font-weight: 700; color: #0d1117; }
-.b-fixed { background: var(--ok); }
-.b-still_present { background: var(--bad); }
-.b-new { background: var(--warn); }
-"""
 
 
 @dataclass(frozen=True)
@@ -155,13 +126,18 @@ def render_verify_text(result: VerifyResult, console: Console | None = None) -> 
 
 
 def render_verify_html(result: VerifyResult) -> str:
-    """Render a single-file offline HTML before/after verification report."""
+    """Render a single-file offline HTML before/after verification datasheet."""
     verdict = (
         "PASS: all critical/high issues fixed with zero high+ regressions."
         if result.passed
         else "FAIL: critical/high issues remain or were introduced."
     )
-    verdict_cls = "verdict" if result.passed else "verdict verdict-fail"
+    verdict_cls = "verdict" if result.passed else "verdict verdict-alert"
+    stamp = (
+        '<span class="hw-stamp">VERIFICATION: PASS</span>'
+        if result.passed
+        else '<span class="hw-stamp hw-stamp-blocked">VERIFICATION: FAIL</span>'
+    )
     body_rows = "".join(
         f'<tr><td><span class="badge b-{row.status}">'
         f"{escape(row.status.replace('_', ' ').upper())}</span></td>"
@@ -174,17 +150,31 @@ def render_verify_html(result: VerifyResult) -> str:
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f'<link rel="icon" href="{FAVICON_DATA_URI}">'
-        f"<title>Hangwatch Verify Report</title><style>{_VERIFY_CSS}</style></head><body>"
-        '<header><div class="hdr-row"><h1>Hangwatch Fix Verification</h1>'
-        '<a href="app.html" class="btn">Try your own capture</a></div>'
-        f'<p class="tagline">{REPORT_TAGLINE}</p>'
-        f"<p><strong>Before:</strong> {escape(result.before_source)} | "
-        f"<strong>After:</strong> {escape(result.after_source)}</p></header><main>"
-        f'<div class="{verdict_cls}">{escape(verdict)}</div>'
-        '<table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th>'
-        '<th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th>'
-        f'<th scope="col">Title</th></tr></thead><tbody>{body_rows}</tbody></table>'
-        "</main></body></html>"
+        f"<title>Hangwatch Verify Report</title><style>{REPORT_CSS}</style></head><body>"
+        '<div class="hw-sheet"><header class="hw-header" style="display:block">'
+        '<div class="controls" style="justify-content:space-between;margin-bottom:4px">'
+        f'<div class="hw-brand"><h1 class="hw-title">HANGWATCH FIX VERIFICATION</h1>{stamp}</div>'
+        '<div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a>'
+        '<button id="hw-theme-btn" class="hw-btn" type="button" '
+        'onclick="toggleHwTheme()">NIGHT</button></div></div>'
+        f'<p class="tagline">{REPORT_TAGLINE}</p></header><main>'
+        '<div class="verify-cols">'
+        f'<div class="verify-box"><strong>BEFORE:</strong> {escape(result.before_source)}</div>'
+        f'<div class="verify-box"><strong>AFTER:</strong> {escape(result.after_source)}</div>'
+        f'</div><div class="{verdict_cls}">{escape(verdict)}</div>'
+        '<section class="hw-fig"><div class="hw-fig-head">'
+        '<h2 class="hw-fig-title">BEFORE / AFTER FINDING DIFF</h2>'
+        f'<span class="hw-fig-sub">{len(result.rows)} FINDING(S) COMPARED</span></div>'
+        '<div class="table-wrap"><table><thead><tr><th scope="col">Status</th>'
+        '<th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th>'
+        f'<th scope="col">Thread</th><th scope="col">Title</th></tr></thead>'
+        f"<tbody>{body_rows}</tbody></table></div></section>"
+        '<div class="hw-titleblock" aria-label="Drawing title block">'
+        '<div class="hw-tb-cell"><span class="hw-tb-lbl">DOCUMENT</span>'
+        "<strong>FIX VERIFICATION SHEET</strong></div>"
+        '<div class="hw-tb-cell"><span class="hw-tb-lbl">SHEET</span>3 OF 4</div>'
+        '<div class="hw-tb-cell"><span class="hw-tb-lbl">REV</span>QL9</div></div>'
+        f"</main></div><script>{THEME_JS}</script></body></html>"
     )
 
 

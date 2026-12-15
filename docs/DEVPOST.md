@@ -12,7 +12,7 @@
 |---|---|---|
 | **Live replay** | https://4akhilch-cmd.github.io/hangwatch/live.html | Animated wait-for graph (`stats_lock` / `cfg_lock`), thread swimlanes, and bug -> fixed transition |
 | **In-browser analyzer** | https://4akhilch-cmd.github.io/hangwatch/app.html | Python engine in Pyodide on real QNX 8.0 captures or your own pasted `pidin` (nothing uploaded) |
-| **Proof (45/45)** | [`evidence/MATRIX.md`](evidence/MATRIX.md) | 45 runs of our 5 demo programs on a full running QNX 8.0 system: 45/45 pass, 0 unexpected critical/high |
+| **Proof (55/55)** | [`evidence/MATRIX.md`](evidence/MATRIX.md) | 55 runs across 9 scenarios on a full running QNX 8.0 system: 55/55 pass, 0 unexpected critical/high |
 
 ---
 
@@ -43,7 +43,7 @@ Hangwatch has two halves:
 - **Priority inheritance making textbook inversion impossible:** QNX servers inherit client priority by default. We demonstrated the real failure mode — channels created with `_NTO_CHF_FIXED_PRIORITY` — and verified that removing the flag restores inheritance (`actuator_srv` boosted from `10r` to `40r`).
 
 ## Accomplishments that we're proud of
-- **45 runs of our own 5 demo programs on a full running QNX 8.0 system, 45/45 pass, 0 unexpected critical/high findings** across 7 scenarios (`docs/evidence/MATRIX.md`). Measured on our demo programs from the second `MsgSend()` (IPC) or `mutex_demo running` + 200 ms (mutex) to `hangwatchd`'s `HANG ... confirmed` line (best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC 2.2 / 2.5 / 3.0 s, mutex 2.1 / 2.5 / 3.0 s (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
+- **55 runs across 9 scenarios on a full running QNX 8.0 system, 55/55 pass, 0 unexpected critical/high findings** (`docs/evidence/MATRIX.md`). Measured on our demo programs from the second `MsgSend()` (IPC) or `mutex_demo running` + 200 ms (mutex) to `hangwatchd`'s `HANG ... confirmed` line (best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC 2.2 / 2.5 / 3.0 s, mutex 2.1 / 2.5 / 3.0 s (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
 - **Names the exact mutex from ELF symbols** (`config_writer waits for stats_lock (mutex_demo+0x2008)` and `control_loop waits for calib_lock, owner tid 3 exited`) and triggers `tracelogger` on hang confirmation so you can open the trace in Momentics System Profiler.
 - **Zero-setup verification:** `python scripts/judge.py` runs every gate (84 pytest tests, Python engine coverage ~95%; C daemon tested on the target by the matrix) and verifies all 4 bug/fix pairs offline; `docs/app.html` runs the Python engine in the browser with no uploads.
 - Codelab submitted to `qnx/codelabs` ([PR #163](https://github.com/qnx/codelabs/pull/163)).

@@ -8,7 +8,7 @@
 |---|---|---|
 | **Live replay** | [4akhilch-cmd.github.io/hangwatch/live.html](https://4akhilch-cmd.github.io/hangwatch/live.html) | Animated wait-for graph (`stats_lock` / `cfg_lock`), thread swimlanes, and bug -> fixed transition |
 | **In-browser analyzer** | [4akhilch-cmd.github.io/hangwatch/app.html](https://4akhilch-cmd.github.io/hangwatch/app.html) | Real Python engine in Pyodide on bundled QNX 8.0 captures or your own pasted `pidin` (nothing uploaded) |
-| **Proof (45/45)** | [`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md) | 45 runs of our 5 demo programs on a full running QNX 8.0 system: 45/45 pass, 0 unexpected critical/high |
+| **Proof (55/55)** | [`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md) | 55 runs across 9 scenarios on a full running QNX 8.0 system: 55/55 pass, 0 unexpected critical/high |
 
 Detects IPC and mutex cycles, orphaned mutexes, starvation, priority inversion and hostage servers. Out of scope: resource-manager-internal and kernel hangs.
 
@@ -42,11 +42,11 @@ Hangwatch has two halves:
 | Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
 | Potential impact | Works on any QNX 8.0 target over SSH (fallback best-effort `pidin`-only mode without the daemon); CI gate exit codes; hash-manifested (SHA-256) bundles for bug reports; MCP server for coding agents |
 | Innovation & AI | Mutex owners read from the stuck process (`pidin` only says `MUTEX`); fixes verified on the target; AI incident report grounded in QNX 8.0 facts, with the same report structure offline (templates, no network) |
-| Proof | **45 runs of our own 5 demo programs on a full running QNX 8.0 system, 45/45 pass, 0 unexpected critical/high findings** ([`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md)); real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for all 6 hang classes); codelab submitted to `qnx/codelabs` ([PR #163](https://github.com/qnx/codelabs/pull/163)) |
+| Proof | **55 runs across 9 scenarios on a full running QNX 8.0 system, 55/55 pass, 0 unexpected critical/high findings** ([`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md)); real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for all 6 hang classes); codelab submitted to `qnx/codelabs` ([PR #163](https://github.com/qnx/codelabs/pull/163)) |
 
 Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), from the second `MsgSend()` for IPC or `mutex_demo running` + 200 ms for the second lock attempt to `hangwatchd`'s `HANG ... confirmed` line; best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC **2.1 s and 2.4 s** (lines 7 -> 12, 51 -> 56) and mutex **2.9 s and 2.2 s** (lines 4 -> 9, 44 -> 50). Over 10 fresh runs ([`MATRIX.md`](docs/evidence/MATRIX.md)): IPC **2.2 / 2.5 / 3.0 s**, mutex **2.1 / 2.5 / 3.0 s** (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
 
-**Full-system noise (`python scripts/system_noise.py`):** Every scan reads the whole running QNX 8.0 system — **22–29 processes, 118–132 threads** (`procnto-smp-instr`, `slogger2`, `io-sock`, `devb-eide`, `pipe`, `random`, `dumper`, `sshd`). Across all 45 matrix runs and 8 published captures: **0 false alarms on any system thread**.
+**Full-system noise (`python scripts/system_noise.py`):** Every scan reads the whole running QNX 8.0 system — **22–29 processes, 118–132 threads** (`procnto-smp-instr`, `slogger2`, `io-sock`, `devb-eide`, `pipe`, `random`, `dumper`, `sshd`). Across all 55 matrix runs and 8 published captures: **0 false alarms on any system thread**.
 
 | Capture | Processes | Threads | Critical/High | System false alarms |
 |---|---:|---:|---:|---:|

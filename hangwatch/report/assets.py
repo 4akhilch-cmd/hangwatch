@@ -1,108 +1,117 @@
-"""Inline CSS and JS assets for the offline Hangwatch HTML report."""
+"""Inline CSS and JS assets for offline Hangwatch engineering-drawing HTML reports."""
 
 from __future__ import annotations
 
-REPORT_CSS = """
-:root {
-  --bg: #0d1117; --surface: #161b22; --surface-alt: #1c2128; --border: #30363d;
-  --text: #e6edf3; --muted: #9eaab7; --accent: #58a6ff;
-  --crit: #f85149; --high: #f0883e; --med: #58a6ff; --low: #8b949e; --ok: #3fb950;
-}
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
+from pathlib import Path
+
+_THEME_CSS = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
+
+_REPORT_EXTRA_CSS = """
 .table-wrap { overflow-x: auto; max-width: 100%; }
-header, main { max-width: 1160px; margin: 0 auto; padding: 1.25rem; }
-header { border-bottom: 1px solid var(--border); }
-h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
-h2 { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; border-bottom: 1px solid var(--border);
-  padding-bottom: 0.35rem; }
-.tagline { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0.6rem; }
-.tagline a { color: inherit; }
-.meta { color: var(--muted); font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 1rem; }
-.verdict { background: var(--surface); border: 1px solid var(--border);
-  border-left: 4px solid var(--ok); border-radius: 8px; padding: 0.85rem 1rem;
-  font-size: 1.05rem; font-weight: 600; margin: 1rem 0 0.75rem; }
-.verdict-alert { border-left-color: var(--crit); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem; margin-top: 1rem; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 0.75rem 1rem; }
-.kpi-val { font-size: 1.5rem; font-weight: 700; }
-.kpi-lbl { color: var(--muted); font-size: 0.85rem; }
-.card { background: var(--surface); border: 1px solid var(--border);
-  border-left: 4px solid var(--low); border-radius: 8px; padding: 1rem; margin-bottom: 0.9rem; }
-.card-critical { border-left-color: var(--crit); }
-.card-high { border-left-color: var(--high); }
-.card-medium { border-left-color: var(--med); }
-.badge { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.75rem;
-  font-weight: 700; letter-spacing: 0.03em; margin-right: 0.5rem; color: #0d1117; }
-.b-critical { background: var(--crit); }
-.b-high { background: var(--high); }
-.b-medium { background: var(--med); }
-.b-low { background: var(--low); }
-.b-ok { background: var(--ok); }
-.b-involved { background: var(--high); }
-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.7rem;
-  overflow-x: auto; font-size: 0.83rem; color: #d2dae2; }
-.svg-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 0.75rem; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--surface);
-  border: 1px solid var(--border); }
-th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
-th { background: var(--surface-alt); color: var(--text); font-weight: 600; }
-tr.involved { background: #2b1d12; }
-tr.log-hit { background: #261a14; }
-.ai-panel { background: var(--surface); border: 1px solid var(--accent); border-radius: 8px;
-  padding: 1rem; white-space: pre-wrap; font-size: 0.92rem; }
-.controls { margin-bottom: 0.6rem; display: flex; gap: 0.6rem;
-  align-items: center; flex-wrap: wrap; }
-input[type="search"] { background: var(--surface); color: var(--text);
-  border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.6rem; min-width: 240px; }
-.stepper { display: flex; gap: 0.45rem; align-items: center;
-  margin-bottom: 0.65rem; flex-wrap: wrap; }
-.btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
-  border-radius: 6px; padding: 0.3rem 0.65rem; cursor: pointer; font-size: 0.85rem; }
-.btn-active, .btn:hover { border-color: var(--accent); color: var(--accent); }
-svg a[role="button"] { cursor: pointer; outline: none; }
-svg a[role="button"]:focus rect { stroke: #ffffff; stroke-width: 2.5; }
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #ffffff; --surface: #f6f8fa; --surface-alt: #eaeef2; --border: #d0d7de;
-    --text: #1f2328; --muted: #57606a; --accent: #0969da;
-    --crit: #cf222e; --high: #bc4c00; --med: #0969da; --low: #57606a; --ok: #1a7f37;
-  }
-  .badge { color: #ffffff; }
-  pre { background: #f6f8fa; color: #1f2328; }
-  tr.involved { background: #fff1e5; }
-  tr.log-hit { background: #ffebe9; }
-}
-@media print {
-  body { background: #ffffff; color: #000000; }
-  .controls, .stepper, .btn, input { display: none !important; }
-  .card, .verdict, .svg-wrap { break-inside: avoid; border-color: #999999; }
-}
+.tagline { font-family: var(--font-mono); color: var(--ink-60);
+  font-size: 11px; margin: 4px 0 6px; }
+.tagline a { color: var(--ink); text-decoration: underline; }
+.meta { font-family: var(--font-mono); color: var(--ink-60); font-size: 11px;
+  display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.verdict { background: var(--sheet); border: 1px solid var(--ink);
+  border-left: 4px solid var(--green); border-radius: 2px; padding: 8px 12px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin: 8px 0; }
+.verdict-alert { border-left-color: var(--orange); color: var(--orange);
+  background: var(--orange-bg); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px; margin: 8px 0 12px; }
+.kpi { background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: 2px; padding: 6px 10px; }
+.kpi-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.kpi-lbl { font-family: var(--font-head); color: var(--ink-60); font-size: 10.5px;
+  letter-spacing: 0.08em; text-transform: uppercase; }
+.card { background: var(--sheet); border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink-60);
+  border-radius: 2px; padding: 10px 12px; margin-bottom: 8px; }
+.card-critical, .card-high { border-left-color: var(--orange); }
+.badge { display: inline-block; padding: 1px 6px; border-radius: 2px; font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; margin-right: 6px;
+  border: 1px solid var(--ink-30); color: var(--ink); background: var(--paper);
+  white-space: nowrap; }
+.b-critical, .b-high, .b-still_present, .b-new, .b-involved {
+  border-color: var(--orange); color: var(--orange); background: var(--orange-bg); }
+.b-ok, .b-fixed { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.b-medium, .b-low { border-color: var(--ink-30); color: var(--ink-60); }
+pre { background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 8px;
+  overflow-x: auto; font-family: var(--font-mono); font-size: 11px;
+  color: var(--ink); margin: 6px 0; }
+.svg-wrap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px;
+  padding: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11.5px;
+  background: var(--sheet); border: 1px solid var(--rule); }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule);
+  text-align: left; vertical-align: top; }
+th { font-family: var(--font-head); font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; background: var(--paper); color: var(--ink-60);
+  border-bottom: 1px solid var(--ink); }
+tr.involved, tr.log-hit { background: var(--orange-bg); }
+.ai-panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px;
+  padding: 10px 12px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
+.controls { margin-bottom: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+input[type="search"] { background: var(--sheet); color: var(--ink); border: 1px solid var(--ink-30);
+  border-radius: 2px; padding: 3px 8px; min-width: 240px;
+  font-family: var(--font-mono); font-size: 11.5px; }
+.stepper { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.btn { font-family: var(--font-mono); font-size: 11.5px; background: var(--sheet);
+  color: var(--ink); border: 1px solid var(--ink-30); border-radius: 2px;
+  padding: 3px 8px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; }
+.btn-active, .btn:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.verify-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
+.verify-box { background: var(--sheet); border: 1px solid var(--rule); padding: 8px 12px;
+  font-family: var(--font-mono); font-size: 11.5px; }
+svg a, svg a[role="button"] { cursor: pointer; outline: none; text-decoration: none; }
+svg a[role="button"]:focus rect { stroke: var(--orange); stroke-width: 2.5; }
+@media (max-width: 760px) { .verify-cols { grid-template-columns: 1fr; } }
 """
+
+REPORT_CSS = _THEME_CSS + _REPORT_EXTRA_CSS
 
 FAVICON_DATA_URI = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E"
-    "%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2358a6ff' stroke-width='3'/%3E"
-    "%3Ccircle cx='16' cy='16' r='4' fill='%23f85149'/%3E%3C/svg%3E"
+    "%3Crect width='32' height='32' rx='2' fill='%23F4F1EA' stroke='%231B1B1B' stroke-width='2'/%3E"
+    "%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%231B1B1B' stroke-width='2.5'/%3E"
+    "%3Ccircle cx='16' cy='16' r='3.5' fill='%23E8590C'/%3E%3C/svg%3E"
 )
 
 _PAGES = "https://4akhilch-cmd.github.io/hangwatch/"
 REPORT_TAGLINE = (
     'Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: '
     "on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. "
-    f'Real-capture examples: <a href="{_PAGES}">deadlocks</a> · '
+    f'Real-capture examples: <a href="{_PAGES}live.html">live replay</a> · '
+    f'<a href="{_PAGES}report.html">deadlocks</a> · '
     f'<a href="{_PAGES}inversion.html">priority inversion</a> · '
     f'<a href="{_PAGES}orphan.html">orphaned mutex</a> · '
     f'<a href="{_PAGES}hostage.html">hostage</a> · '
     f'<a href="{_PAGES}verify.html">fix verification</a>'
 )
 
-REPORT_JS = """
+THEME_JS = """
+function applyHwTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('hw-theme', t); } catch (e) {}
+  const btn = document.getElementById('hw-theme-btn');
+  if (btn) btn.textContent = t === 'night' ? 'PAPER' : 'NIGHT';
+}
+function toggleHwTheme() {
+  applyHwTheme(document.documentElement.dataset.theme === 'night' ? 'paper' : 'night');
+}
+(function () {
+  const q = new URLSearchParams(location.search).get('theme');
+  let saved = '';
+  try { saved = localStorage.getItem('hw-theme') || ''; } catch (e) {}
+  applyHwTheme(q === 'night' || (!q && saved === 'night') ? 'night' : 'paper');
+})();
+"""
+
+REPORT_JS = (
+    THEME_JS
+    + """
 function filterTable(inputId, tableId) {
   const q = document.getElementById(inputId).value.toLowerCase();
   const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
@@ -141,26 +150,33 @@ function selectFrame(idx) {
   });
 }
 """
+)
 
 SVG_DEFS = (
     "<defs>"
     '<marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" '
     'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f85149"/></marker>'
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="var(--orange, #E8590C)"/></marker>'
     '<marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" '
     'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#f0883e"/></marker>'
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="var(--orange, #E8590C)"/></marker>'
     '<marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" '
     'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-    '<path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/></marker>'
-    "</defs>"
+    '<path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-60, #6B6A66)"/></marker>'
+    '<pattern id="hw-hatch" width="8" height="8" patternUnits="userSpaceOnUse" '
+    'patternTransform="rotate(45)">'
+    '<line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink-30, #B8B5AC)" stroke-width="1.5"/>'
+    "</pattern></defs>"
 )
 
 EMPTY_SVG = (
     '<svg viewBox="0 0 760 84" width="100%" role="img" '
     'aria-label="No active hang incidents">'
     "<title>Incident Wait-For Graph</title>"
-    '<text x="380" y="47" text-anchor="middle" fill="#3fb950" font-size="14" '
-    'font-weight="600">No active deadlock, mutex cycle, or thread starvation incidents.'
+    '<rect x="12" y="12" width="736" height="60" rx="2" fill="var(--green-bg, #EBF5EE)" '
+    'stroke="var(--green, #2B8A3E)" stroke-width="1.5"/>'
+    '<text x="380" y="47" text-anchor="middle" fill="var(--green, #2B8A3E)" '
+    'font-family="var(--font-mono, monospace)" font-size="13" font-weight="700">'
+    "No active deadlock, mutex cycle, or thread starvation incidents."
     "</text></svg>"
 )
