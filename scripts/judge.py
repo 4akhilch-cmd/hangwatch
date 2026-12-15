@@ -85,6 +85,17 @@ def main() -> int:
         ],
         expected_codes={0},
     )
+    _run(
+        [
+            hangwatch_bin,
+            "verify",
+            "samples/incident_inversion",
+            "samples/incident_inversion_fixed",
+            "--html",
+            "reports/verify_inversion.html",
+        ],
+        expected_codes={0},
+    )
     print("=" * 56)
     print("HANGWATCH JUDGE CHECK: PASS")
     print("Reports: reports/demo.html, reports/verify.html")

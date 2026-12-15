@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from hangwatch.model import BuildEntry
+from hangwatch.model import BuildEntry, StartupScript
 
 _ATTR_BLOCK_RE = re.compile(r"^\[([^\]]*)\]\s*(.*)$")
 _KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s\]]+)")
@@ -77,3 +77,31 @@ def parse_buildfile(text: str, source_file: str = "<buildfile>") -> list[BuildEn
         if entry is not None:
             entries.append(entry)
     return entries
+
+
+def parse_startup_scripts(text: str, source_file: str = "<buildfile>") -> list[StartupScript]:
+    """Extract inline ``startup`` / ``post_start`` script blocks from a ``.build`` file."""
+    scripts: list[StartupScript] = []
+    current_start = 0
+    current_lines: list[tuple[int, str]] = []
+    in_script = False
+
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        stripped = raw_line.strip()
+        if in_script:
+            if stripped == "}" or stripped.endswith("}"):
+                scripts.append(StartupScript(source_file, current_start, current_lines))
+                in_script = False
+            else:
+                current_lines.append((line_no, stripped))
+            continue
+        if not stripped or stripped.startswith("#"):
+            continue
+        _, rest = _extract_attrs(stripped)
+        if rest.endswith("{"):
+            name = rest[:-1].split("=", 1)[0].strip().lower()
+            if "startup" in name or "post_start" in name:
+                in_script = True
+                current_start = line_no
+                current_lines = []
+    return scripts

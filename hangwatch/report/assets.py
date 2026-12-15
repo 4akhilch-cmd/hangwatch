@@ -51,9 +51,17 @@ tr.involved { background: #2b1d12; }
 tr.log-hit { background: #261a14; }
 .ai-panel { background: var(--surface); border: 1px solid var(--accent); border-radius: 8px;
   padding: 1rem; white-space: pre-wrap; font-size: 0.92rem; }
-.controls { margin-bottom: 0.6rem; display: flex; gap: 0.6rem; align-items: center; }
+.controls { margin-bottom: 0.6rem; display: flex; gap: 0.6rem;
+  align-items: center; flex-wrap: wrap; }
 input[type="search"] { background: var(--surface); color: var(--text);
   border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.6rem; min-width: 240px; }
+.stepper { display: flex; gap: 0.45rem; align-items: center;
+  margin-bottom: 0.65rem; flex-wrap: wrap; }
+.btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.3rem 0.65rem; cursor: pointer; font-size: 0.85rem; }
+.btn-active, .btn:hover { border-color: var(--accent); color: var(--accent); }
+svg a[role="button"] { cursor: pointer; outline: none; }
+svg a[role="button"]:focus rect { stroke: #ffffff; stroke-width: 2.5; }
 """
 
 REPORT_JS = """
@@ -61,6 +69,38 @@ function filterTable(inputId, tableId) {
   const q = document.getElementById(inputId).value.toLowerCase();
   const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
   rows.forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+}
+function filterByPid(pid) {
+  const inp = document.getElementById('thread-filter');
+  if (inp) { inp.value = String(pid); filterTable('thread-filter', 'thread-table'); }
+  const logRows = document.querySelectorAll('#slog2-table tbody tr');
+  logRows.forEach(r => {
+    r.style.display = r.textContent.includes(String(pid)) ? '' : 'none';
+  });
+  const btn = document.getElementById('clear-pid-btn');
+  if (btn) btn.style.display = 'inline-block';
+}
+function clearPidFilter() {
+  const inp = document.getElementById('thread-filter');
+  if (inp) { inp.value = ''; filterTable('thread-filter', 'thread-table'); }
+  document.querySelectorAll('#slog2-table tbody tr').forEach(r => { r.style.display = ''; });
+  const btn = document.getElementById('clear-pid-btn');
+  if (btn) btn.style.display = 'none';
+}
+function selectFrame(idx) {
+  const el = document.getElementById('hw-frames');
+  if (!el) return;
+  const frames = JSON.parse(el.textContent);
+  const frame = frames[idx];
+  if (!frame) return;
+  const wrap = document.getElementById('svg-wrap');
+  if (wrap) wrap.innerHTML = frame.svg;
+  const tbody = document.querySelector('#thread-table tbody');
+  if (tbody) tbody.innerHTML = frame.rows_html;
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.toggle('btn-active', i === idx);
+    b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+  });
 }
 """
 

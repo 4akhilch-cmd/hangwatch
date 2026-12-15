@@ -17,6 +17,7 @@ judge:
 		--html reports/demo.html --offline ; test $$? -eq 2
 	$(VENV)/bin/hangwatch analyze samples/incident_fixed --offline
 	$(VENV)/bin/hangwatch verify samples/incident_bugs samples/incident_fixed --html reports/verify.html
+	$(VENV)/bin/hangwatch verify samples/incident_inversion samples/incident_inversion_fixed --html reports/verify_inversion.html
 	@echo "========================================"
 	@echo "HANGWATCH JUDGE CHECK: PASS"
 	@echo "Reports written to reports/demo.html and reports/verify.html"

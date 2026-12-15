@@ -37,7 +37,7 @@ def test_svg_shows_only_incident_nodes_mutex_and_legend() -> None:
     assert "mutex_demo:stats_reporter" in svg
     assert "waits for mutex owned by" in svg
     assert "MsgSend -&gt; (SEND)" in svg
-    assert "Deadlock cycle (IPC / Mutex)" in svg
+    assert "Deadlock / Inversion" in svg
     for noise in ("procnto-smp-instr", "devc-ser8250", "ksh", "hangwatchd", "pidin"):
         assert noise not in svg
 

@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hangwatch.model import BuildEntry, Finding, RuleConfig, Snapshot
+from hangwatch.model import BuildEntry, Finding, RuleConfig, Snapshot, StartupScript
 from hangwatch.parsers.elf import parse_elf_needed
 
 _VALID_EXEC_MODES = frozenset({0o555, 0o755})
 _PERM_MASK = 0o777
+_MANAGER_DEVICES: tuple[tuple[str, str], ...] = (
+    ("devb-", "/dev/hd0"),
+    ("io-sock", "/dev/socket"),
+    ("devc-", "/dev/ser1"),
+    ("slogger2", "/dev/slog2"),
+    ("pipe", "/dev/pipe"),
+    ("random", "/dev/random"),
+)
+_SHELL_SKIP = frozenset({"export", "setconf", "display_msg", "reopen", "uname", "echo", "sleep"})
 
 
 def _is_valid_exec_perms(perms: str | None) -> bool:
@@ -98,8 +107,58 @@ def _check_bin_perms(entries: list[BuildEntry]) -> list[Finding]:
     return findings
 
 
+def _matched_device(cmd: str) -> str | None:
+    """Return expected ``/dev/...`` path if ``cmd`` launches a known QNX resource manager."""
+    base = Path(cmd).name
+    for prefix, dev_path in _MANAGER_DEVICES:
+        if base.startswith(prefix):
+            return dev_path
+    return None
+
+
+def _check_single_script(script: StartupScript) -> list[Finding]:
+    """Flag programs started in ``script`` without a preceding ``waitfor`` for a resource mgr."""
+    pending: dict[str, tuple[int, str]] = {}
+    findings: list[Finding] = []
+    for line_no, raw in script.lines:
+        if not raw or raw.startswith("#") or ("=" in raw.split()[0]):
+            continue
+        tokens = raw.split()
+        cmd = Path(tokens[0]).name
+        if cmd == "waitfor" and len(tokens) > 1:
+            pending.pop(tokens[1], None)
+            continue
+        dev = _matched_device(cmd)
+        if dev is not None:
+            pending[dev] = (line_no, cmd)
+            continue
+        if cmd in _SHELL_SKIP or not pending:
+            continue
+        for dev_path, (mgr_line, mgr_cmd) in list(pending.items()):
+            findings.append(
+                Finding(
+                    rule_id="buildfile_boot_race",
+                    severity="medium",
+                    title=f"Buildfile boot race: '{cmd}' runs before 'waitfor {dev_path}'",
+                    evidence=[
+                        f"{script.source_file}:{mgr_line}: starts {mgr_cmd} (provides {dev_path})",
+                        f"{script.source_file}:{line_no}: {raw}",
+                    ],
+                    explanation=(
+                        f"Resource manager '{mgr_cmd}' starts asynchronously on line {mgr_line}, "
+                        f"so '{cmd}' on line {line_no} can race before '{dev_path}' exists."
+                    ),
+                    fix=f"waitfor {dev_path} 10",
+                )
+            )
+            pending.pop(dev_path, None)
+    return findings
+
+
 def check_buildfiles(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
-    """Run ELF library presence and ``bin/`` permission checks against buildfiles."""
+    """Run ELF library presence, ``bin/`` permission, and boot-race checks on buildfiles."""
     findings = _check_missing_libs(snapshot, config.binaries)
     findings.extend(_check_bin_perms(snapshot.build_entries))
+    for script in snapshot.startup_scripts:
+        findings.extend(_check_single_script(script))
     return findings

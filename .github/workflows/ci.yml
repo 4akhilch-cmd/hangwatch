@@ -9,6 +9,9 @@ on:
 jobs:
   quality-gates:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -49,3 +52,13 @@ jobs:
       - name: Run 30-second judge path (Ubuntu)
         if: runner.os == 'Linux'
         run: python scripts/judge.py
+
+      - name: Generate and upload SARIF (Ubuntu 3.12)
+        if: runner.os == 'Linux' && matrix.python-version == '3.12'
+        run: hangwatch check samples/incident_fixed --fail-on high --sarif reports/hangwatch.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: runner.os == 'Linux' && matrix.python-version == '3.12'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/hangwatch.sarif

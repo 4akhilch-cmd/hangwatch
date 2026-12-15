@@ -16,6 +16,7 @@ from hangwatch.mcp import serve_stdio
 from hangwatch.model import Finding, RuleConfig, Severity, Snapshot
 from hangwatch.report import ReportOptions, render_html_report, render_text_report
 from hangwatch.rules import run_all
+from hangwatch.sarif import render_sarif
 from hangwatch.verify import (
     exceeds_fail_threshold,
     render_verify_html,
@@ -218,6 +219,10 @@ def check(
         str,
         typer.Option("--fail-on", help="Fail with exit 2 at/above: critical, high, or medium."),
     ] = "high",
+    sarif: Annotated[
+        Path | None,
+        typer.Option("--sarif", help="Write SARIF 2.1.0 report to this path."),
+    ] = None,
 ) -> None:
     """CI gate: exit 2 if any finding is at or above ``--fail-on`` severity."""
     level = fail_on.strip().lower()
@@ -230,6 +235,9 @@ def check(
     snapshot = load_snapshot(folder)
     findings = run_all(snapshot, RuleConfig())
     render_text_report(snapshot, findings, options=ReportOptions(mode="offline"))
+    if sarif is not None:
+        sarif.parent.mkdir(parents=True, exist_ok=True)
+        sarif.write_text(json.dumps(render_sarif(snapshot, findings), indent=2), encoding="utf-8")
     if exceeds_fail_threshold(findings, severity_level):
         raise typer.Exit(code=_CRITICAL_EXIT_CODE)
 

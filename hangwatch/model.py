@@ -95,6 +95,15 @@ class BuildEntry:
     line_no: int
 
 
+@dataclass(frozen=True)
+class StartupScript:
+    """Inline startup or post-start script block parsed from a QNX ``.build`` file."""
+
+    source_file: str
+    start_line: int
+    lines: list[tuple[int, str]]
+
+
 @dataclass
 class Finding:
     """Diagnostic finding emitted by an analysis rule."""
@@ -131,6 +140,7 @@ class Snapshot:
     logs: list[LogEvent] = field(default_factory=list)
     info: SystemInfo = field(default_factory=SystemInfo)
     build_entries: list[BuildEntry] = field(default_factory=list)
+    startup_scripts: list[StartupScript] = field(default_factory=list)
     ncpus: int = 1
     capture_time: str = ""
     thread_snapshots: list[list[Thread]] = field(default_factory=list)

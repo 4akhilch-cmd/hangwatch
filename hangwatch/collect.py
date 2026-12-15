@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 import paramiko
 
-from hangwatch.model import BuildEntry, DaemonCycle, Snapshot, SystemInfo, Thread
+from hangwatch.model import BuildEntry, DaemonCycle, Snapshot, StartupScript, SystemInfo, Thread
 from hangwatch.parsers import (
     parse_buildfile,
     parse_hangwatchd,
@@ -18,6 +18,7 @@ from hangwatch.parsers import (
     parse_pidin_info,
     parse_slog2,
 )
+from hangwatch.parsers.buildfile import parse_startup_scripts
 
 REMOTE_COMMANDS: dict[str, str] = {
     "pidin.txt": 'pidin -F "%a %b %28n %h %p %J %B"',
@@ -45,13 +46,15 @@ def _read_optional(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def _load_buildfiles(folder: Path) -> list[BuildEntry]:
-    """Parse all ``*.build`` files in ``folder`` sorted by filename."""
+def _load_buildfiles(folder: Path) -> tuple[list[BuildEntry], list[StartupScript]]:
+    """Parse all ``*.build`` files and startup script blocks in ``folder``."""
     entries: list[BuildEntry] = []
+    scripts: list[StartupScript] = []
     for build_path in sorted(folder.glob("*.build")):
         text = build_path.read_text(encoding="utf-8", errors="replace")
         entries.extend(parse_buildfile(text, build_path.name))
-    return entries
+        scripts.extend(parse_startup_scripts(text, build_path.name))
+    return entries, scripts
 
 
 def _infer_capture_time(last_log_ts: str, daemon_uptime_ms: int) -> str:
@@ -136,7 +139,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         ncpus_hint=max(info.ncpus, daemon_ncpus),
     )
     logs = parse_slog2(_read_optional(folder / "slog2info.txt"))
-    build_entries = _load_buildfiles(folder)
+    build_entries, startup_scripts = _load_buildfiles(folder)
     ncpus = max(info.ncpus, hogs_ncpus, daemon_ncpus)
     last_ts = logs[-1].timestamp if logs else ""
     return Snapshot(
@@ -146,6 +149,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         logs=logs,
         info=info,
         build_entries=build_entries,
+        startup_scripts=startup_scripts,
         ncpus=ncpus,
         capture_time=_infer_capture_time(last_ts, daemon_uptime),
         thread_snapshots=thread_snapshots,

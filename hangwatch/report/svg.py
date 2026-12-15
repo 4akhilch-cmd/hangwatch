@@ -8,6 +8,7 @@ from pathlib import Path
 
 from hangwatch.model import Finding, Snapshot, Thread
 from hangwatch.report.assets import EMPTY_SVG, SVG_DEFS
+from hangwatch.report.svg_parts import NodeBox, render_box, render_legend
 from hangwatch.rules.blame import find_root_blockers
 from hangwatch.rules.deadlock import build_wait_for_graph
 
@@ -17,19 +18,9 @@ _PANEL_GAP = 16
 _MARGIN_X = 16
 _MARGIN_Y = 12
 _LEGEND_H = 42
-_NODE_W = 280
-_NODE_H = 44
 _MAX_LABEL_LEN = 30
 _MAX_SUB_LEN = 40
-
-
-@dataclass(frozen=True)
-class _NodeBox:
-    """Single node rendered inside an incident panel."""
-
-    title: str
-    subtitle: str
-    kind: str  # "deadlock" | "root" | "starved"
+_MIN_PAIR = 2
 
 
 @dataclass(frozen=True)
@@ -38,8 +29,8 @@ class _IncidentPanel:
 
     caption: str
     accent: str
-    top: _NodeBox
-    bottom: _NodeBox
+    top: NodeBox
+    bottom: NodeBox
     edge_label: str
     bidirectional: bool
 
@@ -54,15 +45,12 @@ def _proc_short(name: str) -> str:
     return Path(name).name or name
 
 
-def _thread_box(snapshot: Snapshot, thread: Thread, kind: str, badge: str) -> _NodeBox:
+def _thread_box(snapshot: Snapshot, thread: Thread, kind: str, badge: str) -> NodeBox:
     """Build a display box for a specific thread."""
     proc = _proc_short(thread.process_name or snapshot.process_basename_for_pid(thread.pid))
     title = f"{proc}:{thread.thread_name}" if thread.thread_name else proc
     sub = f"PID {thread.pid}:{thread.tid} {thread.prio}{thread.policy} {thread.state} [{badge}]"
-    return _NodeBox(title=_trim(title), subtitle=_trim(sub, _MAX_SUB_LEN), kind=kind)
-
-
-_MIN_PAIR = 2
+    return NodeBox(title=_trim(title), subtitle=_trim(sub, _MAX_SUB_LEN), kind=kind, pid=thread.pid)
 
 
 def _ipc_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
@@ -75,15 +63,15 @@ def _ipc_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
     n1 = (
         _thread_box(snapshot, t1, "deadlock", "DEADLOCK")
         if t1
-        else _NodeBox(
-            _trim(snapshot.process_basename_for_pid(p1)), f"PID {p1} [DEADLOCK]", "deadlock"
+        else NodeBox(
+            _trim(snapshot.process_basename_for_pid(p1)), f"PID {p1} [DEADLOCK]", "deadlock", p1
         )
     )
     n2 = (
         _thread_box(snapshot, t2, "deadlock", "DEADLOCK")
         if t2
-        else _NodeBox(
-            _trim(snapshot.process_basename_for_pid(p2)), f"PID {p2} [DEADLOCK]", "deadlock"
+        else NodeBox(
+            _trim(snapshot.process_basename_for_pid(p2)), f"PID {p2} [DEADLOCK]", "deadlock", p2
         )
     )
     return _IncidentPanel("IPC Deadlock", "#f85149", n1, n2, "MsgSend -> (SEND)", True)
@@ -112,6 +100,19 @@ def _starvation_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | 
     return _IncidentPanel("CPU Starvation", "#f0883e", n_hog, n_vic, label, False)
 
 
+def _inversion_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
+    """Build a priority-inversion panel linking preemptor [ROOT] -> inverted client."""
+    involved = [t for t in snapshot.threads if t.pid in finding.pids]
+    preemptor = next((t for t in involved if t.state == "RUNNING"), None)
+    client = next((t for t in involved if t.state in {"SEND", "REPLY", "MUTEX"}), None)
+    if preemptor is None or client is None:
+        return None
+    n_pre = _thread_box(snapshot, preemptor, "root", "ROOT")
+    n_cli = _thread_box(snapshot, client, "deadlock", "INVERTED")
+    label = f"preempts server of {client.prio}{client.policy}"
+    return _IncidentPanel("Priority Inversion", "#f85149", n_pre, n_cli, label, False)
+
+
 def _blame_fallback_panel(snapshot: Snapshot) -> _IncidentPanel | None:
     """Fallback panel for direct blame-chain unit tests without findings."""
     graph = build_wait_for_graph(snapshot.threads)
@@ -120,11 +121,17 @@ def _blame_fallback_panel(snapshot: Snapshot) -> _IncidentPanel | None:
         return None
     root_pid = sorted(roots)[0]
     src_pid = next((src for src in sorted(graph) if src != root_pid), root_pid)
-    n_src = _NodeBox(
-        _trim(snapshot.process_basename_for_pid(src_pid)), f"PID {src_pid} [BLOCKED]", "starved"
+    n_src = NodeBox(
+        _trim(snapshot.process_basename_for_pid(src_pid)),
+        f"PID {src_pid} [BLOCKED]",
+        "starved",
+        src_pid,
     )
-    n_root = _NodeBox(
-        _trim(snapshot.process_basename_for_pid(root_pid)), f"PID {root_pid} [ROOT]", "root"
+    n_root = NodeBox(
+        _trim(snapshot.process_basename_for_pid(root_pid)),
+        f"PID {root_pid} [ROOT]",
+        "root",
+        root_pid,
     )
     return _IncidentPanel("Blame Chain", "#58a6ff", n_src, n_root, "MsgSend -> (SEND)", False)
 
@@ -134,44 +141,26 @@ def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[
     if findings is None:
         fallback = _blame_fallback_panel(snapshot)
         return [fallback] if fallback else []
+    builders = {
+        "deadlock": _ipc_panel,
+        "mutex_deadlock": _mutex_panel,
+        "priority_inversion": _inversion_panel,
+        "starvation": _starvation_panel,
+    }
     panels: list[_IncidentPanel] = []
     for finding in findings:
-        panel: _IncidentPanel | None = None
-        if finding.rule_id == "deadlock":
-            panel = _ipc_panel(snapshot, finding)
-        elif finding.rule_id == "mutex_deadlock":
-            panel = _mutex_panel(snapshot, finding)
-        elif finding.rule_id == "starvation":
-            panel = _starvation_panel(snapshot, finding)
-        if panel is not None:
-            panels.append(panel)
+        builder = builders.get(finding.rule_id)
+        if builder is not None:
+            panel = builder(snapshot, finding)
+            if panel is not None:
+                panels.append(panel)
     return panels
-
-
-def _render_box(cx: float, cy: float, box: _NodeBox) -> str:
-    """Render one rounded node box centered at ``(cx, cy)``."""
-    colors = {
-        "deadlock": ("#2d1418", "#f85149"),
-        "root": ("#2b1d12", "#f0883e"),
-        "starved": ("#17202e", "#58a6ff"),
-    }
-    fill, stroke = colors.get(box.kind, ("#1c2128", "#3b434d"))
-    return (
-        f'<rect x="{cx - _NODE_W / 2:.1f}" y="{cy - _NODE_H / 2:.1f}" '
-        f'width="{_NODE_W}" height="{_NODE_H}" rx="7" fill="{fill}" '
-        f'stroke="{stroke}" stroke-width="2"/>'
-        f'<text x="{cx:.1f}" y="{cy - 4:.1f}" text-anchor="middle" '
-        f'fill="#e6edf3" font-size="12" font-weight="600">{escape(box.title)}</text>'
-        f'<text x="{cx:.1f}" y="{cy + 13:.1f}" text-anchor="middle" '
-        f'fill="#9eaab7" font-size="10.5">{escape(box.subtitle)}</text>'
-    )
 
 
 def _render_panel(x0: float, y0: float, panel: _IncidentPanel) -> str:
     """Render a single incident panel with caption, nodes, and labeled edges."""
     cx = x0 + _PANEL_W / 2.0
-    top_y = y0 + 66.0
-    bot_y = y0 + 194.0
+    top_y, bot_y = y0 + 66.0, y0 + 194.0
     mid_y = (top_y + bot_y) / 2.0
     marker = (
         "url(#arr-red)"
@@ -202,28 +191,9 @@ def _render_panel(x0: float, y0: float, panel: _IncidentPanel) -> str:
         f'fill="#0d1117" stroke="#30363d" stroke-width="1"/>'
         f'<text x="{cx:.1f}" y="{mid_y + 4:.1f}" text-anchor="middle" fill="#e6edf3" '
         f'font-size="10.5">{escape(panel.edge_label)}</text>'
-        f"{_render_box(cx, top_y, panel.top)}"
-        f"{_render_box(cx, bot_y, panel.bottom)}</g>"
+        f"{render_box(cx, top_y, panel.top)}"
+        f"{render_box(cx, bot_y, panel.bottom)}</g>"
     )
-
-
-def _render_legend(total_w: float, y: float) -> str:
-    """Render a compact horizontal legend bar at the bottom of the SVG."""
-    items = [
-        ("#f85149", "Deadlock cycle (IPC / Mutex)"),
-        ("#f0883e", "Root blocker / CPU hog [ROOT]"),
-        ("#58a6ff", "Starved / Blocked thread"),
-    ]
-    step = total_w / len(items)
-    parts = [f'<g transform="translate(0,{y:.1f})">']
-    for idx, (color, label) in enumerate(items):
-        lx = 24.0 + idx * step
-        parts.append(
-            f'<rect x="{lx:.1f}" y="8" width="12" height="12" rx="3" fill="{color}"/>'
-            f'<text x="{lx + 18:.1f}" y="18" fill="#9eaab7" font-size="11.5">{escape(label)}</text>'
-        )
-    parts.append("</g>")
-    return "".join(parts)
 
 
 def render_wait_for_svg(snapshot: Snapshot, findings: list[Finding] | None = None) -> str:
@@ -237,12 +207,12 @@ def render_wait_for_svg(snapshot: Snapshot, findings: list[Finding] | None = Non
         f'<svg viewBox="0 0 {total_w} {total_h}" width="100%" role="img" '
         'aria-label="Incident wait-for and starvation graph">',
         "<title>Incident Wait-For Graph</title>",
-        "<desc>Active IPC deadlock, mutex deadlock, and CPU starvation incidents only.</desc>",
+        "<desc>Active IPC deadlock, mutex deadlock, priority inversion, and starvation.</desc>",
         SVG_DEFS,
     ]
     for idx, panel in enumerate(panels):
         x0 = _MARGIN_X + idx * (_PANEL_W + _PANEL_GAP)
         parts.append(_render_panel(x0, _MARGIN_Y, panel))
-    parts.append(_render_legend(total_w, _MARGIN_Y + _PANEL_H + 8))
+    parts.append(render_legend(total_w, _MARGIN_Y + _PANEL_H + 8))
     parts.append("</svg>")
     return "".join(parts)

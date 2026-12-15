@@ -7,6 +7,7 @@ from html import escape
 
 from hangwatch.model import Finding, LogEvent, Snapshot
 from hangwatch.report.assets import REPORT_CSS, REPORT_JS
+from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
 from hangwatch.report.text import ReportOptions
 
@@ -44,12 +45,16 @@ def build_verdict(findings: list[Finding]) -> str:
     """Compose an exact one-sentence verdict from finding counts by rule."""
     ipc_count = sum(1 for f in findings if f.rule_id == "deadlock")
     mutex_count = sum(1 for f in findings if f.rule_id == "mutex_deadlock")
+    inv_count = sum(1 for f in findings if f.rule_id == "priority_inversion")
     starved = sum(1 for f in findings if f.rule_id == "starvation")
     saturated = sum(1 for f in findings if f.rule_id == "server_saturation")
     missing_libs = sum(1 for f in findings if f.rule_id == "buildfile_missing_lib")
     parts: list[str] = []
     if ipc_count + mutex_count > 0:
         parts.append(_deadlock_phrase(ipc_count, mutex_count))
+    if inv_count:
+        noun = "priority inversion" if inv_count == 1 else "priority inversions"
+        parts.append(f"{inv_count} {noun}")
     if starved:
         noun = "starved control thread" if starved == 1 else "starved control threads"
         parts.append(f"{starved} {noun}")
@@ -122,27 +127,18 @@ def _render_findings(findings: list[Finding], show_all: bool) -> str:
 
 def _render_threads(snapshot: Snapshot, involved_pids: set[int]) -> str:
     """Render the full thread table with involved PIDs highlighted and badged."""
-    rows: list[str] = []
-    for t in snapshot.threads:
-        is_inv = t.pid in involved_pids
-        row_cls = ' class="involved"' if is_inv else ""
-        flag = '<span class="badge b-involved">INVOLVED</span>' if is_inv else ""
-        rows.append(
-            f"<tr{row_cls}><td>{t.pid}</td><td>{t.tid}</td>"
-            f"<td>{flag}{escape(t.process_name)}</td><td>{escape(t.thread_name)}</td>"
-            f"<td>{t.prio}{escape(t.policy)}</td><td>{escape(t.state)}</td>"
-            f"<td>{escape(t.blocked_raw)}</td></tr>"
-        )
     return (
         "<section><h2>Threads</h2>"
         '<div class="controls"><label for="thread-filter">Filter:</label>'
         '<input id="thread-filter" type="search" placeholder="pid, process, state..." '
-        "oninput=\"filterTable('thread-filter', 'thread-table')\"></div>"
+        "oninput=\"filterTable('thread-filter', 'thread-table')\">"
+        '<button id="clear-pid-btn" class="btn" style="display:none" '
+        'onclick="clearPidFilter()">Clear PID filter</button></div>'
         '<table id="thread-table"><thead><tr>'
         '<th scope="col">PID</th><th scope="col">TID</th><th scope="col">Process</th>'
         '<th scope="col">Thread</th><th scope="col">Prio</th><th scope="col">State</th>'
         '<th scope="col">Blocked</th></tr></thead>'
-        f"<tbody>{''.join(rows)}</tbody></table></section>"
+        f"<tbody>{thread_rows_html(snapshot.threads, involved_pids)}</tbody></table></section>"
     )
 
 
@@ -173,8 +169,9 @@ def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
         )
     return (
         f"<section><h2>Slog2 Timeline (showing {len(events)} relevant events)</h2>"
-        '<table><thead><tr><th scope="col">Time</th><th scope="col">Bufset.PID</th>'
-        '<th scope="col">Buffer</th><th scope="col">Message</th></tr></thead>'
+        '<table id="slog2-table"><thead><tr><th scope="col">Time</th>'
+        '<th scope="col">Bufset.PID</th><th scope="col">Buffer</th>'
+        '<th scope="col">Message</th></tr></thead>'
         f"<tbody>{''.join(rows)}</tbody></table></section>"
     )
 
@@ -210,6 +207,7 @@ def render_html_report(
     opts = options or ReportOptions()
     involved_pids = {pid for finding in findings for pid in finding.pids}
     svg_html = render_wait_for_svg(snapshot, findings)
+    stepper_bar, frames_script = render_stepper(snapshot, findings, involved_pids)
     verdict = build_verdict(findings)
     has_severe = any(f.severity in {"critical", "high"} for f in findings)
     verdict_cls = "verdict verdict-alert" if has_severe else "verdict"
@@ -228,11 +226,11 @@ def render_html_report(
         f"{_render_header(snapshot, opts.mode)}<main>"
         f'<section aria-label="Verdict and wait-for graph">'
         f'<div class="{verdict_cls}">{escape(verdict)}</div>'
-        f'<div class="svg-wrap">{svg_html}</div></section>'
+        f'{stepper_bar}<div id="svg-wrap" class="svg-wrap">{svg_html}</div></section>'
         f"{_render_kpis(snapshot, findings)}"
         f"{_render_findings(findings, opts.show_all)}"
         f"{_render_threads(snapshot, involved_pids)}"
         f"{_render_timeline(snapshot, involved_pids)}"
         f'<section><h2>Incident Analysis</h2><div class="ai-panel">{ai_text}</div></section>'
-        f"</main><script>{REPORT_JS}</script></body></html>"
+        f"</main>{frames_script}<script>{REPORT_JS}</script></body></html>"
     )
