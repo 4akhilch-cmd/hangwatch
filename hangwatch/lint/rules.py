@@ -39,19 +39,25 @@ def _scan_function_locks(func: CFunction) -> tuple[list[_LockEdge], list[tuple[i
     edges: list[_LockEdge] = []
     leaked_returns: list[tuple[int, str]] = []
     for line_no, line in func.body_lines:
-        for lock_m in _LOCK_RE.finditer(line):
-            lock = _norm_lock(lock_m.group(1))
-            for prev in held:
-                if prev != lock:
-                    edges.append(_LockEdge(prev, lock, func.file, line_no, func.name))
-            if lock not in held:
-                held.append(lock)
-        if _RETURN_RE.search(line) and held:
-            leaked_returns.extend((line_no, lock) for lock in held)
-        for unlock_m in _UNLOCK_RE.finditer(line):
-            lock = _norm_lock(unlock_m.group(1))
-            if lock in held:
+        events: list[tuple[int, str, str]] = [
+            *((m.start(), "lock", _norm_lock(m.group(1))) for m in _LOCK_RE.finditer(line)),
+            *((m.start(), "unlock", _norm_lock(m.group(1))) for m in _UNLOCK_RE.finditer(line)),
+            *((m.start(), "ret", "") for m in _RETURN_RE.finditer(line)),
+        ]
+        events.sort(key=lambda item: item[0])
+        for _, kind, lock in events:
+            if kind == "lock":
+                edges.extend(
+                    _LockEdge(prev, lock, func.file, line_no, func.name)
+                    for prev in held
+                    if prev != lock
+                )
+                if lock not in held:
+                    held.append(lock)
+            elif kind == "unlock" and lock in held:
                 held.remove(lock)
+            elif kind == "ret" and held:
+                leaked_returns.extend((line_no, name) for name in held)
     return edges, leaked_returns
 
 
