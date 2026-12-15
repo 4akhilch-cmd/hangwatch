@@ -11,7 +11,7 @@ On a real-time system the worst bugs don't crash. Two services `MsgSend()` to ea
 
 Hangwatch has two halves:
 
-- **`hangwatchd`**, a QNX resource manager that runs **on the target**. Once a second it reads every thread's state through procfs (`devctl(DCMD_PROC_TIDSTATUS)`), reads the **owner of every contended pthread mutex from the blocked process's memory**, builds the IPC and mutex wait-for graphs and finds cycles. A cycle that persists for 3 scans is a confirmed hang: logged to `slog2`, and served as JSON at `/dev/hangwatch`.
+- **`hangwatchd`**, a QNX resource manager that runs **on the target**. Once a second it reads every thread's state through procfs (`devctl(DCMD_PROC_TIDSTATUS)`), reads the **owner of every contended pthread mutex from the blocked process's memory**, builds the IPC and mutex wait-for graphs and finds cycles. A cycle that persists for 3 scans is a confirmed hang: logged to `slog2`, served as JSON at `/dev/hangwatch`, and (with `-t`) it starts `tracelogger` on the spot, so a kernel trace of the hung system is ready for the System Profiler.
 - **`hangwatch`**, a host CLI. It watches a target over SSH, freezes a tamper-evident incident bundle the moment a hang persists, explains it (rules + optional LLM), and **verifies the fix** by comparing a capture of the fixed build against the incident: critical to clean, or the CI gate fails.
 
 | | |
