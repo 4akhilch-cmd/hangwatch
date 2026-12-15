@@ -15,6 +15,7 @@ import pytest
 from hangwatch.collect import load_snapshot
 from hangwatch.explain import (
     SYSTEM_PROMPT,
+    _timeout_seconds,
     build_offline_summary,
     build_user_prompt,
     explain_findings,
@@ -149,3 +150,14 @@ def test_gemini_provider_mocked(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert mode_empty == "offline"
     assert "No hangs, deadlocks, or thread starvation" in text_empty
+
+
+DEFAULT_TIMEOUT_S = 20.0
+LOCAL_MODEL_TIMEOUT_S = 300.0
+
+
+def test_llm_timeout_env_override() -> None:
+    assert _timeout_seconds({}) == DEFAULT_TIMEOUT_S
+    assert _timeout_seconds({"HANGWATCH_LLM_TIMEOUT": "300"}) == LOCAL_MODEL_TIMEOUT_S
+    assert _timeout_seconds({"HANGWATCH_LLM_TIMEOUT": "abc"}) == DEFAULT_TIMEOUT_S
+    assert _timeout_seconds({"HANGWATCH_LLM_TIMEOUT": "-5"}) == DEFAULT_TIMEOUT_S

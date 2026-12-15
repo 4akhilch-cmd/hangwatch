@@ -135,6 +135,15 @@ def _call_gemini(system_prompt: str, user_prompt: str, env: dict[str, str]) -> s
     return text.strip()
 
 
+def _timeout_seconds(env: dict[str, str]) -> float:
+    """HTTP timeout for the LLM call; ``HANGWATCH_LLM_TIMEOUT`` raises it for slow local models."""
+    try:
+        value = float(env.get("HANGWATCH_LLM_TIMEOUT", _HTTP_TIMEOUT_SEC))
+    except ValueError:
+        return float(_HTTP_TIMEOUT_SEC)
+    return value if value > 0 else float(_HTTP_TIMEOUT_SEC)
+
+
 def _call_openai_compat(system_prompt: str, user_prompt: str, env: dict[str, str]) -> str:
     """Invoke an OpenAI-compatible ``/chat/completions`` endpoint using stdlib HTTP."""
     api_key = env.get("OPENAI_API_KEY", "").strip()
@@ -161,7 +170,8 @@ def _call_openai_compat(system_prompt: str, user_prompt: str, env: dict[str, str
         },
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=_HTTP_TIMEOUT_SEC) as resp:
+    timeout = _timeout_seconds(env)
+    with urllib.request.urlopen(request, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     content = data["choices"][0]["message"]["content"]
     if not isinstance(content, str) or not content.strip():
