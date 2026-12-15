@@ -140,3 +140,17 @@ def test_cli_analyze_missing_folder_exits_one(tmp_path: Path) -> None:
     runner = CliRunner()
     result = runner.invoke(app, ["analyze", str(tmp_path / "does_not_exist"), "--offline"])
     assert result.exit_code == 1
+
+
+def test_posix_paths_and_no_mtime_capture_time(tmp_path: Path) -> None:
+    """Paths use forward slashes and capture_time is 'unknown' without slog2/daemon JSON."""
+    (tmp_path / "pidin.txt").write_text(
+        (HEALTHY_DIR / "pidin.txt").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    snap = load_snapshot(tmp_path)
+    assert "\\" not in snap.source
+    assert snap.capture_time == "unknown"
+    html = render_html_report(snap, [], options=ReportOptions(mode="offline"))
+    assert "unknown" in html
+    assert "\\" not in html

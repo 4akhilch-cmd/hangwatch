@@ -32,11 +32,12 @@ def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
     release = snapshot.info.release or "unknown"
     arch = snapshot.info.cpu or "unknown"
     freemem = snapshot.info.freemem or "n/a"
+    source = snapshot.source.replace("\\", "/")
     body = (
-        f"[bold]Source:[/bold] {snapshot.source}\n"
+        f"[bold]Source:[/bold] {source}\n"
         f"[bold]Target:[/bold] QNX {release} ({arch}) | "
         f"[bold]CPUs:[/bold] {snapshot.ncpus} | [bold]FreeMem:[/bold] {freemem}\n"
-        f"[bold]Captured:[/bold] {snapshot.capture_time or 'n/a'} | "
+        f"[bold]Captured:[/bold] {snapshot.capture_time or 'unknown'} | "
         f"[bold]Threads:[/bold] {len(snapshot.threads)} | "
         f"[bold]Slog2:[/bold] {len(snapshot.logs)} | [bold]Mode:[/bold] {mode}"
     )

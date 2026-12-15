@@ -107,8 +107,8 @@ def verify_folders(before_dir: Path, after_dir: Path) -> VerifyResult:
         r.status in {"still_present", "new"} and r.severity in {"critical", "high"} for r in rows
     )
     return VerifyResult(
-        before_source=str(before_dir),
-        after_source=str(after_dir),
+        before_source=before_dir.as_posix(),
+        after_source=after_dir.as_posix(),
         rows=rows,
         passed=not unresolved_severe,
     )

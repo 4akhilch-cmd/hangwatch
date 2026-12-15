@@ -178,10 +178,12 @@ def _render_header(snapshot: Snapshot, mode: str) -> str:
     release = escape(snapshot.info.release or "unknown")
     arch = escape(snapshot.info.cpu or "unknown")
     freemem = escape(snapshot.info.freemem or "n/a")
-    captured = escape(snapshot.capture_time or "n/a")
+    captured = escape(snapshot.capture_time or "unknown")
+    source = escape(snapshot.source.replace("\\", "/"))
     return (
         "<header><h1>Hangwatch Report</h1>"
         '<div class="meta">'
+        f"<span><strong>Capture:</strong> {source}</span>"
         f"<span><strong>Target:</strong> QNX {release} ({arch})</span>"
         f"<span><strong>CPUs:</strong> {snapshot.ncpus}</span>"
         f"<span><strong>FreeMem:</strong> {freemem}</span>"
@@ -213,7 +215,7 @@ def render_html_report(
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>Hangwatch Report - {escape(snapshot.source)}</title>"
+        f"<title>Hangwatch Report - {escape(snapshot.source.replace(chr(92), '/'))}</title>"
         f"<style>{REPORT_CSS}</style></head><body>"
         f"{_render_header(snapshot, opts.mode)}<main>"
         f'<section aria-label="Verdict and wait-for graph">'

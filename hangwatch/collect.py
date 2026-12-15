@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -55,22 +54,20 @@ def _load_buildfiles(folder: Path) -> list[BuildEntry]:
     return entries
 
 
-def _infer_capture_time(folder: Path, last_log_ts: str) -> str:
-    """Determine a human-readable capture timestamp from logs or file mtime."""
+def _infer_capture_time(last_log_ts: str, daemon_uptime_ms: int) -> str:
+    """Return capture timestamp from newest slog2 event or hangwatchd JSON, never file mtime."""
     if last_log_ts:
         return last_log_ts
-    pidin_path = folder / "pidin.txt"
-    if pidin_path.is_file():
-        dt = datetime.fromtimestamp(pidin_path.stat().st_mtime, tz=UTC)
-        return dt.strftime("%Y-%m-%d %H:%M:%S UTC")
-    return ""
+    if daemon_uptime_ms > 0:
+        return f"uptime {daemon_uptime_ms // 1000} s"
+    return "unknown"
 
 
 _INDEXED_PIDIN_RE = re.compile(r"^pidin_(\d+)\.txt$")
 _INDEXED_DAEMON_RE = re.compile(r"^hangwatch_(\d+)\.json$")
 
 
-def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[DaemonCycle], int]:
+def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[DaemonCycle], int, int]:
     """Load ``hangwatch_1.json..N`` or ``hangwatch.json`` if present."""
     indexed: list[tuple[int, Path]] = []
     for path in folder.iterdir():
@@ -83,6 +80,7 @@ def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[Daemo
     frames: list[list[Thread]] = []
     cycles: list[DaemonCycle] = []
     ncpus = 1
+    uptime_ms = 0
     for path in paths:
         parsed = parse_hangwatchd(_read_optional(path))
         if parsed is None:
@@ -90,7 +88,8 @@ def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[Daemo
         frames.append(parsed.threads)
         cycles = parsed.cycles
         ncpus = max(ncpus, parsed.ncpus)
-    return frames, cycles, ncpus
+        uptime_ms = max(uptime_ms, parsed.uptime_ms)
+    return frames, cycles, ncpus, uptime_ms
 
 
 def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
@@ -129,7 +128,7 @@ def load_snapshot(folder: Path) -> Snapshot:
     """Load and parse a QNX diagnostic capture folder into a :class:`Snapshot`."""
     info_text = _read_optional(folder / "pidin_info.txt")
     info = parse_pidin_info(info_text) if info_text else SystemInfo()
-    daemon_frames, daemon_cycles, daemon_ncpus = _load_daemon_snapshots(folder)
+    daemon_frames, daemon_cycles, daemon_ncpus, daemon_uptime = _load_daemon_snapshots(folder)
     thread_snapshots = _merge_frames(_load_thread_snapshots(folder), daemon_frames)
     threads = thread_snapshots[-1] if thread_snapshots else []
     cpu, hogs_ncpus = parse_hogs(
@@ -141,14 +140,14 @@ def load_snapshot(folder: Path) -> Snapshot:
     ncpus = max(info.ncpus, hogs_ncpus, daemon_ncpus)
     last_ts = logs[-1].timestamp if logs else ""
     return Snapshot(
-        source=str(folder),
+        source=folder.as_posix(),
         threads=threads,
         cpu=cpu,
         logs=logs,
         info=info,
         build_entries=build_entries,
         ncpus=ncpus,
-        capture_time=_infer_capture_time(folder, last_ts),
+        capture_time=_infer_capture_time(last_ts, daemon_uptime),
         thread_snapshots=thread_snapshots,
         daemon_cycles=daemon_cycles,
     )
