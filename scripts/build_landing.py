@@ -64,47 +64,51 @@ def _lint_summary_line() -> str:
 
 
 def _fig1_section() -> str:
-    """Render Fig. 1: raw pidin hex address vs Hangwatch named-mutex callout."""
+    """Render Fig. 1: real unedited pidin output vs Hangwatch named-mutex callout."""
     return (
         '<section class="lp-sec">'
-        '<div class="hw-label">Fig. 1 · Symbol resolution</div>'
+        '<div class="hw-label">Fig. 1 &middot; Symbol resolution</div>'
         '<h2 class="lp-h2">From raw hex sync addresses to exact C lock names</h2>'
-        '<p class="lp-lead">Standard <code>pidin</code> shows a hex address with no owner '
-        "thread ID. Hangwatch reads QNX <code>/proc/&lt;pid&gt;/as</code> and resolves the "
-        "exact C global mutex from ELF <code>.symtab</code>.</p>"
+        '<p class="lp-lead"><code>pidin</code> shows a hex address and an owner thread, read '
+        "one thread at a time. Hangwatch names the lock (<code>stats_lock</code>), re-reads "
+        "the owner from the stuck process every scan, and proves the cycle.</p>"
         '<div class="lp-two">'
-        '<div class="lp-card"><div class="hw-label">Raw pidin output</div>'
-        "<pre>8843290  2 mutex_demo config_writer  10r MUTEX 0x403f8e1008\n"
-        "8843290  3 mutex_demo stats_reporter 10r MUTEX 0x403f8e1010</pre>"
-        '<p class="lp-muted">Hex sync addresses only. No owner TID, no lock name, '
-        "no cycle proof.</p></div>"
+        '<div class="lp-card">'
+        '<div class="hw-label">Real pidin output (samples/incident_bugs/pidin_1.txt)</div>'
+        "<pre>  729109   2 system/bin/mutex_demo        config_writer         10r MUTEX"
+        "          (0x362c41c008) 729109-03 #0\n"
+        "  729109   3 system/bin/mutex_demo        stats_reporter        10r MUTEX"
+        "          (0x362c41c010) 729109-02 #0</pre>"
+        '<p class="lp-muted">Hex sync address + single-poll owner read one thread at a time. '
+        "No C symbol name, no multi-scan persistence proof.</p></div>"
         '<div class="lp-card lp-card-crit"><div class="hw-label">Hangwatch + ELF symbols</div>'
-        "<pre>config_writer(tid 2)  --[stats_lock · owner tid 3]--&gt; stats_reporter\n"
-        "stats_reporter(tid 3) --[cfg_lock   · owner tid 2]--&gt; config_writer</pre>"
-        '<p class="lp-muted">Confirms persistent cycles in 2.5 s median and links straight '
-        "back to the raw offset evidence.</p></div>"
+        "<pre>config_writer(tid 2)  --[stats_lock &middot; owner tid 3]--&gt; stats_reporter\n"
+        "stats_reporter(tid 3) --[cfg_lock   &middot; owner tid 2]--&gt; config_writer</pre>"
+        '<p class="lp-muted">Confirms persistent cycles (median 2.5 s on our demo programs, '
+        "1 s scans &times; 3 confirmations) and links straight to raw offset evidence."
+        "</p></div>"
         "</div></section>"
     )
 
 
 def _fig2_section(lint_line: str) -> str:
-    """Render Fig. 2: Predict -> Catch -> Prove lifecycle."""
+    """Render Fig. 2: Predict -> Catch -> Verify lifecycle."""
     return (
         '<section class="lp-sec">'
-        '<div class="hw-label">Fig. 2 · Full lifecycle</div>'
-        '<h2 class="lp-h2">Predict in CI. Catch live on target. Prove the fix.</h2>'
+        '<div class="hw-label">Fig. 2 &middot; Full lifecycle</div>'
+        '<h2 class="lp-h2">Predict in CI. Catch live on target. Verify the fix.</h2>'
         '<div class="lp-three">'
-        '<div class="lp-card"><div class="hw-chip hw-chip-warn">1 · Predict</div>'
+        '<div class="lp-card"><div class="hw-chip hw-chip-warn">1 &middot; Predict</div>'
         '<h3 class="lp-h3">Static C lint</h3>'
         f"<pre>{escape(lint_line)}</pre>"
         '<p class="lp-muted"><code>hangwatch lint</code> flags lock-order inversions, '
         "unguarded MsgSend cycles, and fixed-priority channels before deploy.</p></div>"
-        '<div class="lp-card"><div class="hw-chip hw-chip-crit">2 · Catch</div>'
+        '<div class="lp-card"><div class="hw-chip hw-chip-crit">2 &middot; Catch</div>'
         '<h3 class="lp-h3">On-target daemon</h3>'
         "<pre>hangwatchd -&gt; /dev/hangwatch + slog2</pre>"
         '<p class="lp-muted">Scans <code>/proc</code> every 1 s with zero kernel patches, '
         "triggers <code>tracelogger</code>, and streams live SSE.</p></div>"
-        '<div class="lp-card"><div class="hw-chip hw-chip-ok">3 · Prove</div>'
+        '<div class="lp-card"><div class="hw-chip hw-chip-ok">3 &middot; Verify</div>'
         '<h3 class="lp-h3">Before / after gate</h3>'
         "<pre>hangwatch verify bugs/ fixed/ -&gt; Pass</pre>"
         '<p class="lp-muted">Diffs real target captures before and after the fix, failing '
@@ -231,12 +235,13 @@ def build_landing_html() -> str:
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        "<title>Hangwatch — Find the QNX hang. Name the lock. Prove the fix.</title>"
+        "<title>Hangwatch — Find the QNX hang. Name the lock. Verify the fix.</title>"
         f'<link rel="stylesheet" href="assets/hw.css"><style>{css}</style></head><body>'
         '<div class="lp-hero-wrap">'
         '<nav class="lp-nav" aria-label="Primary navigation">'
         '<div class="hw-brand"><span class="hw-title">Hangwatch</span>'
-        f'<span class="hw-chip hw-chip-ok">{st.passed}/{st.total} verified on QNX 8.0</span></div>'
+        f'<span class="hw-chip hw-chip-ok">{st.passed}/{st.total} &middot; Tested on QNX 8.0 '
+        "(QEMU x86_64)</span></div>"
         '<div class="hw-controls">'
         '<a href="live.html" class="hw-btn">Live replay</a>'
         '<a href="app.html" class="hw-btn">Browser app</a>'
@@ -245,11 +250,11 @@ def build_landing_html() -> str:
         '<button id="tb-btn" class="hw-btn" type="button">Dark</button>'
         "</div></nav>"
         '<header class="lp-hero">'
-        '<span class="hw-chip">QNX Neutrino 8.0 · Zero kernel patches</span>'
-        '<h1 class="lp-h1">Find the QNX hang. Name the lock. Prove the fix.</h1>'
+        '<span class="hw-chip">Tested on QNX 8.0 (QEMU x86_64) &middot; Zero kernel patches</span>'
+        '<h1 class="lp-h1">Find the QNX hang. Name the lock. Verify the fix.</h1>'
         '<p class="lp-sub">On-target hang detector, static C linter, and before/after CI '
-        "release gate that catches deadlocks in 2.5 s and resolves exact C mutex names "
-        "from ELF symbols.</p>"
+        "release gate &mdash; median 2.5 s detection on our demo programs (1 s scans &times; 3 "
+        "confirmations), resolving exact C mutex names from ELF symbols.</p>"
         '<div class="lp-cta">'
         '<a href="live.html" class="hw-btn hw-btn-primary">Watch the live replay</a>'
         '<a href="app.html" class="hw-btn">Try it in your browser</a>'
@@ -263,23 +268,36 @@ def build_landing_html() -> str:
         "</a></div></header></div>"
         '<main class="lp-main">'
         '<section class="lp-sec">'
-        '<div class="hw-label">Measured proof · docs/evidence/MATRIX.md</div>'
-        '<h2 class="lp-h2">Verified on a real running QNX 8.0 target</h2>'
+        '<div class="hw-label">Measured evidence &middot; docs/evidence/MATRIX.md</div>'
+        '<h2 class="lp-h2">Tested on QNX 8.0 (QEMU x86_64)</h2>'
         '<div class="lp-stats">'
         f'<div class="lp-stat"><div class="hw-label">Matrix pass ({st.scenarios} scenarios)</div>'
         f'<div class="lp-stat-val hw-readout-ok">{st.passed}/{st.total}</div>'
         '<div class="lp-muted">QNX 8.0 QEMU x86_64</div></div>'
-        '<div class="lp-stat"><div class="hw-label">Median detection</div>'
+        '<div class="lp-stat"><div class="hw-label">Median detection (demos)</div>'
         '<div class="lp-stat-val">2.5 <span class="hw-readout-unit">s</span></div>'
-        f'<div class="lp-muted">IPC {escape(st.ipc_detect)}</div></div>'
-        '<div class="lp-stat"><div class="hw-label">Unexpected crit/high</div>'
+        f'<div class="lp-muted">1 s scans &times; 3 &middot; IPC '
+        f"{escape(st.ipc_detect)}</div></div>"
+        '<div class="lp-stat"><div class="hw-label">System false alarms</div>'
         f'<div class="lp-stat-val hw-readout-ok">{st.unexpected}</div>'
-        '<div class="lp-muted">Zero false alarms</div></div>'
-        '<div class="lp-stat"><div class="hw-label">Full-system scan</div>'
-        '<div class="lp-stat-val">118&ndash;132</div>'
-        '<div class="lp-muted">threads &middot; 22&ndash;29 processes</div></div>'
+        '<div class="lp-muted">0 false alarms across 118&ndash;132 threads per scan</div></div>'
+        '<div class="lp-stat"><div class="hw-label">Real system driver test</div>'
+        '<div class="lp-stat-val" style="font-size:24px;padding-top:10px">devc-ser8250</div>'
+        '<div class="lp-muted"><a href="system_hostage.html">'
+        "Catches SIGSTOP hostage in QNX driver</a></div></div>"
         "</div></section>"
         f"{_fig1_section()}{_fig2_section(lint_line)}{_classes_section()}"
+        '<section class="lp-sec">'
+        '<div class="hw-label">Beyond our own demos</div>'
+        '<h2 class="lp-h2">Also catches a hang in a QNX system driver we did not write</h2>'
+        '<div class="lp-card lp-card-crit">'
+        '<p class="lp-lead" style="margin-bottom:12px">Stopping QNX&rsquo;s own serial driver '
+        "<code>devc-ser8250</code> (PID 49157) with <code>SIGSTOP</code> immediately holds "
+        "the console <code>ksh</code> and an <code>echo &gt; /dev/ser1</code> shell as "
+        "REPLY-blocked hostage clients &mdash; caught with zero demo code involved "
+        "(<code>samples/incident_system_hostage</code>).</p>"
+        '<a href="system_hostage.html" class="hw-btn hw-btn-primary">'
+        "Inspect devc-ser8250 hostage report</a></div></section>"
         '<section class="lp-sec">'
         '<div class="hw-label">Ecosystem</div>'
         '<h2 class="lp-h2">QNX Codelabs &amp; MCP agent server</h2>'
