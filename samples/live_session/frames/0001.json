@@ -1,28 +1,32 @@
 {
-  "t": 1.19,
+  "t": 1.18,
   "scan": 1,
   "target": "QNX 8.0.0 x86_64",
   "source": "pidin only",
   "ncpus": 2,
   "trace_path": "",
+  "total_threads": 115,
+  "total_procs": 20,
   "threads": [
     {
       "pid": 1,
-      "tid": 3,
+      "tid": 4,
       "proc": "procnto-smp-instr",
-      "thread": "ipi_cpu_0",
+      "thread": "ipi_cpu_1",
       "prio": 255,
       "policy": "i",
       "state": "READY",
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
       "ready_scans": 0
     },
     {
       "pid": 1,
-      "tid": 12,
+      "tid": 17,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -31,6 +35,8 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
       "ready_scans": 0
     },
@@ -45,25 +51,29 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
       "ready_scans": 0
     },
     {
-      "pid": 163853,
-      "tid": 28,
-      "proc": "io-sock",
-      "thread": "resmgr chan 2",
-      "prio": 21,
+      "pid": 1069070,
+      "tid": 1,
+      "proc": "sshd-session",
+      "thread": "1",
+      "prio": 10,
       "policy": "r",
-      "state": "RUNNING",
-      "blocked_int": null,
+      "state": "REPLY",
+      "blocked_int": 163853,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
       "ready_scans": 0
     },
     {
-      "pid": 10993683,
+      "pid": 1073171,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -73,6 +83,8 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
       "ready_scans": 0
     }
@@ -81,40 +93,10 @@
   "findings": [],
   "cpu": [
     {
-      "pid": 10977282,
-      "name": "sshd-session",
+      "pid": 1,
+      "name": "procnto-smp-instr",
       "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 16387,
-      "name": "slogger2",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 28676,
-      "name": "pci-server",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 49157,
-      "name": "devc-ser8250",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 61446,
-      "name": "fsevmgr",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 57351,
-      "name": "ksh",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
+      "sys_pct": 1.0
     }
   ],
   "gate": {

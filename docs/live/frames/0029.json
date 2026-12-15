@@ -1,13 +1,15 @@
 {
-  "t": 37.63,
+  "t": 37.64,
   "scan": 29,
   "target": "QNX 8.0.0 x86_64",
   "source": "hangwatchd + pidin",
   "ncpus": 2,
-  "trace_path": "/tmp/hangwatch-mutex-18713703.kev",
+  "trace_path": "/tmp/hangwatch-mutex-1581064.kev",
+  "total_threads": 125,
+  "total_procs": 25,
   "threads": [
     {
-      "pid": 11296791,
+      "pid": 1376279,
       "tid": 1,
       "proc": "hangwatchd",
       "thread": "hw_resmgr",
@@ -17,13 +19,13 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11296791,
+      "pid": 1376279,
       "tid": 2,
       "proc": "hangwatchd",
       "thread": "hw_scanner",
@@ -33,45 +35,45 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
       "blocked_ms": 0,
-      "ready_scans": 0,
-      "mutex_symbol": "",
-      "mutex_raw": ""
+      "ready_scans": 0
     },
     {
-      "pid": 11341848,
+      "pid": 1421336,
       "tid": 1,
       "proc": "deadlock_demo",
       "thread": "ipc_main",
       "prio": 10,
       "policy": "r",
       "state": "SEND",
-      "blocked_int": 11341849,
+      "blocked_int": 1421337,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 25348,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 24329,
+      "ready_scans": 0
     },
     {
-      "pid": 11341849,
+      "pid": 1421337,
       "tid": 1,
       "proc": "deadlock_demo",
       "thread": "ipc_main",
       "prio": 10,
       "policy": "r",
       "state": "SEND",
-      "blocked_int": 11341848,
+      "blocked_int": 1421336,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 25348,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 25325,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 1,
       "proc": "mutex_demo",
       "thread": "mutex_main",
@@ -81,13 +83,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 2,
       "proc": "mutex_demo",
       "thread": "config_writer",
@@ -97,13 +99,13 @@
       "blocked_int": null,
       "mutex_owner_tid": 3,
       "mutex_name": "stats_lock",
-      "blocked_ms": 27149,
-      "ready_scans": 0,
       "mutex_symbol": "stats_lock",
-      "mutex_raw": "mutex_demo+0x2008"
+      "mutex_raw": "mutex_demo+0x2008",
+      "blocked_ms": 27123,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 3,
       "proc": "mutex_demo",
       "thread": "stats_reporter",
@@ -113,13 +115,13 @@
       "blocked_int": null,
       "mutex_owner_tid": 2,
       "mutex_name": "cfg_lock",
-      "blocked_ms": 27149,
-      "ready_scans": 0,
       "mutex_symbol": "cfg_lock",
-      "mutex_raw": "mutex_demo+0x2010"
+      "mutex_raw": "mutex_demo+0x2010",
+      "blocked_ms": 27123,
+      "ready_scans": 0
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 1,
       "proc": "hog_demo",
       "thread": "hog_main",
@@ -129,13 +131,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 27351,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 27324,
+      "ready_scans": 0
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 2,
       "proc": "hog_demo",
       "thread": "sensor_loop",
@@ -145,13 +147,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 23,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 23
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 3,
       "proc": "hog_demo",
       "thread": "telemetry_compress",
@@ -161,14 +163,14 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 1,
-      "tid": 13,
+      "tid": 14,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -177,10 +179,10 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 57351,
@@ -193,10 +195,10 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 18736285,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 1604144,
+      "ready_scans": 0
     },
     {
       "pid": 163853,
@@ -209,13 +211,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 1,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 1
     },
     {
-      "pid": 12103699,
+      "pid": 2183187,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -225,10 +227,10 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     }
   ],
   "cycles": [
@@ -236,26 +238,26 @@
       "kind": "ipc",
       "members": [
         [
-          11341848,
+          1421336,
           1
         ],
         [
-          11341849,
+          1421337,
           1
         ]
       ],
-      "seen": 26,
+      "seen": 25,
       "source_ref": "hangwatch.json: cycles[0]"
     },
     {
       "kind": "mutex",
       "members": [
         [
-          11341851,
+          1425434,
           2
         ],
         [
-          11341851,
+          1425434,
           3
         ]
       ],
@@ -267,20 +269,20 @@
     {
       "rule_id": "mutex_deadlock",
       "severity": "critical",
-      "title": "Mutex deadlock: mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3)",
+      "title": "Mutex deadlock: mutex_demo:config_writer(1425434:2) <-> mutex_demo:stats_reporter(1425434:3)",
       "evidence": [
         "config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter",
         "stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer",
-        "11341851   2 mutex_demo                   config_writer         10r MUTEX          mutex_owner=3  [mutex=0x147036d008, blocked for 27 s]",
-        "11341851   3 mutex_demo                   stats_reporter        10r MUTEX          mutex_owner=2  [mutex=0x147036d010, blocked for 27 s]"
+        " 1425434   2 mutex_demo                   config_writer         10r MUTEX          mutex_owner=3  [mutex=0x2bd1f04008, blocked for 27 s]",
+        " 1425434   3 mutex_demo                   stats_reporter        10r MUTEX          mutex_owner=2  [mutex=0x2bd1f04010, blocked for 27 s]"
       ],
-      "explanation": "config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter; stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer. Threads mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3) form a circular pthread_mutex_lock() wait cycle (lock-order inversion); root blocker: mutual mutex cycle (mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3)).",
+      "explanation": "config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter; stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer. Threads mutex_demo:config_writer(1425434:2) <-> mutex_demo:stats_reporter(1425434:3) form a circular pthread_mutex_lock() wait cycle (lock-order inversion); root blocker: mutual mutex cycle (mutex_demo:config_writer(1425434:2) <-> mutex_demo:stats_reporter(1425434:3)).",
       "fix": "Enforce a strict global lock acquisition order across all threads, or use pthread_mutex_trylock() / pthread_mutex_timedlock() with backoff and release locks before acquiring secondary locks.",
       "pids": [
-        11341851
+        1425434
       ],
       "persistence": "27 consecutive daemon scans",
-      "root_blocker": "mutual mutex cycle (mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3))",
+      "root_blocker": "mutual mutex cycle (mutex_demo:config_writer(1425434:2) <-> mutex_demo:stats_reporter(1425434:3))",
       "daemon_note": "Confirmed on target by hangwatchd: seen in 27 consecutive 1 s scans",
       "source_refs": [
         "hangwatch.json: cycles[1]",
@@ -292,20 +294,20 @@
     {
       "rule_id": "deadlock",
       "severity": "critical",
-      "title": "IPC deadlock cycle: deadlock_demo(11341848) <-> deadlock_demo(11341849)",
+      "title": "IPC deadlock cycle: deadlock_demo(1421336) <-> deadlock_demo(1421337)",
       "evidence": [
-        "11341848   1 deadlock_demo                ipc_main              10r SEND           11341849",
-        "11341849   1 deadlock_demo                ipc_main              10r SEND           11341848"
+        " 1421336   1 deadlock_demo                ipc_main              10r SEND           1421337",
+        " 1421337   1 deadlock_demo                ipc_main              10r SEND           1421336"
       ],
-      "explanation": "Both sides called MsgSend() before MsgReceive(), creating a circular SEND/REPLY wait-for dependency where neither process can make progress; root blocker: mutual cycle (deadlock_demo(11341848) <-> deadlock_demo(11341849)).",
+      "explanation": "Both sides called MsgSend() before MsgReceive(), creating a circular SEND/REPLY wait-for dependency where neither process can make progress; root blocker: mutual cycle (deadlock_demo(1421336) <-> deadlock_demo(1421337)).",
       "fix": "Serve each IPC channel in a dedicated MsgReceive() worker thread, use non-blocking MsgSendPulse() or TimerTimeout() with _NTO_TIMEOUT_SEND|_NTO_TIMEOUT_REPLY, or enforce a strict client/server call hierarchy.",
       "pids": [
-        11341848,
-        11341849
+        1421336,
+        1421337
       ],
       "persistence": "",
-      "root_blocker": "mutual cycle (deadlock_demo(11341848) <-> deadlock_demo(11341849))",
-      "daemon_note": "Confirmed on target by hangwatchd: seen in 26 consecutive 1 s scans",
+      "root_blocker": "mutual cycle (deadlock_demo(1421336) <-> deadlock_demo(1421337))",
+      "daemon_note": "Confirmed on target by hangwatchd: seen in 25 consecutive 1 s scans",
       "source_refs": [
         "hangwatch.json: cycles[0]",
         "hangwatch.json: threads[3]",
@@ -317,16 +319,16 @@
       "severity": "high",
       "title": "Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)",
       "evidence": [
-        "11341852   2 hog_demo                     sensor_loop           10r READY",
-        "11341852   3 system/bin/hog_demo          telemetry_compress    60f RUNNING"
+        " 1425436   2 hog_demo                     sensor_loop           10r READY",
+        " 1425436   3 system/bin/hog_demo          telemetry_compress    60f RUNNING"
       ],
-      "explanation": "Thread 'sensor_loop' (pid 11341852, tid 2) is READY at priority 10r while 'telemetry_compress' (pid 11341852, tid 3) is RUNNING at higher priority 60f consuming 0.94 CPUs; root blocker: hog_demo:telemetry_compress(11341852:3).",
+      "explanation": "Thread 'sensor_loop' (pid 1425436, tid 2) is READY at priority 10r while 'telemetry_compress' (pid 1425436, tid 3) is RUNNING at higher priority 60f consuming 0.94 CPUs; root blocker: hog_demo:telemetry_compress(1425436:3).",
       "fix": "Lower the hog thread's priority below the control loop, switch it from SCHED_FIFO to SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, sched_ss_init_budget), move it to another CPU via ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep in the busy loop.",
       "pids": [
-        11341852
+        1425436
       ],
       "persistence": "",
-      "root_blocker": "hog_demo:telemetry_compress(11341852:3)",
+      "root_blocker": "hog_demo:telemetry_compress(1425436:3)",
       "daemon_note": "",
       "source_refs": [
         "hangwatch.json: threads[7]",
@@ -338,15 +340,15 @@
     {
       "rule_id": "cpu_hog",
       "severity": "medium",
-      "title": "CPU hog: hog_demo (pid 11341852) using 0.94 CPUs (47% total)",
+      "title": "CPU hog: hog_demo (pid 1425436) using 0.94 CPUs (47% total)",
       "evidence": [
-        "hogs: pid=11341852 name=/system/bin/h msec=949 pids=47% sys=94% cpu_equiv=0.94/2",
-        "11341852   3 system/bin/hog_demo          telemetry_compress    60f RUNNING"
+        "hogs: pid=1425436 name=/system/bin/h msec=954 pids=47% sys=95% cpu_equiv=0.94/2",
+        " 1425436   3 system/bin/hog_demo          telemetry_compress    60f RUNNING"
       ],
-      "explanation": "Process 'hog_demo' (pid 11341852) consumed 47% of total system CPU across 2 CPU(s) (0.94 CPU-equivalents), exceeding the 0.80 threshold.",
+      "explanation": "Process 'hog_demo' (pid 1425436) consumed 47% of total system CPU across 2 CPU(s) (0.94 CPU-equivalents), exceeding the 0.80 threshold.",
       "fix": "Lower the hog thread's priority below real-time control loops, configure SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, sched_ss_init_budget), move it to another CPU with ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep in the busy loop.",
       "pids": [
-        11341852
+        1425436
       ],
       "persistence": "",
       "root_blocker": "",
@@ -361,16 +363,16 @@
   ],
   "cpu": [
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "name": "hog_demo",
       "cpu_equiv": 0.94,
-      "sys_pct": 94.0
+      "sys_pct": 95.0
     },
     {
       "pid": 1,
       "name": "procnto-smp-instr",
-      "cpu_equiv": 0.02,
-      "sys_pct": 2.0
+      "cpu_equiv": 0.0,
+      "sys_pct": 1.0
     }
   ],
   "gate": {

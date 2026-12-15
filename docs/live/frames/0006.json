@@ -1,30 +1,32 @@
 {
-  "t": 7.84,
+  "t": 7.85,
   "scan": 6,
   "target": "QNX 8.0.0 x86_64",
   "source": "pidin only",
   "ncpus": 2,
   "trace_path": "",
+  "total_threads": 115,
+  "total_procs": 20,
   "threads": [
     {
       "pid": 1,
-      "tid": 3,
+      "tid": 4,
       "proc": "procnto-smp-instr",
-      "thread": "ipi_cpu_0",
+      "thread": "ipi_cpu_1",
       "prio": 255,
       "policy": "i",
       "state": "READY",
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 1,
-      "tid": 10,
+      "tid": 14,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -33,10 +35,10 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 57351,
@@ -49,13 +51,13 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 10989582,
+      "pid": 1069070,
       "tid": 1,
       "proc": "sshd-session",
       "thread": "1",
@@ -65,13 +67,13 @@
       "blocked_int": 163853,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11190291,
+      "pid": 1269779,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -81,15 +83,22 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     }
   ],
   "cycles": [],
   "findings": [],
-  "cpu": [],
+  "cpu": [
+    {
+      "pid": 1,
+      "name": "procnto-smp-instr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 1.0
+    }
+  ],
   "gate": {
     "status": "PASS",
     "critical": 0,

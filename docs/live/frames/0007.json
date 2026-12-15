@@ -1,14 +1,16 @@
 {
-  "t": 8.95,
+  "t": 8.98,
   "scan": 7,
   "target": "QNX 8.0.0 x86_64",
   "source": "pidin only",
   "ncpus": 2,
   "trace_path": "",
+  "total_threads": 117,
+  "total_procs": 22,
   "threads": [
     {
       "pid": 1,
-      "tid": 12,
+      "tid": 16,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -17,10 +19,10 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 57351,
@@ -33,29 +35,29 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 143370,
-      "tid": 6,
-      "proc": "pipe",
-      "thread": "6",
+      "pid": 1302547,
+      "tid": 1,
+      "proc": "sshd-auth",
+      "thread": "1",
       "prio": 10,
       "policy": "r",
-      "state": "RUNNING",
-      "blocked_int": null,
+      "state": "READY",
+      "blocked_int": 163853,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11223059,
+      "pid": 1310741,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -65,15 +67,22 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     }
   ],
   "cycles": [],
   "findings": [],
-  "cpu": [],
+  "cpu": [
+    {
+      "pid": 1,
+      "name": "procnto-smp-instr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 1.0
+    }
+  ],
   "gate": {
     "status": "PASS",
     "critical": 0,

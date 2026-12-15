@@ -1,13 +1,15 @@
 {
-  "t": 11.2,
+  "t": 11.22,
   "scan": 9,
   "target": "QNX 8.0.0 x86_64",
   "source": "hangwatchd + pidin",
   "ncpus": 2,
   "trace_path": "",
+  "total_threads": 125,
+  "total_procs": 25,
   "threads": [
     {
-      "pid": 11296791,
+      "pid": 1376279,
       "tid": 1,
       "proc": "hangwatchd",
       "thread": "hw_resmgr",
@@ -17,13 +19,13 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11296791,
+      "pid": 1376279,
       "tid": 2,
       "proc": "hangwatchd",
       "thread": "hw_scanner",
@@ -33,13 +35,13 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341848,
+      "pid": 1421336,
       "tid": 1,
       "proc": "deadlock_demo",
       "thread": "ipc_main",
@@ -49,13 +51,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341849,
+      "pid": 1421337,
       "tid": 1,
       "proc": "deadlock_demo",
       "thread": "ipc_main",
@@ -65,13 +67,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 1,
       "proc": "mutex_demo",
       "thread": "mutex_main",
@@ -81,13 +83,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 2,
       "proc": "mutex_demo",
       "thread": "config_writer",
@@ -97,13 +99,13 @@
       "blocked_int": null,
       "mutex_owner_tid": 3,
       "mutex_name": "stats_lock",
-      "blocked_ms": 845,
-      "ready_scans": 0,
       "mutex_symbol": "stats_lock",
-      "mutex_raw": "mutex_demo+0x2008"
+      "mutex_raw": "mutex_demo+0x2008",
+      "blocked_ms": 826,
+      "ready_scans": 0
     },
     {
-      "pid": 11341851,
+      "pid": 1425434,
       "tid": 3,
       "proc": "mutex_demo",
       "thread": "stats_reporter",
@@ -113,13 +115,13 @@
       "blocked_int": null,
       "mutex_owner_tid": 2,
       "mutex_name": "cfg_lock",
-      "blocked_ms": 846,
-      "ready_scans": 0,
       "mutex_symbol": "cfg_lock",
-      "mutex_raw": "mutex_demo+0x2010"
+      "mutex_raw": "mutex_demo+0x2010",
+      "blocked_ms": 827,
+      "ready_scans": 0
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 1,
       "proc": "hog_demo",
       "thread": "hog_main",
@@ -129,13 +131,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 1048,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 1029,
+      "ready_scans": 0
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 2,
       "proc": "hog_demo",
       "thread": "sensor_loop",
@@ -145,13 +147,13 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11341852,
+      "pid": 1425436,
       "tid": 3,
       "proc": "hog_demo",
       "thread": "telemetry_compress",
@@ -161,26 +163,42 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 1,
-      "tid": 4,
+      "tid": 3,
       "proc": "procnto-smp-instr",
-      "thread": "ipi_cpu_1",
+      "thread": "ipi_cpu_0",
       "prio": 255,
+      "policy": "i",
+      "state": "READY",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "mutex_symbol": "",
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 1,
+      "tid": 5,
+      "proc": "procnto-smp-instr",
+      "thread": "clock_cpu_0",
+      "prio": 254,
       "policy": "o",
       "state": "READY",
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 1,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 1
     },
     {
       "pid": 1,
@@ -193,10 +211,10 @@
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
       "pid": 57351,
@@ -209,45 +227,45 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 18709977,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 1577843,
+      "ready_scans": 0
     },
     {
-      "pid": 163853,
-      "tid": 28,
-      "proc": "io-sock",
-      "thread": "resmgr chan 2",
-      "prio": 21,
+      "pid": 143370,
+      "tid": 4,
+      "proc": "pipe",
+      "thread": "4",
+      "prio": 10,
       "policy": "r",
       "state": "RUNNING",
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 10989582,
+      "pid": 1069070,
       "tid": 1,
       "proc": "sshd-session",
       "thread": "1",
       "prio": 10,
       "policy": "r",
-      "state": "REPLY",
-      "blocked_int": 163853,
+      "state": "READY",
+      "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     },
     {
-      "pid": 11378707,
+      "pid": 1458195,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -257,10 +275,10 @@
       "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0,
       "mutex_symbol": "",
-      "mutex_raw": ""
+      "mutex_raw": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
     }
   ],
   "cycles": [
@@ -268,11 +286,11 @@
       "kind": "mutex",
       "members": [
         [
-          11341851,
+          1425434,
           2
         ],
         [
-          11341851,
+          1425434,
           3
         ]
       ],
@@ -281,7 +299,14 @@
     }
   ],
   "findings": [],
-  "cpu": [],
+  "cpu": [
+    {
+      "pid": 1,
+      "name": "procnto-smp-instr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 1.0
+    }
+  ],
   "gate": {
     "status": "PASS",
     "critical": 0,
