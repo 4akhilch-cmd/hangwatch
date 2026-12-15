@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from html import escape
-from pathlib import Path
 
-from hangwatch.model import Finding, Snapshot, Thread
+from hangwatch.model import Finding, Snapshot
 from hangwatch.report.assets import EMPTY_SVG, SVG_DEFS
-from hangwatch.report.svg_parts import NodeBox, render_box, render_legend
+from hangwatch.report.svg_parts import (
+    IncidentPanel,
+    NodeBox,
+    render_box,
+    render_legend,
+    thread_box,
+    trim_label,
+)
 from hangwatch.rules.blame import find_root_blockers
 from hangwatch.rules.deadlock import build_wait_for_graph
 from hangwatch.rules.mutex import resolve_mutex_symbol
@@ -19,42 +24,10 @@ _PANEL_GAP = 16
 _MARGIN_X = 16
 _MARGIN_Y = 12
 _LEGEND_H = 42
-_MAX_LABEL_LEN = 30
-_MAX_SUB_LEN = 40
 _MIN_PAIR = 2
 
 
-@dataclass(frozen=True)
-class _IncidentPanel:
-    """Self-contained incident card rendered side by side in the hero SVG."""
-
-    caption: str
-    accent: str
-    top: NodeBox
-    bottom: NodeBox
-    edge_label: str
-    bidirectional: bool
-
-
-def _trim(text: str, limit: int = _MAX_LABEL_LEN) -> str:
-    """Truncate long node labels cleanly."""
-    return text if len(text) <= limit else f"{text[: limit - 3]}..."
-
-
-def _proc_short(name: str) -> str:
-    """Return basename of a process path."""
-    return Path(name).name or name
-
-
-def _thread_box(snapshot: Snapshot, thread: Thread, kind: str, badge: str) -> NodeBox:
-    """Build a display box for a specific thread."""
-    proc = _proc_short(thread.process_name or snapshot.process_basename_for_pid(thread.pid))
-    title = f"{proc}:{thread.thread_name}" if thread.thread_name else proc
-    sub = f"PID {thread.pid}:{thread.tid} {thread.prio}{thread.policy} {thread.state} [{badge}]"
-    return NodeBox(title=_trim(title), subtitle=_trim(sub, _MAX_SUB_LEN), kind=kind, pid=thread.pid)
-
-
-def _ipc_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
+def _ipc_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
     """Build an IPC deadlock panel for a 2+ process SEND/REPLY cycle."""
     if len(finding.pids) < _MIN_PAIR:
         return None
@@ -62,29 +35,35 @@ def _ipc_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
     t1 = next((t for t in snapshot.threads if t.pid == p1 and t.state in {"SEND", "REPLY"}), None)
     t2 = next((t for t in snapshot.threads if t.pid == p2 and t.state in {"SEND", "REPLY"}), None)
     n1 = (
-        _thread_box(snapshot, t1, "deadlock", "DEADLOCK")
+        thread_box(snapshot, t1, "deadlock", "DEADLOCK")
         if t1
         else NodeBox(
-            _trim(snapshot.process_basename_for_pid(p1)), f"PID {p1} [DEADLOCK]", "deadlock", p1
+            trim_label(snapshot.process_basename_for_pid(p1)),
+            f"PID {p1} [DEADLOCK]",
+            "deadlock",
+            p1,
         )
     )
     n2 = (
-        _thread_box(snapshot, t2, "deadlock", "DEADLOCK")
+        thread_box(snapshot, t2, "deadlock", "DEADLOCK")
         if t2
         else NodeBox(
-            _trim(snapshot.process_basename_for_pid(p2)), f"PID {p2} [DEADLOCK]", "deadlock", p2
+            trim_label(snapshot.process_basename_for_pid(p2)),
+            f"PID {p2} [DEADLOCK]",
+            "deadlock",
+            p2,
         )
     )
-    return _IncidentPanel("IPC Deadlock", "#f85149", n1, n2, "MsgSend -> (SEND)", True)
+    return IncidentPanel("IPC Deadlock", "#f85149", n1, n2, "MsgSend -> (SEND)", True)
 
 
-def _mutex_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
+def _mutex_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
     """Build a mutex deadlock panel for threads blocked in a MUTEX cycle."""
     mutex_threads = [t for t in snapshot.threads if t.pid in finding.pids and t.state == "MUTEX"]
     if len(mutex_threads) < _MIN_PAIR:
         return None
-    n1 = _thread_box(snapshot, mutex_threads[0], "deadlock", "DEADLOCK")
-    n2 = _thread_box(snapshot, mutex_threads[1], "deadlock", "DEADLOCK")
+    n1 = thread_box(snapshot, mutex_threads[0], "deadlock", "DEADLOCK")
+    n2 = thread_box(snapshot, mutex_threads[1], "deadlock", "DEADLOCK")
     s1, l1 = resolve_mutex_symbol(mutex_threads[0], snapshot.symbol_binaries)
     s2, l2 = resolve_mutex_symbol(mutex_threads[1], snapshot.symbol_binaries)
     if s1 and s2:
@@ -95,36 +74,71 @@ def _mutex_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
         label = l1 or l2
     else:
         label = "waits for mutex owned by"
-    return _IncidentPanel("Mutex Deadlock", "#f85149", n1, n2, _trim(label), True)
+    return IncidentPanel("Mutex Deadlock", "#f85149", n1, n2, trim_label(label), True)
 
 
-def _starvation_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
+def _orphan_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
+    """Build an orphaned-mutex panel linking blocked waiter -> exited owner tid."""
+    waiter = next(
+        (t for t in snapshot.threads if t.pid in finding.pids and t.state == "MUTEX"), None
+    )
+    if waiter is None:
+        return None
+    proc = snapshot.process_basename_for_pid(waiter.pid)
+    sym, loc = resolve_mutex_symbol(waiter, snapshot.symbol_binaries)
+    label = sym or loc or waiter.sync_addr or "orphaned mutex"
+    owner_tid = waiter.mutex_owner_tid or 0
+    n_wait = thread_box(snapshot, waiter, "starved", "ORPHANED")
+    n_dead = NodeBox(
+        title=trim_label(f"{proc}:tid {owner_tid}"),
+        subtitle=f"PID {waiter.pid}:{owner_tid} [EXITED OWNER]",
+        kind="deadlock",
+        pid=waiter.pid,
+    )
+    return IncidentPanel("Orphaned Mutex", "#f85149", n_wait, n_dead, trim_label(label), False)
+
+
+def _starvation_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
     """Build a CPU starvation panel linking hog [ROOT] -> starved thread."""
     involved = [t for t in snapshot.threads if t.pid in finding.pids]
     hog = next((t for t in involved if t.state == "RUNNING"), None)
     victim = next((t for t in involved if t.state == "READY" and t.prio > 0), None)
     if hog is None or victim is None:
         return None
-    n_hog = _thread_box(snapshot, hog, "root", "ROOT")
-    n_vic = _thread_box(snapshot, victim, "starved", "STARVED")
+    n_hog = thread_box(snapshot, hog, "root", "ROOT")
+    n_vic = thread_box(snapshot, victim, "starved", "STARVED")
     label = f"preempts ({hog.prio}{hog.policy} > {victim.prio}{victim.policy})"
-    return _IncidentPanel("CPU Starvation", "#f0883e", n_hog, n_vic, label, False)
+    return IncidentPanel("CPU Starvation", "#f0883e", n_hog, n_vic, label, False)
 
 
-def _inversion_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
+def _inversion_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
     """Build a priority-inversion panel linking preemptor [ROOT] -> inverted client."""
     involved = [t for t in snapshot.threads if t.pid in finding.pids]
     preemptor = next((t for t in involved if t.state == "RUNNING"), None)
     client = next((t for t in involved if t.state in {"SEND", "REPLY", "MUTEX"}), None)
     if preemptor is None or client is None:
         return None
-    n_pre = _thread_box(snapshot, preemptor, "root", "ROOT")
-    n_cli = _thread_box(snapshot, client, "deadlock", "INVERTED")
+    n_pre = thread_box(snapshot, preemptor, "root", "ROOT")
+    n_cli = thread_box(snapshot, client, "deadlock", "INVERTED")
     label = f"preempts server of {client.prio}{client.policy}"
-    return _IncidentPanel("Priority Inversion", "#f85149", n_pre, n_cli, label, False)
+    return IncidentPanel("Priority Inversion", "#f85149", n_pre, n_cli, label, False)
 
 
-def _blame_fallback_panel(snapshot: Snapshot) -> _IncidentPanel | None:
+def _hostage_panel(snapshot: Snapshot, finding: Finding) -> IncidentPanel | None:
+    """Build a hostage panel linking blocked client -> STOPPED server [ROOT]."""
+    involved = [t for t in snapshot.threads if t.pid in finding.pids]
+    client = next((t for t in involved if t.state in {"SEND", "REPLY"}), None)
+    server = next((t for t in involved if t.state == "STOPPED"), None)
+    if client is None or server is None:
+        return None
+    n_cli = thread_box(snapshot, client, "starved", "HOSTAGE")
+    n_srv = thread_box(snapshot, server, "deadlock", "STOPPED")
+    return IncidentPanel(
+        "Hostage Client", "#f85149", n_cli, n_srv, f"{client.state} -> STOPPED", False
+    )
+
+
+def _blame_fallback_panel(snapshot: Snapshot) -> IncidentPanel | None:
     """Fallback panel for direct blame-chain unit tests without findings."""
     graph = build_wait_for_graph(snapshot.threads)
     roots = find_root_blockers(snapshot)
@@ -133,21 +147,21 @@ def _blame_fallback_panel(snapshot: Snapshot) -> _IncidentPanel | None:
     root_pid = sorted(roots)[0]
     src_pid = next((src for src in sorted(graph) if src != root_pid), root_pid)
     n_src = NodeBox(
-        _trim(snapshot.process_basename_for_pid(src_pid)),
+        trim_label(snapshot.process_basename_for_pid(src_pid)),
         f"PID {src_pid} [BLOCKED]",
         "starved",
         src_pid,
     )
     n_root = NodeBox(
-        _trim(snapshot.process_basename_for_pid(root_pid)),
+        trim_label(snapshot.process_basename_for_pid(root_pid)),
         f"PID {root_pid} [ROOT]",
         "root",
         root_pid,
     )
-    return _IncidentPanel("Blame Chain", "#58a6ff", n_src, n_root, "MsgSend -> (SEND)", False)
+    return IncidentPanel("Blame Chain", "#58a6ff", n_src, n_root, "MsgSend -> (SEND)", False)
 
 
-def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[_IncidentPanel]:
+def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[IncidentPanel]:
     """Convert active incident findings into side-by-side SVG panels."""
     if findings is None:
         fallback = _blame_fallback_panel(snapshot)
@@ -155,10 +169,12 @@ def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[
     builders = {
         "deadlock": _ipc_panel,
         "mutex_deadlock": _mutex_panel,
+        "orphaned_mutex": _orphan_panel,
         "priority_inversion": _inversion_panel,
+        "hostage": _hostage_panel,
         "starvation": _starvation_panel,
     }
-    panels: list[_IncidentPanel] = []
+    panels: list[IncidentPanel] = []
     for finding in findings:
         builder = builders.get(finding.rule_id)
         if builder is not None:
@@ -168,7 +184,7 @@ def _collect_panels(snapshot: Snapshot, findings: list[Finding] | None) -> list[
     return panels
 
 
-def _render_panel(x0: float, y0: float, panel: _IncidentPanel) -> str:
+def _render_panel(x0: float, y0: float, panel: IncidentPanel) -> str:
     """Render a single incident panel with caption, nodes, and labeled edges."""
     cx = x0 + _PANEL_W / 2.0
     top_y, bot_y = y0 + 66.0, y0 + 194.0

@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from html import escape
+from pathlib import Path
+
+from hangwatch.model import Snapshot, Thread
 
 _NODE_W = 280
 _NODE_H = 44
+_MAX_LABEL_LEN = 30
+_MAX_SUB_LEN = 40
 
 
 @dataclass(frozen=True)
@@ -17,6 +22,34 @@ class NodeBox:
     subtitle: str
     kind: str  # "deadlock" | "root" | "starved"
     pid: int = 0
+
+
+@dataclass(frozen=True)
+class IncidentPanel:
+    """Self-contained incident card rendered side by side in the hero SVG."""
+
+    caption: str
+    accent: str
+    top: NodeBox
+    bottom: NodeBox
+    edge_label: str
+    bidirectional: bool
+
+
+def trim_label(text: str, limit: int = _MAX_LABEL_LEN) -> str:
+    """Truncate long node labels cleanly."""
+    return text if len(text) <= limit else f"{text[: limit - 3]}..."
+
+
+def thread_box(snapshot: Snapshot, thread: Thread, kind: str, badge: str) -> NodeBox:
+    """Build a display box for a specific thread."""
+    raw_proc = thread.process_name or snapshot.process_basename_for_pid(thread.pid)
+    proc = Path(raw_proc).name or raw_proc
+    title = f"{proc}:{thread.thread_name}" if thread.thread_name else proc
+    sub = f"PID {thread.pid}:{thread.tid} {thread.prio}{thread.policy} {thread.state} [{badge}]"
+    return NodeBox(
+        title=trim_label(title), subtitle=trim_label(sub, _MAX_SUB_LEN), kind=kind, pid=thread.pid
+    )
 
 
 def render_box(cx: float, cy: float, box: NodeBox) -> str:
@@ -49,7 +82,7 @@ def render_box(cx: float, cy: float, box: NodeBox) -> str:
 def render_legend(total_w: float, y: float) -> str:
     """Render a compact horizontal legend bar at the bottom of the SVG."""
     items = [
-        ("#f85149", "Deadlock / Inversion"),
+        ("#f85149", "Deadlock / Inversion / Orphan"),
         ("#f0883e", "Root blocker / Hog [ROOT]"),
         ("#58a6ff", "Starved / Blocked thread"),
     ]

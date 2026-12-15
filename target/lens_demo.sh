@@ -29,8 +29,8 @@ if [ "$MODE" = "hostage" ] || [ "$MODE" = "hostage_fixed" ]; then
     "$B/deadlock_demo" b &
     if [ "$MODE" = "hostage" ]; then
         sleep 3
-        PID_B=$(pidin -p deadlock_demo -F "%a" | tr -d ' ' | grep -E '^[0-9]+$' | sed -n '2p')
-        [ -n "$PID_B" ] && slay -s STOP -f "$PID_B" >/dev/null 2>&1
+        PID_B=$(pidin -p deadlock_demo -F "%a" | tr -d ' ' | grep -E '^[0-9]+$' | sort -u | sed -n '2p')
+        [ -n "$PID_B" ] && kill -STOP "$PID_B" >/dev/null 2>&1
     fi
     echo "Hangwatch demo ($MODE) started"; exit 0
 fi

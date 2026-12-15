@@ -7,7 +7,9 @@ from pathlib import Path
 
 from hangwatch.collect import load_snapshot
 from hangwatch.parsers.pidin import parse_pidin
+from hangwatch.report.svg import render_wait_for_svg
 from hangwatch.rules import run_all
+from hangwatch.verify import verify_folders
 
 LOADER_TID = 3  # calib_loader, which exited holding calib_lock
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
@@ -44,3 +46,16 @@ def test_pidin_mutex_owner_parsed() -> None:
     assert row.mutex_owner_tid == LOADER_TID
     assert row.blocked_int == row.pid
     assert row.sync_addr.startswith("0x")
+
+
+def test_orphaned_mutex_svg_panel_and_verify() -> None:
+    """Real incident_orphan renders an Orphaned Mutex SVG panel and verifies against fixed."""
+    snap = load_snapshot(SAMPLES / "incident_orphan")
+    findings = run_all(snap)
+    svg = render_wait_for_svg(snap, findings)
+    assert "Orphaned Mutex" in svg
+    assert "calib_lock" in svg
+    assert "EXITED OWNER" in svg
+
+    result = verify_folders(SAMPLES / "incident_orphan", SAMPLES / "incident_orphan_fixed")
+    assert result.passed
