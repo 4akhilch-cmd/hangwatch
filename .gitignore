@@ -10,3 +10,6 @@ dist/
 target/build/
 reports/
 briefs/
+
+samples/video_*/
+incidents/
