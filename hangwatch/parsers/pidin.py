@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from hangwatch.model import Thread
 
 _PRIO_RE = re.compile(r"^(\d+)([A-Za-z]?)$")
+# MUTEX rows: "(0x4507044010) 1888279-03 #0" = sync address, owner pid-tid
+_MUTEX_RE = re.compile(r"^\((0x[0-9a-fA-F]+)\)\s+(\d+)-(\d+)")
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,8 @@ def _parse_row(line: str, cols: _Columns, source_ref: str = "") -> Thread | None
     prio_raw = line[cols.prio_start : cols.state_start].strip()
     prio, policy = _parse_prio(prio_raw)
     blocked_raw = line[cols.blocked_start :].strip()
+    state = line[cols.state_start : cols.blocked_start].strip()
+    owner = _MUTEX_RE.match(blocked_raw) if state == "MUTEX" else None
     return Thread(
         pid=int(pid_str),
         tid=int(tid_str),
@@ -70,10 +74,12 @@ def _parse_row(line: str, cols: _Columns, source_ref: str = "") -> Thread | None
         thread_name=line[cols.thread_start : cols.prio_start].strip(),
         prio=prio,
         policy=policy,
-        state=line[cols.state_start : cols.blocked_start].strip(),
+        state=state,
         blocked_raw=blocked_raw,
-        blocked_int=_parse_blocked_int(blocked_raw),
+        blocked_int=int(owner.group(2)) if owner else _parse_blocked_int(blocked_raw),
         raw_line=line.rstrip(),
+        mutex_owner_tid=int(owner.group(3)) if owner else None,
+        sync_addr=owner.group(1) if owner else "",
         source_ref=source_ref,
     )
 

@@ -11,6 +11,7 @@ from hangwatch.rules.deadlock import check_deadlocks
 from hangwatch.rules.inversion import check_priority_inversion
 from hangwatch.rules.logs import check_logs
 from hangwatch.rules.mutex import check_mutex_deadlocks
+from hangwatch.rules.orphan import check_orphaned_mutexes
 from hangwatch.rules.refs import attach_source_refs
 from hangwatch.rules.saturation import check_server_saturation
 from hangwatch.rules.starvation import check_starvation
@@ -32,6 +33,7 @@ def _frame_findings(snapshot: Snapshot, frame: list[Thread], cfg: RuleConfig) ->
     return [
         *check_deadlocks(frame_snap),
         *check_mutex_deadlocks(frame_snap, cfg),
+        *check_orphaned_mutexes(frame_snap),
         *check_priority_inversion(frame_snap),
         *check_starvation(frame_snap, cfg),
         *check_server_saturation(frame_snap),
@@ -51,6 +53,7 @@ def _evaluate_persistence(snapshot: Snapshot, cfg: RuleConfig) -> list[Finding]:
         return [
             *check_deadlocks(snapshot),
             *check_mutex_deadlocks(snapshot, cfg),
+            *check_orphaned_mutexes(snapshot),
             *check_priority_inversion(snapshot),
             *check_starvation(snapshot, cfg),
             *check_server_saturation(snapshot),

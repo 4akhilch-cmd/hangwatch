@@ -1,0 +1,61 @@
+Dec 15 05:29:29.323              hangwatchd.458754                 main*     0  hangwatchd started: interval 1000 ms, confirm 3 scans
+Dec 15 05:29:30.328             lens_orphan.471059                 main*     0  orphan_demo running (calib_loader, control_loop)
+Dec 15 05:29:30.630             lens_orphan.471059                 main      0  calibration file missing: No such file or directory
+Dec 15 05:29:38.663              lens_ipc_a.667667                 main*     0  connected to peer b (pid 667671 chid 1)
+Dec 15 05:29:42.666              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:43.667              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:44.667              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:45.669              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:46.670              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:47.671              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:48.672              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:49.673              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:50.674              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:51.675              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:52.676              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:53.676              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:54.678              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:55.679              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:56.679              lens_ipc_a.667667                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:29:56.800            lens_orphan.1183758                 main*     0  orphan_demo running (calib_loader, control_loop)
+Dec 15 05:29:57.101            lens_orphan.1183758                 main      0  calibration file missing: No such file or directory
+Dec 15 05:29:59.291            lens_orphan.1183758                 main      0  control_loop alive: 200 cycles, gain 1
+Dec 15 05:30:01.491            lens_orphan.1183758                 main      0  control_loop alive: 400 cycles, gain 1
+Dec 15 05:30:03.700            lens_orphan.1183758                 main      0  control_loop alive: 600 cycles, gain 1
+Dec 15 05:30:05.901            lens_orphan.1183758                 main      0  control_loop alive: 800 cycles, gain 1
+Dec 15 05:30:08.102            lens_orphan.1183758                 main      0  control_loop alive: 1000 cycles, gain 1
+Dec 15 05:30:10.305            lens_orphan.1183758                 main      0  control_loop alive: 1200 cycles, gain 1
+Dec 15 05:30:12.512            lens_orphan.1183758                 main      0  control_loop alive: 1400 cycles, gain 1
+Dec 15 05:30:14.205             lens_ipc_a.1400846                 main*     0  waiting for peer b
+Dec 15 05:30:14.207             lens_ipc_b.1400847                 main*     0  connected to peer a (pid 1400846 chid 1)
+Dec 15 05:30:15.207             lens_ipc_a.1400846                 main      0  connected to peer b (pid 1400847 chid 1)
+Dec 15 05:30:18.209             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:19.210             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:20.211             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:21.212             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:22.213             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:23.214             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:24.215             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:25.216             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:26.217             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:27.218             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:28.219             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:29.220             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:30.221             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:31.222             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:32.223             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:33.224             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:34.224             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:35.226             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:36.227             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:37.228             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:38.229             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:39.230             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:40.231             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:41.231             lens_ipc_a.1400846                 main      0  MsgSend failed: Bad file descriptor
+Dec 15 05:30:41.785             lens_ipc_a.2207758                 main*     0  waiting for peer b
+Dec 15 05:30:41.786             lens_ipc_b.2207759                 main*     0  connected to peer a (pid 2207758 chid 1)
+Dec 15 05:30:42.786             lens_ipc_a.2207758                 main      0  connected to peer b (pid 2207759 chid 1)
+Dec 15 05:31:33.215             lens_ipc_a.2613271                 main*     0  connected to peer b (pid 2207759 chid 1)
+Dec 15 05:42:11.136            lens_orphan.2699278                 main*     0  orphan_demo running (calib_loader, control_loop)
+Dec 15 05:42:11.439            lens_orphan.2699278                 main      0  calibration file missing: No such file or directory

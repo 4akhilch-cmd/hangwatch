@@ -51,8 +51,9 @@ Hangwatch has two halves.
 - **Setup from zero:** licence, SDP install, and QEMU networking on WSL2 (libvirt bridge, static IP).
 
 ## Accomplishments that we're proud of
-- `hangwatchd` confirmed the IPC deadlock 2.1 s and the mutex deadlock 2.9 s after they formed (measured on our own demo programs from slog2 timestamps).
-- On a real QNX 8.0 target, `hangwatchd` confirms both deadlocks (18 and 19 consecutive scans) and the starved control loop. `hangwatch watch` freezes the incident bundle live over SSH, and `verify` shows all of them fixed by the corrected builds, with 0 new issues.
+- `hangwatchd` confirmed the IPC deadlock 2.1-2.4 s and the mutex deadlock 2.2-2.9 s after they formed (two runs, our own demo programs, from slog2 timestamps).
+- It **names the mutex**: the daemon finds the blocked mutex in `/proc/<pid>/pmap` and the host resolves it from the program's ELF symbols, so the report says `config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter`. `pidin` only says `MUTEX`.
+- On a real QNX 8.0 target, `hangwatchd` confirms both deadlocks (seen in up to 17 and 20 consecutive scans) and the starved control loop. `hangwatch watch` freezes the incident bundle live over SSH, and `verify` shows all of them fixed by the corrected builds, with 0 new issues.
 - Mutex deadlocks are found from the owner read out of the stuck process, not guessed.
 - Anyone can check it in 30 seconds without QNX: the live report on GitHub Pages, Codespaces, or `python scripts/judge.py`.
 

@@ -1,0 +1,7 @@
+{"hangwatchd": 1, "uptime_ms": 815555, "ncpus": 2, "nthreads": 115,
+"threads": [
+  {"pid": 458754, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 0},
+  {"pid": 57351, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 49157, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 814230, "ready_scans": 0},
+  {"pid": 3145742, "tid": 1, "proc": "orphan_demo", "thread": "", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 19151, "ready_scans": 0}],
+"cycles": [],
+"trace": ""}

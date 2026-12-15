@@ -84,7 +84,21 @@ static int interesting(const struct hw_thread *t)
            t->state == STATE_JOIN || t->ready_scans > 0;
 }
 
-static void put_thread(struct out *o, const struct hw_thread *t, int first)
+/* For a MUTEX-blocked thread: does the owner thread still exist in its process? */
+static int owner_alive(const struct hw_snapshot *s, const struct hw_thread *t)
+{
+    if (t->state != STATE_MUTEX || t->blocked_tid <= 0) {
+        return 1;
+    }
+    for (int j = 0; j < s->nthreads; j++) {
+        if (s->t[j].pid == t->pid && s->t[j].tid == t->blocked_tid) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void put_thread(struct out *o, const struct hw_thread *t, int first, int alive)
 {
     char proc[2 * HW_NAME_LEN + 8];
     char name[2 * HW_NAME_LEN + 8];
@@ -93,12 +107,13 @@ static void put_thread(struct out *o, const struct hw_thread *t, int first)
            "\"prio\": %u, \"policy\": \"%c\", \"state\": \"%s\", "
            "\"blocked_pid\": %d, \"blocked_tid\": %d, \"mutex_owner_tid\": %d, "
            "\"sync\": \"%#llx\", \"sync_obj\": \"%s\", \"sync_off\": \"%#llx\", "
-           "\"blocked_ms\": %llu, \"ready_scans\": %u}",
+           "\"owner_alive\": %s, \"blocked_ms\": %llu, \"ready_scans\": %u}",
         first ? "" : ",", (int)t->pid, t->tid, esc(t->proc, proc, sizeof proc),
         esc(t->name, name, sizeof name), t->prio,
         policy_char(t->policy), state_name(t->state), (int)t->blocked_pid,
         t->blocked_tid, t->state == STATE_MUTEX ? t->blocked_tid : 0, (unsigned long long)t->sync_addr,
         esc(t->sync_obj, obj, sizeof obj), (unsigned long long)t->sync_off,
+        alive ? "true" : "false",
         (unsigned long long)t->blocked_ms, t->ready_scans);
 }
 
@@ -120,7 +135,7 @@ size_t hw_to_json(const struct hw_snapshot *s, char *buf, size_t cap, const char
     int first = 1;
     for (int i = 0; i < s->nthreads; i++) {
         if (interesting(&s->t[i])) {
-            put_thread(&o, &s->t[i], first);
+            put_thread(&o, &s->t[i], first, owner_alive(s, &s->t[i]));
             first = 0;
         }
     }

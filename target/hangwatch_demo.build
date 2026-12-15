@@ -12,4 +12,6 @@
 [uid=0 gid=0 perms=0755] bin/fixed/mutex_demo=local/lens/mutex_demo_fixed
 [uid=0 gid=0 perms=0755] bin/inversion_demo=local/lens/inversion_demo
 [uid=0 gid=0 perms=0755] bin/fixed/inversion_demo=local/lens/inversion_demo_fixed
+[uid=0 gid=0 perms=0755] bin/orphan_demo=local/lens/orphan_demo
+[uid=0 gid=0 perms=0755] bin/fixed/orphan_demo=local/lens/orphan_demo_fixed
 [uid=0 gid=0 perms=0755] bin/lens_demo.sh=local/lens/lens_demo.sh
