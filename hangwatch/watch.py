@@ -101,7 +101,35 @@ def _build_poll_snapshot(
         ncpus=max(daemon_ncpus, hogs_ncpus),
         daemon_cycles=daemon.cycles if daemon is not None else [],
         has_daemon=daemon is not None,
+        trace_path=daemon.trace if daemon is not None else "",
     )
+
+
+def _fetch_kernel_trace(
+    ssh: SshClientProtocol | paramiko.SSHClient,
+    trace_path: str,
+    bundle_dir: Path,
+    max_wait_s: float = 4.0,
+) -> bool:
+    """Wait for ``trace_path`` to finish writing on target and fetch it to ``kernel.kev``."""
+    open_sftp = getattr(ssh, "open_sftp", None)
+    if not trace_path or not callable(open_sftp):
+        return False
+    try:
+        sftp = open_sftp()
+        deadline = time.monotonic() + max_wait_s
+        last_size = -1
+        while time.monotonic() < deadline:
+            size = int(getattr(sftp.stat(trace_path), "st_size", 0) or 0)
+            if size > 0 and size == last_size:
+                break
+            last_size = size
+            time.sleep(min(0.5, max(0.0, deadline - time.monotonic())))
+        sftp.get(trace_path, str(bundle_dir / "kernel.kev"))
+        sftp.close()
+    except OSError:
+        return False
+    return (bundle_dir / "kernel.kev").is_file()
 
 
 def _write_manifest(bundle_dir: Path) -> Path:
@@ -142,6 +170,7 @@ def _freeze_bundle(
     (bundle_dir / "findings.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     html = render_html_report(snapshot, findings, ReportOptions(mode=mode, ai_explanation=ai_text))
     (bundle_dir / "report.html").write_text(html, encoding="utf-8")
+    _fetch_kernel_trace(ssh, snapshot.trace_path, bundle_dir)
     _write_manifest(bundle_dir)
     return bundle_dir
 
@@ -171,18 +200,15 @@ def _update_streaks(
         for f in findings
         if f.severity in {"critical", "high"}
     }
-    for key in list(streaks):
-        if key not in active:
-            del streaks[key]
+    for key in [k for k in streaks if k not in active]:
+        del streaks[key]
     for key, sev in active.items():
-        prev_count = streaks[key][0] if key in streaks else 0
-        streaks[key] = (prev_count + 1, sev)
-    triggered = [
+        streaks[key] = ((streaks[key][0] if key in streaks else 0) + 1, sev)
+    triggered = sorted(
         (SEVERITY_ORDER[sev], rule_id)
         for (rule_id, _), (count, sev) in streaks.items()
         if count >= persist_polls
-    ]
-    triggered.sort()
+    )
     return triggered[0][1] if triggered else None
 
 

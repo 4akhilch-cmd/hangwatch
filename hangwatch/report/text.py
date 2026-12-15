@@ -37,6 +37,12 @@ def _render_header(
     else:
         parts = ([f"{crit} critical"] if crit else []) + ([f"{high} high"] if high else [])
         gate = f"[bold red]RELEASE GATE: BLOCKED ({', '.join(parts)})[/bold red]"
+    trace_line = (
+        f"\n[bold]Kernel trace captured on target:[/bold] {snapshot.trace_path} "
+        "(open in Momentics System Profiler)"
+        if snapshot.trace_path
+        else ""
+    )
     body = (
         f"{gate}\n"
         f"[bold]Capture:[/bold] {capture_path} | [bold]Source:[/bold] {source_kind}\n"
@@ -44,7 +50,7 @@ def _render_header(
         f"[bold]CPUs:[/bold] {snapshot.ncpus} | [bold]FreeMem:[/bold] {freemem}\n"
         f"[bold]Captured:[/bold] {snapshot.capture_time or 'unknown'} | "
         f"[bold]Threads:[/bold] {len(snapshot.threads)} | "
-        f"[bold]Slog2:[/bold] {len(snapshot.logs)} | [bold]Mode:[/bold] {mode}"
+        f"[bold]Slog2:[/bold] {len(snapshot.logs)} | [bold]Mode:[/bold] {mode}{trace_line}"
     )
     console.print(Panel(body, title="Hangwatch Report", border_style="blue"))
 

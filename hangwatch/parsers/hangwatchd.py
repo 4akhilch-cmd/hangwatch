@@ -17,6 +17,7 @@ class DaemonSnapshot:
     ncpus: int
     threads: list[Thread]
     cycles: list[DaemonCycle]
+    trace: str = ""
 
 
 def _format_blocked(state: str, blocked_pid: int, mutex_owner_tid: int) -> str:
@@ -106,4 +107,5 @@ def parse_hangwatchd(text: str, source_file: str = "hangwatch.json") -> DaemonSn
         ncpus=max(1, int(data.get("ncpus", 1))),
         threads=threads,
         cycles=cycles,
+        trace=str(data.get("trace", "")).strip(),
     )

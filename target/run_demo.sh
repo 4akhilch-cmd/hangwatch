@@ -14,14 +14,15 @@ MODE="${1:-bugs}"
 NAME="${2:-incident_$MODE}"
 IP="${3:-$(cat "$HOME/vm-ip")}"
 OUT="$HERE/../samples/$NAME"
+LENS_DEMO="${LENS_DEMO:-/system/bin/lens_demo.sh}"
 SSH=(ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=5 "root@$IP")
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 if [ "$MODE" = "healthy" ]; then
-    "${SSH[@]}" '/system/bin/lens_demo.sh stop'
+    "${SSH[@]}" "$LENS_DEMO stop"
     sleep 3
 else
-    "${SSH[@]}" "/system/bin/lens_demo.sh $MODE 3 >/dev/null 2>&1 </dev/null &"
+    "${SSH[@]}" "$LENS_DEMO $MODE 3 >/dev/null 2>&1 </dev/null &"
     sleep 15
 fi
 for k in 1 2 3; do
@@ -33,5 +34,9 @@ done
 "${SSH[@]}" 'hogs -i 3 -s 2'  > "$OUT/hogs.txt"
 "${SSH[@]}" 'slog2info'       > "$OUT/slog2info.txt"
 "${SSH[@]}" 'pidin info'      > "$OUT/pidin_info.txt"
+KEV=$("${SSH[@]}" 'ls -t /tmp/hangwatch-*.kev 2>/dev/null | head -n 1' || true)
+if [ -n "$KEV" ]; then
+    scp -q -o StrictHostKeyChecking=no -o ConnectTimeout=5 "root@$IP:$KEV" "$OUT/kernel.kev" 2>/dev/null || true
+fi
 cp "$HOME/qnxvm/output/build/system.build" "$HOME/qnxvm/output/build/ifs.build" "$OUT/" 2>/dev/null || true
 wc -l "$OUT"/*

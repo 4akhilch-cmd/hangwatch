@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-from hangwatch.model import Finding, LogEvent, ReportOptions, Snapshot
+from hangwatch.model import Finding, ReportOptions, Snapshot
 from hangwatch.report.assets import REPORT_CSS, REPORT_JS
 from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
@@ -141,37 +141,30 @@ def _render_threads(snapshot: Snapshot, involved_pids: set[int]) -> str:
     )
 
 
-def _select_timeline_events(logs: list[LogEvent], involved_pids: set[int]) -> list[LogEvent]:
-    """Select the most relevant slog2 events for the timeline panel."""
-    interesting = [
-        ev for ev in logs if (ev.pid in involved_pids) or bool(_HIGHLIGHT_LOG_RE.search(ev.message))
-    ]
-    source = interesting if interesting else logs
-    return source[-_MAX_TIMELINE_EVENTS:]
-
-
 def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
     """Render the slog2 event timeline with highlighted anomaly rows."""
-    events = _select_timeline_events(snapshot.logs, involved_pids)
+    interesting = [
+        e for e in snapshot.logs if (e.pid in involved_pids) or _HIGHLIGHT_LOG_RE.search(e.message)
+    ]
+    events = (interesting or snapshot.logs)[-_MAX_TIMELINE_EVENTS:]
     if not events:
         return "<section><h2>Slog2 Timeline</h2><p>No slog2 events captured.</p></section>"
     rows: list[str] = []
     for ev in events:
         hit = (ev.pid in involved_pids) or bool(_HIGHLIGHT_LOG_RE.search(ev.message))
-        cls = ' class="log-hit"' if hit else ""
-        tag = '<span class="badge b-medium">ALERT</span>' if hit else ""
+        cls, tag = (
+            (' class="log-hit"', '<span class="badge b-medium">ALERT</span>') if hit else ("", "")
+        )
         pid_part = f".{ev.pid}" if ev.pid is not None else ""
         rows.append(
-            f"<tr{cls}><td>{escape(ev.timestamp)}</td>"
-            f"<td>{escape(ev.bufset)}{pid_part}</td><td>{escape(ev.buffer)}</td>"
-            f"<td>{tag}{escape(ev.message)}</td></tr>"
+            f"<tr{cls}><td>{escape(ev.timestamp)}</td><td>{escape(ev.bufset)}{pid_part}</td>"
+            f"<td>{escape(ev.buffer)}</td><td>{tag}{escape(ev.message)}</td></tr>"
         )
     return (
         f"<section><h2>Slog2 Timeline (showing {len(events)} relevant events)</h2>"
-        '<table id="slog2-table"><thead><tr><th scope="col">Time</th>'
+        '<div class="table-wrap"><table id="slog2-table"><thead><tr><th scope="col">Time</th>'
         '<th scope="col">Bufset.PID</th><th scope="col">Buffer</th>'
-        '<th scope="col">Message</th></tr></thead>'
-        f"<tbody>{''.join(rows)}</tbody></table></section>"
+        f'<th scope="col">Message</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'
     )
 
 
@@ -203,11 +196,17 @@ def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> st
             2, ("ELF Symbols", f"names the mutex ({len(snapshot.symbol_binaries)} binaries)")
         )
     spans = "".join(f"<span><strong>{k}:</strong> {escape(v)}</span>" for k, v in meta_items)
+    trace_html = (
+        f'<div class="meta"><span><strong>Kernel trace captured on target:</strong> '
+        f"{escape(snapshot.trace_path)} (open in Momentics System Profiler)</span></div>"
+        if snapshot.trace_path
+        else ""
+    )
     return (
         '<header><div class="controls" style="justify-content:space-between">'
         f"<h1>Hangwatch Report {_gate_badge_html(findings)}</h1>"
         '<a href="app.html" class="btn">Try your own capture</a></div>'
-        f'<div class="meta">{spans}</div></header>'
+        f'<div class="meta">{spans}</div>{trace_html}</header>'
     )
 
 

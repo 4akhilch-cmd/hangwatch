@@ -72,7 +72,9 @@ _INDEXED_PIDIN_RE = re.compile(r"^pidin_(\d+)\.txt$")
 _INDEXED_DAEMON_RE = re.compile(r"^hangwatch_(\d+)\.json$")
 
 
-def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[DaemonCycle], int, int]:
+def _load_daemon_snapshots(
+    folder: Path,
+) -> tuple[list[list[Thread]], list[DaemonCycle], int, int, str]:
     """Load ``hangwatch_1.json..N`` or ``hangwatch.json`` if present."""
     indexed: list[tuple[int, Path]] = []
     for path in folder.iterdir():
@@ -86,6 +88,7 @@ def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[Daemo
     cycles: list[DaemonCycle] = []
     ncpus = 1
     uptime_ms = 0
+    trace_path = ""
     for path in paths:
         parsed = parse_hangwatchd(_read_optional(path), source_file=path.as_posix())
         if parsed is None:
@@ -94,7 +97,9 @@ def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[Daemo
         cycles = parsed.cycles
         ncpus = max(ncpus, parsed.ncpus)
         uptime_ms = max(uptime_ms, parsed.uptime_ms)
-    return frames, cycles, ncpus, uptime_ms
+        if parsed.trace:
+            trace_path = parsed.trace
+    return frames, cycles, ncpus, uptime_ms, trace_path
 
 
 def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
@@ -136,7 +141,9 @@ def load_snapshot(folder: Path) -> Snapshot:
     """Load and parse a QNX diagnostic capture folder into a :class:`Snapshot`."""
     info_text = _read_optional(folder / "pidin_info.txt")
     info = parse_pidin_info(info_text) if info_text else SystemInfo()
-    daemon_frames, daemon_cycles, daemon_ncpus, daemon_uptime = _load_daemon_snapshots(folder)
+    daemon_frames, daemon_cycles, daemon_ncpus, daemon_uptime, daemon_trace = (
+        _load_daemon_snapshots(folder)
+    )
     thread_snapshots = _merge_frames(_load_thread_snapshots(folder), daemon_frames)
     threads = thread_snapshots[-1] if thread_snapshots else []
     hogs_path = folder / "hogs.txt"
@@ -168,6 +175,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         daemon_cycles=daemon_cycles,
         has_daemon=bool(daemon_frames),
         symbol_binaries=symbol_binaries,
+        trace_path=daemon_trace,
     )
 
 

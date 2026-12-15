@@ -164,6 +164,7 @@ class Snapshot:
     daemon_cycles: list[DaemonCycle] = field(default_factory=list)
     has_daemon: bool = False
     symbol_binaries: dict[str, Path] = field(default_factory=dict)
+    trace_path: str = ""
 
     def process_name_for_pid(self, pid: int) -> str:
         """Return the process name for ``pid`` from ``pidin`` threads, or fallback."""
