@@ -116,7 +116,7 @@ FIXED  MEDIUM    cpu_hog         hog_demo
 
 Each of these came from a capture that did not match our first assumption; each changed the code.
 
-1. **The mutex owner is in the waiter's memory, not in procfs status.** `DCMD_PROC_TIDSTATUS` gives the blocked thread and the sync object's address. The owner is the low 16 bits of `sync_t.__owner` (`0xd0160003` -> tid 3), read from `/proc/<pid>/as`. Verified on 8.0.0 only, so `hangwatchd` turns it off on other releases (`hw_version_guard`).
+1. **The mutex owner is in the waiter's memory, not in procfs status.** `DCMD_PROC_TIDSTATUS` gives the blocked thread and the sync object's address. The owner is the low 16 bits of `sync_t.__owner` (the top bit means "someone is waiting"), read from `/proc/<pid>/as`. Verified on 8.0.0 only, so `hangwatchd` turns it off on other releases (`hw_version_guard`).
 2. **`pidin` reads one thread at a time.** Two ordinary short waits can look like a mutex cycle. Our first matrix had 2 false alarms from this; daemon-confirmed owners now win over `pidin`'s (`trusted_owner`).
 3. **Thread ids are reused.** A thread created after an owner exits can get the dead owner's tid, so only a thread that was already waiting when the owner died hangs forever. The orphan demo creates its waiter first for exactly this reason.
 4. **A stopped driver is not "all threads STOPPED".** On `devc-ser8250` stopped with SIGSTOP, the receive thread shows `STOPPED` while the interrupt threads stay `INTR`. The hostage rule now asks "can any thread receive or run?" instead.
