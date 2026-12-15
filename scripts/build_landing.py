@@ -283,8 +283,13 @@ def build_landing_html() -> str:
         "fill:var(--text); }\n"
         ".iso-cap { margin:0; padding:10px 16px; border-top:1px solid var(--border); "
         "background:var(--surface); font-size:12.5px; color:var(--muted); text-align:center; }\n"
+        ".iso-replay-ext { display:inline-block; max-width:0; opacity:0; overflow:hidden; "
+        "vertical-align:bottom; transition:max-width 180ms ease, opacity 180ms ease; }\n"
+        ".iso-replay-btn:hover .iso-replay-ext, .iso-replay-btn:focus-visible .iso-replay-ext "
+        "{ max-width:56px; opacity:1; }\n"
         "@media (prefers-reduced-motion: reduce) { .lp-fill { background-position:0 0; "
-        "transition:none; } .iso-callouts, .iso-gate-hidden { opacity:1; transition:none; } }\n"
+        "transition:none; } .iso-callouts, .iso-gate-hidden { opacity:1; transition:none; } "
+        ".iso-replay-ext { transition:none; } }\n"
         ".lp-main { max-width:1160px; margin:0 auto; padding:16px 24px 72px; }\n"
         ".lp-sec { padding:40px 0; border-bottom:1px solid var(--border); }\n"
         ".lp-sec:last-child { border-bottom:0; }\n"
@@ -360,10 +365,13 @@ def build_landing_html() -> str:
         '<h2 class="lp-h2">Tested on QNX 8.0 (QEMU x86_64)</h2>'
         '<div class="lp-stats">'
         f'<div class="lp-stat"><div class="hw-label">Matrix pass ({st.scenarios} scenarios)</div>'
-        f'<div class="lp-stat-val hw-readout-ok">{st.passed}/{st.total}</div>'
+        f'<div class="lp-stat-val hw-readout-ok" data-count-to="{st.passed}" '
+        f'data-count-suffix="/{st.total}" aria-label="{st.passed}/{st.total}">'
+        f"{st.passed}/{st.total}</div>"
         '<div class="lp-muted">QNX 8.0 QEMU x86_64</div></div>'
         '<div class="lp-stat"><div class="hw-label">Median detection (demos)</div>'
-        '<div class="lp-stat-val">2.5 <span class="hw-readout-unit">s</span></div>'
+        '<div class="lp-stat-val" data-count-to="2.5" data-count-dec="1" '
+        'data-count-suffix=" s" aria-label="2.5 s">2.5 s</div>'
         f'<div class="lp-muted">1 s scans &times; 3 &middot; IPC '
         f"{escape(st.ipc_detect)}</div></div>"
         '<div class="lp-stat"><div class="hw-label">System false alarms</div>'
@@ -451,6 +459,16 @@ def build_landing_html() -> str:
         "document.getElementById('iso-replay').addEventListener('click',play);"
         "if(qsT!=null){applyAt(Number(qsT));}"
         "else if(reduced){applyAt(9.2);}else{play();}"
+        "if(!reduced&&'IntersectionObserver' in window){"
+        "const nums=[...document.querySelectorAll('[data-count-to]')];"
+        "const io=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;"
+        "io.unobserve(en.target);const el=en.target,to=Number(el.dataset.countTo);"
+        "const dec=Number(el.dataset.countDec||0),suf=el.dataset.countSuffix||'';"
+        "const st=performance.now(),dur=650;"
+        "function step(now){const p=Math.min(1,(now-st)/dur);const e=1-(1-p)*(1-p);"
+        "el.textContent=(to*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(step);}"
+        "requestAnimationFrame(step);});},{threshold:0.3});"
+        "nums.forEach(n=>io.observe(n));}"
         "})();</script></body></html>"
     )
 

@@ -270,8 +270,24 @@
     };
   }
 
+  function moveSegIndicator(targetBtn) {
+    const ind = $("mode-ind");
+    if (!ind || !targetBtn) return;
+    ind.style.width = targetBtn.offsetWidth + "px";
+    ind.style.transform = "translateX(" + targetBtn.offsetLeft + "px)";
+  }
+
+  function slideTimeline(dir) {
+    const tl = $("fig2-timeline");
+    if (!tl) return;
+    tl.classList.remove("hw-slide-left", "hw-slide-right");
+    void tl.offsetWidth;
+    tl.classList.add(dir === "left" ? "hw-slide-left" : "hw-slide-right");
+  }
+
   $("theme-btn").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    moveSegIndicator($("theme-btn"));
   });
   $("play-btn").addEventListener("click", () => {
     state.playing = !state.playing;
@@ -292,9 +308,12 @@
   $("compare-btn").addEventListener("click", async () => {
     state.compareMode = !state.compareMode;
     $("compare-btn").classList.toggle("hw-btn-active", state.compareMode);
+    moveSegIndicator($("compare-btn"));
     if (state.compareMode) await loadCompare();
     renderFrame(state.idx);
+    slideTimeline(state.compareMode ? "left" : "right");
   });
+  requestAnimationFrame(() => moveSegIndicator(state.compareMode ? $("compare-btn") : $("theme-btn")));
   $("drawer-close").addEventListener("click", () => $("explain-drawer").classList.remove("drawer-open"));
   $("tl-summary").addEventListener("click", () => {
     const ex = $("tl-extra");

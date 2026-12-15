@@ -183,7 +183,8 @@ def build_isometric_hero_html() -> str:
         "24 real processes</span>"
         '<div class="iso-bar-right">'
         '<span id="iso-gate" class="hw-gate iso-gate-hidden">Release gate: Blocked</span>'
-        '<button id="iso-replay" class="hw-btn" type="button">Replay</button>'
+        '<button id="iso-replay" class="hw-btn iso-replay-btn" type="button">'
+        'Replay<span class="iso-replay-ext"> (10 s)</span></button>'
         "</div></div>"
         '<svg id="iso-svg" viewBox="150 40 740 350" width="100%" style="max-height:330px;'
         'display:block" role="img" '
