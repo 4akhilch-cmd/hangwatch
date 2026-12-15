@@ -53,7 +53,7 @@ hangwatch analyze samples/incident_bugs --offline --html reports/incident.html
 hangwatch verify  samples/incident_bugs samples/incident_fixed --html reports/verify.html
 ```
 
-No install at all: open the **[live report](https://4akhilch-cmd.github.io/hangwatch/)** and the **[fix verification](https://4akhilch-cmd.github.io/hangwatch/verify.html)**, or click **Open in Codespaces** (the reports are generated on start).
+No install at all: **[analyze your own capture in the browser](https://4akhilch-cmd.github.io/hangwatch/app.html)** (the real engine, nothing uploaded), or open the reports of the real captures: [deadlocks + starvation](https://4akhilch-cmd.github.io/hangwatch/) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify.html)), [priority inversion](https://4akhilch-cmd.github.io/hangwatch/inversion.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_inversion.html)), [orphaned mutex](https://4akhilch-cmd.github.io/hangwatch/orphan.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_orphan.html)), [hostage](https://4akhilch-cmd.github.io/hangwatch/hostage.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_hostage.html)), or click **Open in Codespaces** (the reports are generated on start).
 
 ## What a real incident looks like
 

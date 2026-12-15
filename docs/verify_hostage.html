@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hangwatch Verify Report</title><style>
+:root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3;
+  --muted: #9eaab7; --ok: #3fb950; --bad: #f85149; --warn: #f0883e; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5; }
+header, main { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
+header { border-bottom: 1px solid var(--border); }
+.verdict { background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--ok); border-radius: 8px; padding: 0.9rem 1rem;
+  font-size: 1.05rem; font-weight: 600; margin: 1rem 0; }
+.verdict-fail { border-left-color: var(--bad); }
+table { width: 100%; border-collapse: collapse; background: var(--surface);
+  border: 1px solid var(--border); font-size: 0.9rem; }
+th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #1c2128; }
+.badge { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 700; color: #0d1117; }
+.b-fixed { background: var(--ok); }
+.b-still_present { background: var(--bad); }
+.b-new { background: var(--warn); }
+</style></head><body><header><h1>Hangwatch Fix Verification</h1><p><strong>Before:</strong> samples/incident_hostage | <strong>After:</strong> samples/incident_hostage_fixed</p></header><main><div class="verdict">PASS: all critical/high issues fixed with zero high+ regressions.</div><table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Title</th></tr></thead><tbody><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td>hostage</td><td>deadlock_demo</td><td>-</td><td>Hostage client: deadlock_demo (PID 434195) REPLY-blocked on stopped server deadlock_demo (PID 434197)</td></tr></tbody></table></main></body></html>
