@@ -41,6 +41,7 @@ def record_session(
     source = f"{cfg.target.user}@{cfg.target.host}"
     count = max(1, int(cfg.seconds / max(cfg.interval, 0.1)))
     hogs_text = ""
+    start = time.monotonic()
     try:
         for idx in range(1, count + 1):
             pidin_text = _exec_text(ssh, REMOTE_COMMANDS["pidin.txt"])
@@ -48,7 +49,8 @@ def record_session(
             if idx == 1 or idx % 5 == 0:
                 hogs_text = _exec_text(ssh, _WATCH_HOGS_CMD)
             snap = _build_poll_snapshot(source, pidin_text, daemon_json, hogs_text)
-            frame = build_frame(snap, scan=idx, t=(idx - 1) * cfg.interval)
+            elapsed = (idx - 1) * cfg.interval if client else time.monotonic() - start
+            frame = build_frame(snap, scan=idx, t=round(elapsed, 2))
             (frames_dir / f"{idx:04d}.json").write_text(
                 json.dumps(frame, indent=2), encoding="utf-8"
             )
