@@ -1,0 +1,125 @@
+{
+  "t": 2.31,
+  "scan": 2,
+  "target": "QNX 8.0.0 x86_64",
+  "source": "pidin only",
+  "ncpus": 2,
+  "trace_path": "",
+  "threads": [
+    {
+      "pid": 1,
+      "tid": 10,
+      "proc": "procnto-smp-instr",
+      "thread": "proc_pool_thread",
+      "prio": 10,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 57351,
+      "tid": 1,
+      "proc": "ksh",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 49157,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 163853,
+      "tid": 28,
+      "proc": "io-sock",
+      "thread": "resmgr chan 2",
+      "prio": 21,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 10989582,
+      "tid": 1,
+      "proc": "sshd-session",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11042835,
+      "tid": 1,
+      "proc": "pidin",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    }
+  ],
+  "cycles": [],
+  "findings": [],
+  "cpu": [
+    {
+      "pid": 10977282,
+      "name": "sshd-session",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 16387,
+      "name": "slogger2",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 28676,
+      "name": "pci-server",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 49157,
+      "name": "devc-ser8250",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 61446,
+      "name": "fsevmgr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 57351,
+      "name": "ksh",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    }
+  ],
+  "gate": {
+    "status": "PASS",
+    "critical": 0,
+    "high": 0
+  }
+}

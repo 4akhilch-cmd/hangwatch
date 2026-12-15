@@ -1,0 +1,321 @@
+{
+  "t": 11.2,
+  "scan": 9,
+  "target": "QNX 8.0.0 x86_64",
+  "source": "hangwatchd + pidin",
+  "ncpus": 2,
+  "trace_path": "",
+  "threads": [
+    {
+      "pid": 11296791,
+      "tid": 1,
+      "proc": "hangwatchd",
+      "thread": "hw_resmgr",
+      "prio": 10,
+      "policy": "r",
+      "state": "RECEIVE",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11296791,
+      "tid": 2,
+      "proc": "hangwatchd",
+      "thread": "hw_scanner",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341848,
+      "tid": 1,
+      "proc": "deadlock_demo",
+      "thread": "ipc_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341849,
+      "tid": 1,
+      "proc": "deadlock_demo",
+      "thread": "ipc_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341851,
+      "tid": 1,
+      "proc": "mutex_demo",
+      "thread": "mutex_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341851,
+      "tid": 2,
+      "proc": "mutex_demo",
+      "thread": "config_writer",
+      "prio": 10,
+      "policy": "r",
+      "state": "MUTEX",
+      "blocked_int": null,
+      "mutex_owner_tid": 3,
+      "mutex_name": "mutex_demo+0x2008",
+      "blocked_ms": 845,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341851,
+      "tid": 3,
+      "proc": "mutex_demo",
+      "thread": "stats_reporter",
+      "prio": 10,
+      "policy": "r",
+      "state": "MUTEX",
+      "blocked_int": null,
+      "mutex_owner_tid": 2,
+      "mutex_name": "mutex_demo+0x2010",
+      "blocked_ms": 846,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341852,
+      "tid": 1,
+      "proc": "hog_demo",
+      "thread": "hog_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "JOIN",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 1048,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341852,
+      "tid": 2,
+      "proc": "hog_demo",
+      "thread": "sensor_loop",
+      "prio": 10,
+      "policy": "r",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11341852,
+      "tid": 3,
+      "proc": "hog_demo",
+      "thread": "telemetry_compress",
+      "prio": 60,
+      "policy": "f",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 1,
+      "tid": 4,
+      "proc": "procnto-smp-instr",
+      "thread": "ipi_cpu_1",
+      "prio": 255,
+      "policy": "o",
+      "state": "READY",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 1
+    },
+    {
+      "pid": 1,
+      "tid": 14,
+      "proc": "procnto-smp-instr",
+      "thread": "proc_pool_thread",
+      "prio": 10,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 57351,
+      "tid": 1,
+      "proc": "ksh",
+      "thread": "tid:1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 49157,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 18709977,
+      "ready_scans": 0
+    },
+    {
+      "pid": 163853,
+      "tid": 28,
+      "proc": "io-sock",
+      "thread": "resmgr chan 2",
+      "prio": 21,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 10989582,
+      "tid": 1,
+      "proc": "sshd-session",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 163853,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 11378707,
+      "tid": 1,
+      "proc": "pidin",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    }
+  ],
+  "cycles": [
+    {
+      "kind": "mutex",
+      "members": [
+        [
+          11341851,
+          2
+        ],
+        [
+          11341851,
+          3
+        ]
+      ],
+      "seen": 1,
+      "source_ref": "hangwatch.json: cycles[0]"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "mutex_deadlock",
+      "severity": "critical",
+      "title": "Mutex deadlock: mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3)",
+      "evidence": [
+        "config_writer waits for mutex_demo+0x2008, held by stats_reporter",
+        "stats_reporter waits for mutex_demo+0x2010, held by config_writer",
+        "11341851   2 mutex_demo                   config_writer         10r MUTEX          mutex_owner=3  [mutex=0x147036d008, blocked for 1 s]",
+        "11341851   3 mutex_demo                   stats_reporter        10r MUTEX          mutex_owner=2  [mutex=0x147036d010, blocked for 1 s]"
+      ],
+      "explanation": "config_writer waits for mutex_demo+0x2008, held by stats_reporter; stats_reporter waits for mutex_demo+0x2010, held by config_writer. Threads mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3) form a circular pthread_mutex_lock() wait cycle (lock-order inversion); root blocker: mutual mutex cycle (mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3)).",
+      "fix": "Enforce a strict global lock acquisition order across all threads, or use pthread_mutex_trylock() / pthread_mutex_timedlock() with backoff and release locks before acquiring secondary locks.",
+      "pids": [
+        11341851
+      ],
+      "persistence": "1 consecutive daemon scans",
+      "root_blocker": "mutual mutex cycle (mutex_demo:config_writer(11341851:2) <-> mutex_demo:stats_reporter(11341851:3))",
+      "daemon_note": "Confirmed on target by hangwatchd: seen in 1 consecutive 1 s scans",
+      "source_refs": [
+        "hangwatch.json: cycles[0]",
+        "pidin.txt:119",
+        "hangwatch.json: threads[3]",
+        "hangwatch.json: threads[4]"
+      ]
+    }
+  ],
+  "cpu": [
+    {
+      "pid": 10977282,
+      "name": "sshd-session",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 16387,
+      "name": "slogger2",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 28676,
+      "name": "pci-server",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 49157,
+      "name": "devc-ser8250",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 61446,
+      "name": "fsevmgr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 57351,
+      "name": "ksh",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    }
+  ],
+  "gate": {
+    "status": "BLOCKED",
+    "critical": 1,
+    "high": 0
+  }
+}
