@@ -117,6 +117,46 @@ def _fig2_section(lint_line: str) -> str:
     )
 
 
+def _why_qnx_section() -> str:
+    """Render the 4-point 'Why it matters on QNX' impact section from README.md."""
+    points = [
+        (
+            "A stall, not a crash",
+            "In a vehicle ECU, infusion pump, or robot controller, a deadlocked service stays "
+            "alive until a watchdog resets the board and wipes the evidence. Hangwatch confirms "
+            "the cycle on target within seconds and freezes a bundle (and optional kernel trace).",
+        ),
+        (
+            "Hangs span microkernel processes",
+            "Drivers, file systems, and networking run as separate processes reached via "
+            "MsgSend(). hangwatchd builds the system-wide wait-for graph from procfs across "
+            "process boundaries, including QNX's own stopped devc-ser8250 serial driver.",
+        ),
+        (
+            "Deterministic real-time gating",
+            "Fixed priorities, priority inheritance, and synchronous message passing mean the "
+            "same bug hangs the same way every run (55/55 in our matrix), making CI gates "
+            "with hangwatch verify and hangwatch lint practical.",
+        ),
+        (
+            "Built for QNX teams & CI owners",
+            "For automotive, medical, industrial, and robotics teams debugging field stalls. "
+            "Safety processes (ISO 26262, IEC 62304) expect before/after verification evidence; "
+            "Hangwatch produces that evidence (it is not a certified tool).",
+        ),
+    ]
+    cards = "".join(
+        f'<div class="lp-card"><h3 class="lp-h3">{title}</h3><p class="lp-muted">{body}</p></div>'
+        for title, body in points
+    )
+    return (
+        '<section class="lp-sec">'
+        '<div class="hw-label">Why it matters on QNX</div>'
+        '<h2 class="lp-h2">Built for real-time microkernel teams</h2>'
+        f'<div class="lp-two">{cards}</div></section>'
+    )
+
+
 def _classes_section() -> str:
     """Render the 6 real QNX 8.0 hang classes linked to offline reports & verify diffs."""
     cards = [
@@ -286,7 +326,7 @@ def build_landing_html() -> str:
         '<div class="lp-muted"><a href="system_hostage.html">'
         "Catches SIGSTOP hostage in QNX driver</a></div></div>"
         "</div></section>"
-        f"{_fig1_section()}{_fig2_section(lint_line)}{_classes_section()}"
+        f"{_why_qnx_section()}{_fig1_section()}{_fig2_section(lint_line)}{_classes_section()}"
         '<section class="lp-sec">'
         '<div class="hw-label">Beyond our own demos</div>'
         '<h2 class="lp-h2">Also catches a hang in a QNX system driver we did not write</h2>'

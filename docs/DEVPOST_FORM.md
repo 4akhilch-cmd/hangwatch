@@ -41,49 +41,66 @@ Upload: [`docs/img/thumbnail.png`](img/thumbnail.png) (`1200x800`, 3:2, dark bac
 
 ---
 
-## About the Project (~560 words, <= 900 word limit)
+## About the Project (~760 words, <= 900 word limit)
 
-### Inspiration
-When a real-time QNX Neutrino 8.0 system hangs in integration testing, `pidin` prints a hex
-sync address and an owner thread read one thread at a time (for example,
-`729109 2 system/bin/mutex_demo config_writer 10r MUTEX (0x362c41c008) 729109-03 #0`), with no
-C lock name and no multi-scan persistence proof. By the time an engineer connects a debugger,
-the moment has often passed or the system has been rebooted.
+### Inspiration — Why it matters on QNX
+- **The failure mode in QNX markets is a stall, not a crash.** In a vehicle ECU, an infusion
+  pump, or a robot controller, a deadlocked service keeps its process alive and stops answering.
+  A watchdog resets the board, the field log says "watchdog reset", and the evidence is gone.
+  Hangwatch confirms the cycle on the target within seconds and freezes a hash-manifested bundle
+  (and, with `-t`, a kernel trace) before anything resets.
+- **On a microkernel a hang usually spans processes.** Drivers, file systems, and the network
+  stack are separate processes reached with `MsgSend()`, so a hang is often a cycle across
+  several of them that no single-process debugger shows. `pidin` prints a hex sync address and
+  an owner thread read one thread at a time (`729109 2 system/bin/mutex_demo config_writer 10r
+  MUTEX (0x362c41c008) 729109-03 #0`), with no C lock name and no multi-scan persistence proof.
+- **Real-time behaviour makes hangs deterministic, so they can be gated.** Fixed priorities,
+  priority inheritance, and synchronous message passing mean the same bug hangs the same way
+  every run (55/55 in our matrix), making CI release gates practical.
+- **Who uses it:** QNX application and middleware teams in automotive, medical, industrial, and
+  robotics who debug "it froze once in the field" reports, and CI owners who want hang
+  regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence
+  that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence
+  (it is not a certified tool).
 
 ### What it does
-**Hangwatch** closes the full **Predict → Catch → Verify** loop on unmodified QNX Neutrino 8.0:
+**Hangwatch** closes the **Predict → Catch → Verify** loop on unmodified QNX Neutrino 8.0:
 
 1. **Predict in CI (`hangwatch lint`):** Scans QNX C source for lock-order inversions (`HW-L001`),
-   unguarded mutual `MsgSend()` cycles (`HW-L003`), mutex-exit leaks (`HW-L002`), and
-   `_NTO_CHF_FIXED_PRIORITY` channels that disable priority inheritance (`HW-L004`), outputting
-   terminal tables or GitHub Code Scanning SARIF.
-2. **Catch live on target (`hangwatchd`):** A small, zero-patch C resource manager running on
-   QNX 8.0 scans `/proc/<pid>/as` every 1 s, re-reads `DCMD_PROC_TIDSTATUS` and the QNX
-   `sync_t.__owner` word from the stuck process every scan, confirms persistent cycles across
-   consecutive scans, logs structured `slog2` alerts, publishes JSON at `/dev/hangwatch`, and
-   optionally triggers `tracelogger` to capture a `.kev` kernel trace for Momentics.
-3. **Name the lock & explain (`hangwatch analyze` + `hangwatch dashboard`):** Resolves raw
-   mutex addresses through the process's `DCMD_PROC_MAPINFO` and target ELF `.symtab` into exact
-   C variable names (`stats_lock <-> cfg_lock`, `calib_lock`), renders a wait-for graph and
-   logic-analyzer timeline, and streams live SSE frames.
-4. **Verify the fix (`hangwatch verify`):** Diffs real BEFORE and AFTER target captures and
-   gates CI (`PASS` / `BLOCKED`) across six real QNX 8.0 hang classes: IPC deadlocks, named
-   mutex deadlocks, priority inversion, orphaned mutexes, hostage clients (`SIGSTOP` servers),
-   and FIFO CPU starvation.
-5. **Also catches a hang in a QNX system driver we did not write:** Stopping QNX's own serial
-   driver `devc-ser8250` with `SIGSTOP` immediately flags the console `ksh` and an
-   `echo > /dev/ser1` shell as REPLY-blocked hostage clients (`samples/incident_system_hostage`).
+   mutex-exit leaks (`HW-L002`), unguarded mutual `MsgSend()` cycles (`HW-L003`), and
+   `_NTO_CHF_FIXED_PRIORITY` channels (`HW-L004`), outputting terminal tables or SARIF.
+2. **Catch live on target (`hangwatchd`):** A zero-patch C resource manager scans `/proc` every
+   1 s, re-reads `DCMD_PROC_TIDSTATUS` and `sync_t.__owner` from `/proc/<pid>/as`, maps sync
+   addresses via `/proc/<pid>/pmap`, confirms persistent cycles, logs `slog2` alerts, publishes
+   JSON at `/dev/hangwatch`, and optionally triggers `tracelogger` (`.kev` trace for Momentics).
+3. **Name the lock & explain (`hangwatch analyze` + `hangwatch dashboard`):** Resolves `/proc/<pid>/pmap`
+   offsets against target ELF `.symtab` into exact C names (`stats_lock <-> cfg_lock`, `calib_lock`),
+   renders a wait-for graph and logic-analyzer timeline, and streams live SSE frames.
+4. **Verify the fix (`hangwatch verify`):** Diffs real BEFORE and AFTER target captures across
+   six hang classes (IPC deadlock, named mutex deadlock, priority inversion, orphaned mutex,
+   hostage client, FIFO CPU starvation).
+5. **Also catches a hang in a QNX system driver we did not write:** Stopping QNX's `devc-ser8250`
+   with `SIGSTOP` flags `ksh` and `echo > /dev/ser1` as hostage clients
+   (`samples/incident_system_hostage`).
 
-### How we built it
-- **On-target C (`target/`):** Native QNX 8.0 resource manager (`hangwatchd`) + 6 reproducible
-  bug/fix demo workloads compiled with `qcc -Wall -Wextra -Werror`.
-- **Host Python engine (`hangwatch/`):** Strictly typed (`mypy --strict`), 95%+ test coverage
-  (94 pytest tests), offline HTML/SVG reports, Pyodide/WASM browser analyzer, and a 6-tool
-  stdio MCP server (`hangwatch mcp`) for agentic triage.
+### Where QNX is used (files, functions & real output)
+- `target/hangwatchd/hangwatchd.c`: `resmgr_attach("/dev/hangwatch")`, `dispatch_create` /
+  `dispatch_block` / `dispatch_handler`, `start_trace()` (spawns `tracelogger`), `start_recovery()`, `slog2f()`.
+- `target/hangwatchd/hw_scan.c`: `devctl(DCMD_PROC_TIDSTATUS)`, `read_mutex_owner()` (reads
+  `sync_t.__owner` from `/proc/<pid>/as`), `locate_sync()` (parses `/proc/<pid>/pmap` CSV).
+- `target/hangwatchd/hw_safety.c`: `procmgr_ability()` least-privilege drop and `uname()` QNX 8.0 guard.
+- `target/hangwatchd/hw_graph.c`: system-wide `SEND`/`REPLY`/`MUTEX` wait-for cycle and starvation detection.
+- `target/hangwatch_demo.build` + `target/build.sh`: `qcc` cross-compilation (`-Wall -Wextra -Werror`) and `mkqnximage`.
+- `samples/*`: real QNX 8.0 (QEMU x86_64) captures across all 6 hang classes + `samples/incident_system_hostage` + 55-run matrix (`docs/evidence/MATRIX.md`).
+
+### How we built it & measured results
 - **Tested on QNX 8.0 (QEMU x86_64):** **55/55 matrix runs passed** across 9 scenarios with
-  **0 unexpected critical/high findings** (`docs/evidence/MATRIX.md`). Median detection on our
-  demo programs (1 s scans × 3 confirmations) is **2.5 s** for both IPC (2.2 / 2.5 / 3.0 s) and
-  mutex deadlocks (2.1 / 2.5 / 3.0 s), with **0 false alarms across 118–132 threads per scan**.
+  **0 unexpected critical/high findings**. Median detection on our demo programs (1 s scans × 3
+  confirmations): **2.5 s** for IPC (2.2 / 2.5 / 3.0 s) and mutex deadlocks (2.1 / 2.5 / 3.0 s),
+  with **0 false alarms across 118–132 threads per scan**.
+- **Host engine (`hangwatch/`):** Strictly typed Python (`mypy --strict`), 94 pytest tests (95%+
+  coverage), offline HTML/SVG reports, Pyodide/WASM browser analyzer, and 6-tool stdio MCP server.
+- **New this hackathon:** All code was written during the submission period (repository created Dec 2026).
 
 ### What's next
 - Upstream the hands-on lab (`qnx/codelabs` PR #163).
