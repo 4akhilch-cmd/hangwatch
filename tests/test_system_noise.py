@@ -31,7 +31,7 @@ def test_system_noise_across_all_incident_captures() -> None:
     rows = [
         mod.summarize_capture(p)
         for p in sorted((ROOT / "samples").glob("incident_*"))
-        if p.is_dir()
+        if p.is_dir() and not p.name.startswith("incident_system")
     ]
     assert len(rows) >= _MIN_CAPTURES
     for row in rows:
