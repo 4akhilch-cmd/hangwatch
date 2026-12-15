@@ -26,7 +26,7 @@ def _format_blocked(state: str, blocked_pid: int, mutex_owner_tid: int) -> str:
     return str(blocked_pid) if blocked_pid > 0 else ""
 
 
-def _parse_thread(item: dict[str, Any]) -> Thread:
+def _parse_thread(item: dict[str, Any], source_ref: str = "") -> Thread:
     """Convert one ``hangwatchd`` thread dict into a :class:`Thread`."""
     pid, tid = int(item["pid"]), int(item["tid"])
     proc, tname = str(item.get("proc", "")), str(item.get("thread", ""))
@@ -56,13 +56,14 @@ def _parse_thread(item: dict[str, Any]) -> Thread:
         mutex_owner_tid=mutex_owner_tid if mutex_owner_tid > 0 else None,
         sync_addr="" if raw_sync in {"", "0"} else raw_sync,
         blocked_ms=int(item.get("blocked_ms", 0)),
+        source_ref=source_ref,
     )
 
 
 _PAIR_LEN = 2
 
 
-def _parse_cycle(item: dict[str, Any]) -> DaemonCycle:
+def _parse_cycle(item: dict[str, Any], source_ref: str = "") -> DaemonCycle:
     """Convert one ``hangwatchd`` cycle dict into a :class:`DaemonCycle`."""
     raw_members = item.get("members", [])
     members = [(int(pair[0]), int(pair[1])) for pair in raw_members if len(pair) >= _PAIR_LEN]
@@ -70,10 +71,11 @@ def _parse_cycle(item: dict[str, Any]) -> DaemonCycle:
         kind=str(item.get("kind", "ipc")),
         members=members,
         seen=int(item.get("seen", 1)),
+        source_ref=source_ref,
     )
 
 
-def parse_hangwatchd(text: str) -> DaemonSnapshot | None:
+def parse_hangwatchd(text: str, source_file: str = "hangwatch.json") -> DaemonSnapshot | None:
     """Parse ``hangwatch.json`` text into a :class:`DaemonSnapshot`, or ``None`` if invalid."""
     if not text.strip():
         return None
@@ -85,8 +87,16 @@ def parse_hangwatchd(text: str) -> DaemonSnapshot | None:
         return None
     raw_threads = data.get("threads", [])
     raw_cycles = data.get("cycles", [])
-    threads = [_parse_thread(item) for item in raw_threads if isinstance(item, dict)]
-    cycles = [_parse_cycle(item) for item in raw_cycles if isinstance(item, dict)]
+    threads = [
+        _parse_thread(item, source_ref=f"{source_file}: threads[{idx}]")
+        for idx, item in enumerate(raw_threads)
+        if isinstance(item, dict)
+    ]
+    cycles = [
+        _parse_cycle(item, source_ref=f"{source_file}: cycles[{idx}]")
+        for idx, item in enumerate(raw_cycles)
+        if isinstance(item, dict)
+    ]
     return DaemonSnapshot(
         uptime_ms=int(data.get("uptime_ms", 0)),
         ncpus=max(1, int(data.get("ncpus", 1))),

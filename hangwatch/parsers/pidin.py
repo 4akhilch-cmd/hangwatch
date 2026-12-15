@@ -54,7 +54,7 @@ def _parse_blocked_int(raw: str) -> int | None:
     return None
 
 
-def _parse_row(line: str, cols: _Columns) -> Thread | None:
+def _parse_row(line: str, cols: _Columns, source_ref: str = "") -> Thread | None:
     """Parse a single ``pidin`` data row using header column positions."""
     pid_str = line[: cols.pid_end].strip()
     tid_str = line[cols.pid_end : cols.tid_end].strip()
@@ -74,10 +74,11 @@ def _parse_row(line: str, cols: _Columns) -> Thread | None:
         blocked_raw=blocked_raw,
         blocked_int=_parse_blocked_int(blocked_raw),
         raw_line=line.rstrip(),
+        source_ref=source_ref,
     )
 
 
-def parse_pidin(text: str) -> list[Thread]:
+def parse_pidin(text: str, source_file: str = "pidin.txt") -> list[Thread]:
     """Parse ``pidin`` output into a list of :class:`Thread` records."""
     lines = text.splitlines()
     header_idx: int | None = None
@@ -89,10 +90,10 @@ def parse_pidin(text: str) -> list[Thread]:
         return []
     cols = _parse_header(lines[header_idx])
     threads: list[Thread] = []
-    for line in lines[header_idx + 1 :]:
+    for offset, line in enumerate(lines[header_idx + 1 :], start=header_idx + 2):
         if not line.strip():
             continue
-        thread = _parse_row(line, cols)
+        thread = _parse_row(line, cols, source_ref=f"{source_file}:{offset}")
         if thread is not None:
             threads.append(thread)
     return threads

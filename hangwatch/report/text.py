@@ -65,9 +65,15 @@ def _render_finding_details(console: Console, findings: list[Finding]) -> None:
             f"[bold]Persistence:[/bold] {finding.persistence}\n" if finding.persistence else ""
         )
         daemon_line = f"[bold]Daemon:[/bold] {finding.daemon_note}\n" if finding.daemon_note else ""
+        refs_line = (
+            f"[bold]Check it yourself:[/bold] {', '.join(finding.source_refs)}\n"
+            if finding.source_refs
+            else ""
+        )
         body = (
             f"{daemon_line}"
             f"{persist_line}"
+            f"{refs_line}"
             f"[bold]Explanation:[/bold] {finding.explanation}\n"
             f"[bold]Evidence:[/bold]\n{evidence_lines}\n"
             f"[bold]Fix:[/bold] {finding.fix}"

@@ -105,3 +105,6 @@ def test_clickable_svg_and_snapshot_stepper() -> None:
     assert "Snapshot 3/3" in html
     assert 'id="hw-frames"' in html
     assert "selectFrame(" in html
+    assert "Check it yourself:" in html
+    assert "hangwatch_3.json: cycles[" in html
+    assert "slog2info.txt:" in html

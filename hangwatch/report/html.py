@@ -109,6 +109,13 @@ def _render_findings(findings: list[Finding], show_all: bool) -> str:
             if finding.daemon_note
             else ""
         )
+        refs_html = (
+            '<p class="meta"><strong>Check it yourself:</strong> '
+            + ", ".join(f"<code>{escape(ref)}</code>" for ref in finding.source_refs)
+            + "</p>"
+            if finding.source_refs
+            else ""
+        )
         cards.append(
             f'<article class="card card-{sev}">'
             f'<div><span class="badge b-{sev}">{sev.upper()}</span>'
@@ -116,6 +123,7 @@ def _render_findings(findings: list[Finding], show_all: bool) -> str:
             f'<span class="meta">({escape(finding.rule_id)} | '
             f"PIDs: {escape(pids_str)}{persist})</span></div>"
             f"{daemon_html}"
+            f"{refs_html}"
             f"<p>{escape(finding.explanation)}</p>"
             f"<pre>{evidence_html}</pre>"
             f"<p><strong>Recommended fix:</strong> {escape(finding.fix)}</p>"

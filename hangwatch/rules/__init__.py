@@ -11,6 +11,7 @@ from hangwatch.rules.deadlock import check_deadlocks
 from hangwatch.rules.inversion import check_priority_inversion
 from hangwatch.rules.logs import check_logs
 from hangwatch.rules.mutex import check_mutex_deadlocks
+from hangwatch.rules.refs import attach_source_refs
 from hangwatch.rules.saturation import check_server_saturation
 from hangwatch.rules.starvation import check_starvation
 
@@ -89,5 +90,6 @@ def run_all(snapshot: Snapshot, config: RuleConfig | None = None) -> list[Findin
     findings.extend(check_cpu_hogs(snapshot, cfg))
     findings.extend(check_logs(snapshot, cfg))
     findings.extend(check_buildfiles(snapshot, cfg))
+    attach_source_refs(snapshot, findings)
     findings.sort(key=lambda item: (SEVERITY_ORDER[item.severity], item.rule_id, item.title))
     return findings

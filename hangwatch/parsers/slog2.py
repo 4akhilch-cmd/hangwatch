@@ -23,10 +23,10 @@ def _split_bufset_pid(token: str) -> tuple[str, int | None]:
     return bufset, None
 
 
-def parse_slog2(text: str) -> list[LogEvent]:
+def parse_slog2(text: str, source_file: str = "slog2info.txt") -> list[LogEvent]:
     """Parse ``slog2info`` text into a list of :class:`LogEvent` records."""
     events: list[LogEvent] = []
-    for line in text.splitlines():
+    for line_no, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             continue
         match = _LOG_RE.match(line)
@@ -43,6 +43,7 @@ def parse_slog2(text: str) -> list[LogEvent]:
                 code=int(match.group(4)),
                 message=match.group(5).strip(),
                 raw_line=line.rstrip(),
+                source_ref=f"{source_file}:{line_no}",
             )
         )
     return events

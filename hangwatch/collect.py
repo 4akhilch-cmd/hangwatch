@@ -87,7 +87,7 @@ def _load_daemon_snapshots(folder: Path) -> tuple[list[list[Thread]], list[Daemo
     ncpus = 1
     uptime_ms = 0
     for path in paths:
-        parsed = parse_hangwatchd(_read_optional(path))
+        parsed = parse_hangwatchd(_read_optional(path), source_file=path.as_posix())
         if parsed is None:
             continue
         frames.append(parsed.threads)
@@ -108,8 +108,11 @@ def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
             indexed.append((int(match.group(1)), path))
     if indexed:
         indexed.sort(key=lambda item: item[0])
-        return [parse_pidin(_read_optional(path)) for _, path in indexed]
-    single = parse_pidin(_read_optional(folder / "pidin.txt"))
+        return [
+            parse_pidin(_read_optional(path), source_file=path.as_posix()) for _, path in indexed
+        ]
+    pidin_path = folder / "pidin.txt"
+    single = parse_pidin(_read_optional(pidin_path), source_file=pidin_path.as_posix())
     return [single] if single else []
 
 
@@ -136,11 +139,14 @@ def load_snapshot(folder: Path) -> Snapshot:
     daemon_frames, daemon_cycles, daemon_ncpus, daemon_uptime = _load_daemon_snapshots(folder)
     thread_snapshots = _merge_frames(_load_thread_snapshots(folder), daemon_frames)
     threads = thread_snapshots[-1] if thread_snapshots else []
+    hogs_path = folder / "hogs.txt"
+    slog_path = folder / "slog2info.txt"
     cpu, hogs_ncpus = parse_hogs(
-        _read_optional(folder / "hogs.txt"),
+        _read_optional(hogs_path),
         ncpus_hint=max(info.ncpus, daemon_ncpus),
+        source_file=hogs_path.as_posix(),
     )
-    logs = parse_slog2(_read_optional(folder / "slog2info.txt"))
+    logs = parse_slog2(_read_optional(slog_path), source_file=slog_path.as_posix())
     build_entries, startup_scripts = _load_buildfiles(folder)
     ncpus = max(info.ncpus, hogs_ncpus, daemon_ncpus)
     last_ts = logs[-1].timestamp if logs else ""

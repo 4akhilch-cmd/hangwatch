@@ -34,6 +34,7 @@ class Thread:
     mutex_owner_tid: int | None = None
     sync_addr: str = ""
     blocked_ms: int = 0
+    source_ref: str = ""
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,7 @@ class DaemonCycle:
     kind: str
     members: list[tuple[int, int]]
     seen: int
+    source_ref: str = ""
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,7 @@ class ProcessCpu:
     memory: str
     cpu_equiv: float
     is_idle: bool
+    source_ref: str = ""
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,7 @@ class LogEvent:
     code: int
     message: str
     raw_line: str
+    source_ref: str = ""
 
 
 @dataclass(frozen=True)
@@ -118,6 +122,7 @@ class Finding:
     persistence: str = ""
     root_blocker: str = ""
     daemon_note: str = ""
+    source_refs: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
