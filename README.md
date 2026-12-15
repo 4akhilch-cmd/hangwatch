@@ -93,6 +93,18 @@ Persistence matters: a finding seen once is marked *transient* and downgraded; o
 
 **AI incident report.** With `GEMINI_API_KEY` (or `HANGWATCH_LLM=openai` + `OPENAI_BASE_URL`/`OPENAI_API_KEY`), the model gets all findings, blame chains and persistence plus QNX 8.0 facts, and writes: a summary for a manager, the single root cause, an ordered fix plan with exact API lines, and what to capture next. `--offline` produces the same four sections from templates, so the report is never empty.
 
+## Why not just the System Profiler?
+
+| | Momentics System Profiler (kernel trace) | Hangwatch |
+|---|---|---|
+| When you use it | You already suspect a timing problem and plan a trace | Always on: `hangwatchd` on the target, `watch` on the host |
+| Setup | Instrumented kernel, `tracelogger` run, Eclipse GUI | One daemon + SSH; CLI and single-file HTML |
+| Finds hangs by itself | No, you inspect the timeline | Yes: IPC and mutex cycles, starvation, persistence |
+| CI | Not gateable | `check --fail-on high`, `verify BEFORE AFTER` |
+| Resolution | Microseconds, every kernel event | Scan interval (1 s), thread states and owners |
+
+They work together: Hangwatch tells you a hang happened, which pid/tid to look at, and whether you need a trace at all.
+
 ## Architecture
 
 ```mermaid
