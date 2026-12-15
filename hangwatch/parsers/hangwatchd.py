@@ -61,6 +61,8 @@ def _parse_thread(item: dict[str, Any], source_ref: str = "") -> Thread:
         sync_obj=raw_obj,
         sync_off="" if raw_off in {"", "0"} else raw_off,
         blocked_ms=int(item.get("blocked_ms", 0)),
+        ready_scans=int(item.get("ready_scans", 0)),
+        owner_source="daemon" if mutex_owner_tid > 0 else "",
         source_ref=source_ref,
     )
 

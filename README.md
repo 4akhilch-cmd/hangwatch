@@ -98,7 +98,8 @@ FIXED  MEDIUM    cpu_hog         hog_demo
 |---|---|---|
 | **IPC deadlock** | critical | Wait-for graph from `SEND`/`REPLY` threads and the pid they are blocked on (procfs `blocked.connect.pid`); every cycle. Ordinary client->server `REPLY` chains are not flagged. |
 | **Mutex deadlock** | critical | Thread graph from `MUTEX`-blocked threads to the owner of the mutex. `hangwatchd` reads the `sync_t` owner from `/proc/<pid>/as`; without the daemon, the owner from `pidin`'s blocked column. |
-| **Starvation** | high | A thread stays `READY` with no CPU time across scans while a higher-priority thread is `RUNNING`; SMP-aware (runmask), confirmed with `slog2` deadline lines. |
+| **Orphaned mutex** | critical | A thread waits for a mutex whose owner thread **no longer exists** (it returned on an error path without unlocking). There is no cycle, so a deadlock search misses it. Owner from the mutex itself (daemon) or `pidin`'s `pid-tid`; the mutex is named from ELF symbols. Real capture: [`samples/incident_orphan`](samples/incident_orphan). |
+| **Starvation** | high | A thread stays `READY` with **no CPU progress** across scans (measured by `hangwatchd` from `sutime`; a thread that is only preempted is not flagged) while a higher-priority thread is `RUNNING`; SMP-aware (runmask), confirmed with `slog2` deadline lines. |
 | **Server saturation** | high | Clients `SEND`-blocked on a server with no thread waiting in `MsgReceive`. |
 | **Blame chain** | - | Every blocked thread is followed to its root blocker, shown on the graph. |
 | **CPU hog**, **log storms**, **buildfile gaps** | medium/low | `hogs` CPU-equivalents; repeated `slog2` patterns; `DT_NEEDED` of your ELF binaries vs the image buildfiles. |

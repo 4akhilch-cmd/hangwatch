@@ -9,16 +9,17 @@ that id is alive in the process, the waiter can never be woken.
 from __future__ import annotations
 
 from hangwatch.model import Finding, Snapshot, Thread
-from hangwatch.rules.mutex import resolve_mutex_symbol
+from hangwatch.rules.mutex import resolve_mutex_symbol, trusted_owner
 
 
-def _orphaned_waiters(threads: list[Thread]) -> list[Thread]:
+def _orphaned_waiters(threads: list[Thread], has_daemon: bool) -> list[Thread]:
     """MUTEX-blocked threads whose owner tid is absent from their process."""
     alive = {(t.pid, t.tid) for t in threads}
     return [
         t
         for t in threads
         if t.state == "MUTEX"
+        and trusted_owner(t, has_daemon)
         and t.mutex_owner_tid is not None
         and t.mutex_owner_tid > 0
         and (t.pid, t.mutex_owner_tid) not in alive
@@ -28,7 +29,7 @@ def _orphaned_waiters(threads: list[Thread]) -> list[Thread]:
 def check_orphaned_mutexes(snapshot: Snapshot) -> list[Finding]:
     """Report every thread blocked on a mutex left locked by a thread that exited."""
     findings: list[Finding] = []
-    for t in _orphaned_waiters(snapshot.threads):
+    for t in _orphaned_waiters(snapshot.threads, snapshot.has_daemon):
         proc = snapshot.process_basename_for_pid(t.pid)
         name, where = resolve_mutex_symbol(t, dict(snapshot.symbol_binaries))
         lock = f"{name} ({where})" if name else (where or t.sync_addr or "a mutex")

@@ -27,11 +27,28 @@ def resolve_mutex_symbol(thread: Thread, binaries: dict[str, Path]) -> tuple[str
     return symbol_at(binary, offset), loc
 
 
-def _build_mutex_graph(threads: list[Thread]) -> dict[ThreadKey, set[ThreadKey]]:
+def trusted_owner(thread: Thread, has_daemon: bool) -> bool:
+    """A MUTEX owner is used from hangwatchd when present; pidin's is a fallback.
+
+    pidin reads threads one by one, so two ordinary contended waits read a few
+    microseconds apart can look like a cycle; the daemon confirms over scans.
+    """
+    return thread.mutex_owner_tid is not None and not (
+        has_daemon and thread.owner_source == "pidin"
+    )
+
+
+def _build_mutex_graph(
+    threads: list[Thread], has_daemon: bool = False
+) -> dict[ThreadKey, set[ThreadKey]]:
     """Build directed ``(pid, tid) -> (owner_pid, owner_tid)`` edges for MUTEX waits."""
     graph: dict[ThreadKey, set[ThreadKey]] = defaultdict(set)
     for thread in threads:
-        if thread.state != "MUTEX" or thread.mutex_owner_tid is None:
+        if (
+            thread.state != "MUTEX"
+            or thread.mutex_owner_tid is None
+            or not trusted_owner(thread, has_daemon)
+        ):
             continue
         owner_pid = thread.blocked_int or thread.pid
         owner_key = (owner_pid, thread.mutex_owner_tid)
@@ -160,7 +177,7 @@ def check_mutex_deadlocks(snapshot: Snapshot, config: RuleConfig | None = None) 
         snapshot.symbol_binaries.update(binaries)
     by_key = {(t.pid, t.tid): t for t in snapshot.threads}
     findings: list[Finding] = []
-    for cycle in _find_mutex_cycles(_build_mutex_graph(snapshot.threads)):
+    for cycle in _find_mutex_cycles(_build_mutex_graph(snapshot.threads, snapshot.has_daemon)):
         labels = [
             f"{snapshot.process_basename_for_pid(pid)}:{by_key[(pid, tid)].thread_name or tid}"
             f"({pid}:{tid})"

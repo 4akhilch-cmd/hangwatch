@@ -80,6 +80,7 @@ def _parse_row(line: str, cols: _Columns, source_ref: str = "") -> Thread | None
         raw_line=line.rstrip(),
         mutex_owner_tid=int(owner.group(3)) if owner else None,
         sync_addr=owner.group(1) if owner else "",
+        owner_source="pidin" if owner else "",
         source_ref=source_ref,
     )
 

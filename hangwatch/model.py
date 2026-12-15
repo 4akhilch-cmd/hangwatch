@@ -36,6 +36,8 @@ class Thread:
     sync_obj: str = ""
     sync_off: str = ""
     blocked_ms: int = 0
+    ready_scans: int = 0  # hangwatchd: consecutive scans READY with no CPU progress
+    owner_source: str = ""  # where mutex_owner_tid came from: "daemon" or "pidin"
     source_ref: str = ""
 
 

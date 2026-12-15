@@ -106,6 +106,8 @@ def check_starvation(snapshot: Snapshot, config: RuleConfig) -> list[Finding]:
     for victim in snapshot.threads:
         if victim.state != "READY" or _is_idle_thread(victim):
             continue
+        if snapshot.has_daemon and victim.ready_scans == 0:
+            continue  # hangwatchd saw it make CPU progress: preempted, not starved
         hog = _select_starving_hog(victim, hog_threads)
         if hog is None:
             continue
