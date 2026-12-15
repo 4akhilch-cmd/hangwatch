@@ -11,7 +11,9 @@ from typing import Any, TextIO
 
 from hangwatch import __version__
 from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
+from hangwatch.doctor import run_doctor
 from hangwatch.explain import explain_findings
+from hangwatch.lint import lint_files
 from hangwatch.model import Finding, RuleConfig, Snapshot
 from hangwatch.report.html import build_verdict
 from hangwatch.rules import run_all
@@ -23,22 +25,19 @@ _TOOLS: list[dict[str, Any]] = [
         "description": "Collect a live diagnostic snapshot from a QNX 8.0 target over SSH.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "host": {"type": "string"},
-                "user": {"type": "string", "default": "root"},
-            },
+            "properties": {"host": {"type": "string"}, "user": {"type": "string"}},
             "required": ["host"],
         },
     },
     {
         "name": "analyze",
-        "description": "Analyze a local capture folder or live QNX host and return findings.",
+        "description": "Analyze a local capture folder or live QNX host and explain hangs.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "folder": {"type": "string"},
                 "host": {"type": "string"},
-                "user": {"type": "string", "default": "root"},
+                "user": {"type": "string"},
             },
         },
     },
@@ -56,11 +55,29 @@ _TOOLS: list[dict[str, Any]] = [
         "description": "Compare BEFORE and AFTER capture folders to verify critical/high fixes.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "before": {"type": "string"},
-                "after": {"type": "string"},
-            },
+            "properties": {"before": {"type": "string"}, "after": {"type": "string"}},
             "required": ["before", "after"],
+        },
+    },
+    {
+        "name": "lint",
+        "description": "Predict QNX 8.0 deadlocks, orphaned mutexes, and inversions in C code.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "paths": {"type": "array", "items": {"type": "string"}},
+                "defines": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["paths"],
+        },
+    },
+    {
+        "name": "doctor",
+        "description": "Check QNX 8.0 target readiness (SSH, root, pidin, /dev/hangwatch, slog2).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"host": {"type": "string"}, "user": {"type": "string"}},
+            "required": ["host"],
         },
     },
 ]
@@ -151,6 +168,18 @@ class HangwatchMcpServer:
             "rows": [asdict(row) for row in result.rows],
         }
 
+    def _tool_lint(self, args: dict[str, Any]) -> dict[str, Any]:
+        """Execute the ``lint`` MCP tool to predict QNX 8.0 hangs in C source files."""
+        paths = [Path(str(p)) for p in args.get("paths", [])]
+        defines = [str(d) for d in args.get("defines", [])]
+        findings = lint_files(paths, defines)
+        return {"count": len(findings), "findings": [asdict(f) for f in findings]}
+
+    def _tool_doctor(self, args: dict[str, Any]) -> dict[str, Any]:
+        """Execute the ``doctor`` MCP tool to check QNX 8.0 target readiness."""
+        report = run_doctor(SshTarget(host=str(args["host"]), user=str(args.get("user", "root"))))
+        return asdict(report)
+
     def _dispatch_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         """Route ``tools/call`` to the matching tool handler."""
         handlers = {
@@ -158,6 +187,8 @@ class HangwatchMcpServer:
             "analyze": self._tool_analyze,
             "explain": self._tool_explain,
             "verify": self._tool_verify,
+            "lint": self._tool_lint,
+            "doctor": self._tool_doctor,
         }
         handler = handlers.get(name)
         if handler is None:

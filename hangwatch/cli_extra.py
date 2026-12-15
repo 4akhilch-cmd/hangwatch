@@ -9,6 +9,7 @@ import typer
 
 from hangwatch.collect import SshTarget
 from hangwatch.dashboard import DashboardConfig, RecordConfig, record_session, serve_dashboard
+from hangwatch.doctor import render_doctor_report, run_doctor
 from hangwatch.lint import LintOptions, run_lint_cli
 
 _EXTRA_CTX = {"allow_extra_args": True, "ignore_unknown_options": True}
@@ -93,8 +94,20 @@ def record_cmd(
     typer.echo(f"Recorded {seconds}s session into {dest}")
 
 
+def doctor_cmd(
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP or hostname.")],
+    user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
+) -> None:
+    """Run a one-shot QNX 8.0 target readiness checklist over SSH."""
+    report = run_doctor(SshTarget(host=host, user=user))
+    render_doctor_report(report)
+    if not report.ok:
+        raise typer.Exit(code=1)
+
+
 def register_extra_commands(app: typer.Typer) -> None:
     """Attach additional subcommands to ``app`` without inflating ``cli.py``."""
     app.command("lint", context_settings=_EXTRA_CTX)(lint_cmd)
     app.command("dashboard")(dashboard_cmd)
     app.command("record")(record_cmd)
+    app.command("doctor")(doctor_cmd)

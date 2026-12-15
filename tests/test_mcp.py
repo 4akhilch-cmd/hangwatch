@@ -11,7 +11,7 @@ from hangwatch.mcp import HangwatchMcpServer, serve_stdio
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"
 HEALTHY_DIR = ROOT / "samples" / "healthy"
-EXPECTED_TOOL_COUNT = 4
+EXPECTED_TOOL_COUNT = 6
 EXPECTED_ERROR_RESPONSES = 3
 ERR_PARSE = -32700
 ERR_METHOD = -32601

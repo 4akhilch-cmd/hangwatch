@@ -34,7 +34,7 @@ register_extra_commands(app)
 
 _CRITICAL_EXIT_CODE = 2
 _EXTRA_CONTEXT = {"allow_extra_args": True, "ignore_unknown_options": True}
-_EXTRA_VALUE_OPTS = frozenset({"--user", "--key", "--json"})
+_EXTRA_VALUE_OPTS = frozenset({"--user", "--key", "--json", "--format"})
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,7 @@ class _AnalyzeExtras:
     user: str = "root"
     key: Path | None = None
     json_out: Path | None = None
+    fmt: str = "text"
     include_all: bool = False
 
 
@@ -94,6 +95,7 @@ def _parse_extra_options(args: list[str]) -> _AnalyzeExtras:
         user=values.get("--user", "root"),
         key=Path(values["--key"]) if "--key" in values else None,
         json_out=Path(values["--json"]) if "--json" in values else None,
+        fmt=values.get("--format", "text").strip().lower(),
         include_all=include_all,
     )
 
@@ -119,15 +121,11 @@ def _emit_analyze_outputs(
 ) -> None:
     """Render terminal, optional HTML, and optional JSON outputs for ``analyze``."""
     mode, ai_text = explain_findings(snapshot, findings, offline=offline)
-    render_text_report(
-        snapshot,
-        findings,
-        options=ReportOptions(
-            mode=mode,
-            ai_explanation=ai_text if mode == "online" else None,
-            show_all=extras.include_all,
-        ),
-    )
+    if extras.fmt == "markdown":
+        typer.echo(render_markdown_summary(snapshot, findings))
+    else:
+        ai_out = ai_text if mode == "online" else None
+        render_text_report(snapshot, findings, ReportOptions(mode, ai_out, extras.include_all))
     if html is not None:
         html.parent.mkdir(parents=True, exist_ok=True)
         html_opts = ReportOptions(mode=mode, ai_explanation=ai_text, show_all=extras.include_all)
