@@ -14,6 +14,8 @@ found and no other critical/high finding is reported.
 | `inversion_fixed` | no critical/high finding | 5 | 5/5 | 0 | - | - |
 | `orphan` | orphaned mutex | 5 | 5/5 | 0 | - | - |
 | `orphan_fixed` | no critical/high finding | 5 | 5/5 | 0 | - | - |
+| `hostage` | hostage (server stopped) | 5 | 5/5 | 0 | - | - |
+| `hostage_fixed` | no critical/high finding | 5 | 5/5 | 0 | - | - |
 
 Detection time: from the second `MsgSend()` (IPC) or the second lock attempt (mutex) to
 `hangwatchd`'s `HANG ... confirmed` slog2 line, with 1 s scans and 3 confirmations,

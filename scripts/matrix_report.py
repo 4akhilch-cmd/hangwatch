@@ -48,6 +48,8 @@ SPECS = (
     Spec("inversion_fixed", 5, frozenset(), "no critical/high finding"),
     Spec("orphan", 5, frozenset({"orphaned_mutex"}), "orphaned mutex"),
     Spec("orphan_fixed", 5, frozenset(), "no critical/high finding"),
+    Spec("hostage", 5, frozenset({"hostage"}), "hostage (server stopped)"),
+    Spec("hostage_fixed", 5, frozenset(), "no critical/high finding"),
 )
 
 

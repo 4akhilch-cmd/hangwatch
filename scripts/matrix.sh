@@ -11,8 +11,8 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 HW="$HOME/hwvenv/bin/hangwatch"
-declare -A RUNS=([bugs]=10 [fixed]=10 [healthy]=5 [inversion]=5 [inversion_fixed]=5 [orphan]=5 [orphan_fixed]=5)
-ORDER="bugs fixed healthy inversion inversion_fixed orphan orphan_fixed"
+declare -A RUNS=([bugs]=10 [fixed]=10 [healthy]=5 [inversion]=5 [inversion_fixed]=5 [orphan]=5 [orphan_fixed]=5 [hostage]=5 [hostage_fixed]=5)
+ORDER="bugs fixed healthy inversion inversion_fixed orphan orphan_fixed hostage hostage_fixed"
 
 echo "[matrix] installing the current hangwatch into ~/hwvenv"
 rm -rf ~/hwsrc && mkdir -p ~/hwsrc
