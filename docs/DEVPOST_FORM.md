@@ -32,6 +32,7 @@ Upload: [`docs/img/thumbnail.png`](img/thumbnail.png) (`1200x800`, 3:2, dark bac
 - **In-Browser Analyzer (Pyodide/WASM, zero upload):** `https://4akhilch-cmd.github.io/hangwatch/app.html`
 - **QNX System Driver Hostage Report (`devc-ser8250`):** `https://4akhilch-cmd.github.io/hangwatch/system_hostage.html`
 - **Before/After Fix Verification Report:** `https://4akhilch-cmd.github.io/hangwatch/verify.html`
+- **Release v1.0.0 (`hangwatchd` x86_64 + aarch64le binaries):** `https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0`
 - **GitHub Repository:** `https://github.com/4akhilch-cmd/hangwatch`
 - **QNX Codelabs PR:** `https://github.com/qnx/codelabs/pull/163`
 

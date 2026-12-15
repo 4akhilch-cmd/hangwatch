@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -10,11 +12,25 @@ from pathlib import Path
 from hangwatch.lint import lint_files
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _build_isometric_hero() -> str:
+    """Load and invoke ``scripts/build_hero.py`` without needing ``PYTHONPATH``."""
+    spec = importlib.util.spec_from_file_location("build_hero", ROOT / "scripts" / "build_hero.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["build_hero"] = mod
+    spec.loader.exec_module(mod)
+    return str(mod.build_isometric_hero_html())
+
+
 MATRIX_MD = ROOT / "docs" / "evidence" / "MATRIX.md"
 OUT_HTML = ROOT / "docs" / "index.html"
 
 _REPO_URL = "https://github.com/4akhilch-cmd/hangwatch"
+_RELEASE_URL = "https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0"
 _CODELAB_URL = "https://github.com/qnx/codelabs"
+_CODELAB_PR_URL = "https://github.com/qnx/codelabs/pull/163"
 _MIN_MATRIX_COLS = 7
 
 
@@ -219,23 +235,56 @@ def build_landing_html() -> str:
         "max-width:1160px; margin:0 auto; padding:18px 24px; }\n"
         ".lp-hero-wrap { background:linear-gradient(180deg, rgba(79,70,229,0.045) 0%, "
         "transparent 100%); border-bottom:1px solid var(--border); }\n"
-        ".lp-hero { max-width:1160px; margin:0 auto; padding:48px 24px 56px; text-align:center; }\n"
-        ".lp-h1 { font-size:56px; font-weight:750; letter-spacing:-0.03em; line-height:1.06; "
-        "margin:16px auto 18px; max-width:820px; color:var(--text); }\n"
-        ".lp-sub { font-size:20px; color:var(--muted); max-width:680px; margin:0 auto 28px; "
+        ".lp-hero { max-width:1160px; margin:0 auto; padding:18px 24px 36px; text-align:center; }\n"
+        ".lp-h1 { font-size:48px; font-weight:750; letter-spacing:-0.03em; line-height:1.08; "
+        "margin:10px auto 12px; max-width:860px; color:var(--text); }\n"
+        ".lp-sub { font-size:17px; color:var(--muted); max-width:680px; margin:0 auto 18px; "
         "line-height:1.5; }\n"
         ".lp-cta { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; "
-        "margin-bottom:40px; }\n"
+        "margin-bottom:20px; }\n"
         ".lp-cta .hw-btn { padding:10px 20px; font-size:15px; border-radius:10px; }\n"
-        ".lp-browser { max-width:1040px; margin:0 auto; background:var(--bg); "
+        ".lp-arrow { display:inline-block; transition:transform 160ms ease; }\n"
+        ".hw-btn-primary:hover .lp-arrow, .hw-btn-primary:focus-visible .lp-arrow "
+        "{ transform:translateX(4px); }\n"
+        ".lp-fill { background-image:linear-gradient(90deg, var(--text) 50%, var(--muted) 50%); "
+        "background-size:200% 100%; background-position:100% 0; -webkit-background-clip:text; "
+        "background-clip:text; color:transparent; transition:background-position 600ms ease; }\n"
+        ".lp-fill.on { background-position:0 0; }\n"
+        ".iso-stage { max-width:1040px; margin:0 auto; background:var(--bg); "
         "border:1px solid var(--border); border-radius:14px; overflow:hidden; "
         "box-shadow:0 16px 40px rgba(15,23,42,0.08); text-align:left; }\n"
-        ".lp-bbar { display:flex; align-items:center; gap:7px; padding:10px 14px; "
-        "background:var(--surface); border-bottom:1px solid var(--border); }\n"
-        ".lp-dot { width:10px; height:10px; border-radius:50%; background:var(--border); }\n"
-        ".lp-url { margin-left:10px; font-family:var(--font-mono); font-size:12px; "
-        "color:var(--muted); }\n"
-        ".lp-browser img { display:block; width:100%; }\n"
+        ".iso-bar { display:flex; align-items:center; justify-content:space-between; "
+        "padding:10px 16px; background:var(--surface); border-bottom:1px solid var(--border); }\n"
+        ".iso-bar-meta { font-family:var(--font-mono); font-size:12px; color:var(--muted); }\n"
+        ".iso-bar-right { display:flex; align-items:center; gap:10px; }\n"
+        ".iso-gate-hidden { opacity:0; transition:opacity 350ms ease; }\n"
+        ".iso-gate-on { opacity:1; }\n"
+        ".iso-stage svg { background:var(--surface); }\n"
+        ".iso-grid line { stroke:var(--border); stroke-width:1; opacity:0.75; }\n"
+        ".iso-blk { transition:opacity 350ms ease; }\n"
+        ".iso-blk.is-dim { opacity:0.28; }\n"
+        ".iso-t { fill:var(--bg); stroke:var(--faint); stroke-width:1.1; }\n"
+        ".iso-l { fill:var(--surface); stroke:var(--faint); stroke-width:1.1; }\n"
+        ".iso-r { fill:var(--border); stroke:var(--faint); stroke-width:1.1; }\n"
+        ".iso-hung.is-crit .iso-t { fill:var(--crit-bg); stroke:var(--crit); stroke-width:1.8; }\n"
+        ".iso-hung.is-crit .iso-l, .iso-hung.is-crit .iso-r { stroke:var(--crit); }\n"
+        ".iso-lbl { font-family:var(--font-sans); font-size:12px; font-weight:600; "
+        "fill:var(--text); }\n"
+        ".iso-e-nom { fill:none; stroke:var(--accent); stroke-width:1.6; opacity:0.55; }\n"
+        ".iso-e-hang { fill:none; stroke:var(--accent); stroke-width:1.8; opacity:0.6; "
+        "transition:stroke 300ms ease, stroke-width 300ms ease, opacity 300ms ease; }\n"
+        ".iso-e-hang.is-crit { stroke:var(--crit); stroke-width:2.8; opacity:1; }\n"
+        ".iso-dot { fill:var(--accent); }\n"
+        ".iso-dot-hang.is-crit { fill:var(--crit); }\n"
+        ".iso-callouts { opacity:0; transition:opacity 400ms ease; }\n"
+        ".iso-callouts.on { opacity:1; }\n"
+        ".iso-co-box { fill:var(--bg); stroke:var(--crit); stroke-width:1.4; }\n"
+        ".iso-co-t { font-family:var(--font-mono); font-size:11.5px; font-weight:700; "
+        "fill:var(--text); }\n"
+        ".iso-cap { margin:0; padding:10px 16px; border-top:1px solid var(--border); "
+        "background:var(--surface); font-size:12.5px; color:var(--muted); text-align:center; }\n"
+        "@media (prefers-reduced-motion: reduce) { .lp-fill { background-position:0 0; "
+        "transition:none; } .iso-callouts, .iso-gate-hidden { opacity:1; transition:none; } }\n"
         ".lp-main { max-width:1160px; margin:0 auto; padding:16px 24px 72px; }\n"
         ".lp-sec { padding:40px 0; border-bottom:1px solid var(--border); }\n"
         ".lp-sec:last-child { border-bottom:0; }\n"
@@ -291,21 +340,20 @@ def build_landing_html() -> str:
         "</div></nav>"
         '<header class="lp-hero">'
         '<span class="hw-chip">Tested on QNX 8.0 (QEMU x86_64) &middot; Zero kernel patches</span>'
-        '<h1 class="lp-h1">Find the QNX hang. Name the lock. Verify the fix.</h1>'
+        '<h1 class="lp-h1">'
+        '<span id="h-f1" class="lp-fill">Find the QNX hang.</span> '
+        '<span id="h-f2" class="lp-fill">Name the lock.</span> '
+        '<span id="h-f3" class="lp-fill">Verify the fix.</span></h1>'
         '<p class="lp-sub">On-target hang detector, static C linter, and before/after CI '
         "release gate &mdash; median 2.5 s detection on our demo programs (1 s scans &times; 3 "
         "confirmations), resolving exact C mutex names from ELF symbols.</p>"
         '<div class="lp-cta">'
-        '<a href="live.html" class="hw-btn hw-btn-primary">Watch the live replay</a>'
+        '<a href="live.html" class="hw-btn hw-btn-primary">Watch the live replay '
+        '<span class="lp-arrow" aria-hidden="true">&rarr;</span></a>'
+        f'<a href="{_RELEASE_URL}" class="hw-btn">Download v1.0.0</a>'
         '<a href="app.html" class="hw-btn">Try it in your browser</a>'
         "</div>"
-        '<div class="lp-browser">'
-        '<div class="lp-bbar"><span class="lp-dot"></span><span class="lp-dot"></span>'
-        '<span class="lp-dot"></span>'
-        '<span class="lp-url">hangwatch dashboard --replay samples/live_session</span></div>'
-        '<a href="live.html"><img src="img/hero.gif" '
-        'alt="Hangwatch live 60-second QNX 8.0 replay showing named mutex deadlock and starvation">'
-        "</a></div></header></div>"
+        f"{_build_isometric_hero()}</header></div>"
         '<main class="lp-main">'
         '<section class="lp-sec">'
         '<div class="hw-label">Measured evidence &middot; docs/evidence/MATRIX.md</div>'
@@ -351,7 +399,59 @@ def build_landing_html() -> str:
         "<code>analyze_capture</code>, <code>verify_fix</code>, <code>lint_source</code>, "
         "<code>doctor</code>, <code>check_release_gate</code>, and <code>read_sample</code>."
         "</p></div></div></section>"
-        f"</main><script>{theme_js}</script></body></html>"
+        '<footer class="hw-footer"><div class="hw-footer-links">'
+        "<strong>Hangwatch</strong>"
+        f'<a href="{_REPO_URL}">GitHub repo</a>'
+        f'<a href="{_RELEASE_URL}">Release v1.0.0</a>'
+        f'<a href="{_CODELAB_PR_URL}">Codelab PR #163</a>'
+        "<span>MIT licence</span>"
+        f"<span>Tested on QNX 8.0 (QEMU x86_64) &mdash; {st.passed}/{st.total} "
+        "matrix runs</span></div>"
+        '<p class="hw-footer-tm">QNX is a trademark of BlackBerry Limited. '
+        "Hangwatch is an independent project and is not affiliated with or endorsed by "
+        "BlackBerry/QNX.</p></footer>"
+        f"</main><script>{theme_js}</script>"
+        "<script>(function(){"
+        "const svg=document.getElementById('iso-svg');if(!svg)return;"
+        "const dots=[...svg.querySelectorAll('.iso-dot')].map(c=>({"
+        "el:c,p:document.getElementById(c.dataset.path),ph:Number(c.dataset.phase||0),"
+        "hang:c.classList.contains('iso-dot-hang')}));"
+        "const allBlks=[...svg.querySelectorAll('.iso-blk')];"
+        "const hBlks=[...svg.querySelectorAll('.iso-hung')];"
+        "const hEdges=[...svg.querySelectorAll('.iso-e-hang')];"
+        "const co=document.getElementById('iso-callouts');"
+        "const gt=document.getElementById('iso-gate');"
+        "const f1=document.getElementById('h-f1'),f2=document.getElementById('h-f2'),"
+        "f3=document.getElementById('h-f3');"
+        "const V0=[150,40,740,350],V1=[350,155,460,218];"
+        "const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;"
+        "const qsT=new URLSearchParams(location.search).get('hero_t');"
+        "let t0=performance.now(),raf=0;"
+        "function applyAt(s){"
+        "const z=s<3?0:(s<5?(s-3)/2:1);const ez=z*z*(3-2*z);"
+        "const vb=V0.map((v,i)=>(v+(V1[i]-v)*ez).toFixed(1)).join(' ');"
+        "svg.setAttribute('viewBox',vb);"
+        "const frozen=s>=5;"
+        "dots.forEach(d=>{if(!d.p)return;const len=d.p.getTotalLength();"
+        "const u=d.hang&&frozen?0.5:((s*0.34+d.ph)%1);"
+        "const pt=d.p.getPointAtLength(u*len);"
+        "d.el.setAttribute('cx',pt.x.toFixed(1));d.el.setAttribute('cy',pt.y.toFixed(1));"
+        "d.el.classList.toggle('is-crit',d.hang&&frozen);});"
+        "allBlks.forEach(b=>b.classList.toggle('is-dim',frozen&&!b.classList.contains('iso-hung')));"
+        "hBlks.forEach(b=>b.classList.toggle('is-crit',frozen));"
+        "hEdges.forEach(e=>e.classList.toggle('is-crit',frozen));"
+        "co.classList.toggle('on',s>=6);"
+        "gt.classList.toggle('iso-gate-on',s>=7);gt.classList.toggle('hw-gate-blocked',s>=7);"
+        "f1.classList.toggle('on',s>=0.4);f2.classList.toggle('on',s>=5.2);"
+        "f3.classList.toggle('on',s>=6.5);}"
+        "function tick(now){const s=(now-t0)/1000;applyAt(s);"
+        "if(s<9.2)raf=requestAnimationFrame(tick);}"
+        "function play(){cancelAnimationFrame(raf);t0=performance.now();"
+        "raf=requestAnimationFrame(tick);}"
+        "document.getElementById('iso-replay').addEventListener('click',play);"
+        "if(qsT!=null){applyAt(Number(qsT));}"
+        "else if(reduced){applyAt(9.2);}else{play();}"
+        "})();</script></body></html>"
     )
 
 

@@ -51,7 +51,7 @@
         inCyc ||
         t.state === "MUTEX" || t.state === "SEND" || t.state === "STOPPED" ||
         (t.state === "READY" && (t.ready_scans || 0) >= 2) ||
-        (!hasCycles && findPids.has(t.pid) && t.state === "RUNNING");
+        (findPids.has(t.pid) && t.state === "RUNNING" && t.prio >= 50);
       if (activeBlocker && t.proc !== "pidin" && t.proc !== "ksh") {
         if (!byKey.has(k)) {
           const node = { key: k, t, inCyc, ghost: false };
@@ -74,7 +74,7 @@
         }
       }
     }
-    return { list: list.slice(0, hasCycles ? 4 : 6), byKey, cycKeys, findPids };
+    return { list: list.slice(0, 6), byKey, cycKeys, findPids };
   }
 
   function drawNominal(svg, frame) {
@@ -202,18 +202,21 @@
       }
     }
 
-    if (hasHog && !markerPlaced) {
+    if (hasHog) {
       const hog = list.find(n => n.t.state === "RUNNING" && n.t.prio >= 50);
       const starved = list.find(n => n.t.state === "READY" && (n.t.ready_scans || 0) >= 2);
       if (hog && starved && pos.has(hog.key) && pos.has(starved.key)) {
         const a = pos.get(hog.key), b = pos.get(starved.key);
-        const x1 = a.x + a.w, y1 = a.y + a.h / 2;
-        const x2 = b.x, y2 = b.y + b.h / 2;
+        const horiz = Math.abs(a.y - b.y) < 20;
+        const x1 = horiz ? (a.x < b.x ? a.x + a.w : a.x) : a.x + a.w / 2;
+        const y1 = horiz ? a.y + a.h / 2 : a.y + a.h;
+        const x2 = horiz ? (a.x < b.x ? b.x : b.x + b.w) : b.x + b.w / 2;
+        const y2 = horiz ? b.y + b.h / 2 : b.y;
         svg.appendChild(el("line", {
           x1, y1, x2, y2, stroke: "var(--crit)", "stroke-width": 2.4,
           "stroke-dasharray": "6 4", "marker-end": "url(#hw-arr-crit)"
         }));
-        drawCallout(svg, (x1 + x2) / 2, (y1 + y2) / 2, -26,
+        drawCallout(svg, (x1 + x2) / 2, (y1 + y2) / 2, horiz ? -20 : 0,
           "Preempts (" + hog.t.prio + hog.t.policy + " > " + starved.t.prio + starved.t.policy + ")",
           "starved " + starved.t.ready_scans + " scans", true);
       }
@@ -231,7 +234,8 @@
   function render(container, frame, onSelect, opts) {
     container.innerHTML = "";
     const { list, byKey, findPids } = pickNodes(frame);
-    const totalH = list.length > 2 ? 286 : 244;
+    const rows = Math.ceil(list.length / 2);
+    const totalH = rows >= 3 ? 388 : (rows === 2 ? 286 : 244);
     const svg = el("svg", {
       viewBox: "0 0 640 " + totalH, width: "100%", role: "img",
       "aria-label": "Fig. 1 Wait-for and lock ownership graph"

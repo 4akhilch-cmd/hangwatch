@@ -74,6 +74,18 @@ FAVICON_DATA_URI = (
 )
 
 _PAGES = "https://4akhilch-cmd.github.io/hangwatch/"
+SITE_FOOTER_HTML = (
+    '<footer class="hw-footer"><div class="hw-footer-links">'
+    "<strong>Hangwatch</strong>"
+    '<a href="https://github.com/4akhilch-cmd/hangwatch">GitHub repo</a>'
+    '<a href="https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0">Release v1.0.0</a>'
+    '<a href="https://github.com/qnx/codelabs/pull/163">Codelab PR #163</a>'
+    "<span>MIT licence</span>"
+    "<span>Tested on QNX 8.0 (QEMU x86_64) &mdash; 55/55 matrix runs</span></div>"
+    '<p class="hw-footer-tm">QNX is a trademark of BlackBerry Limited. '
+    "Hangwatch is an independent project and is not affiliated with or endorsed by "
+    "BlackBerry/QNX.</p></footer>"
+)
 REPORT_TAGLINE = (
     'Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: '
     "on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. "

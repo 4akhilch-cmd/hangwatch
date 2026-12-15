@@ -9,6 +9,7 @@
 | **Live replay** | [4akhilch-cmd.github.io/hangwatch/live.html](https://4akhilch-cmd.github.io/hangwatch/live.html) | Animated wait-for graph (`stats_lock` / `cfg_lock`), thread swimlanes, and bug -> fixed transition |
 | **In-browser analyzer** | [4akhilch-cmd.github.io/hangwatch/app.html](https://4akhilch-cmd.github.io/hangwatch/app.html) | Real Python engine in Pyodide on bundled QNX 8.0 captures or your own pasted `pidin` (nothing uploaded) |
 | **Proof (55/55)** | [`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md) | 55 runs across 9 scenarios on a full running QNX 8.0 system: 55/55 pass, 0 unexpected critical/high |
+| **Install it** | [Release v1.0.0](https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0) | Prebuilt `hangwatchd` binaries (`x86_64` + `aarch64le`) + `pip install git+https://github.com/4akhilch-cmd/hangwatch.git` |
 
 Detects IPC and mutex cycles, orphaned mutexes, starvation, priority inversion and hostage servers. Out of scope: resource-manager-internal and kernel hangs.
 
@@ -74,17 +75,18 @@ Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` 
 
 - **Who uses it:** QNX application and middleware teams in automotive, medical, industrial and robotics who debug "it froze once in the field" reports, and CI owners who want hang regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence (it is not a certified tool).
 
-## Try it in 30 seconds (no QNX needed)
-
-The repo ships **real captures from QNX 8.0** (the incident and the fixed build), so every command below runs offline:
+## Try it in 30 seconds (Quick start — 5 commands)
 
 ```bash
-python scripts/judge.py          # venv, 4 quality gates, link check, analyze + 4 verify pairs -> PASS
-hangwatch analyze samples/incident_bugs --offline --html reports/incident.html
-hangwatch verify  samples/incident_bugs samples/incident_fixed --html reports/verify.html
+pip install git+https://github.com/4akhilch-cmd/hangwatch.git          # installs the hangwatch CLI + MCP server (Python 3.11+)
+hangwatch doctor --host 192.168.122.50                                 # checks SSH, pidin, /dev/hangwatch, slog2info, and hogs -> OK
+hangwatch watch --host 192.168.122.50 --interval 1 --out incidents     # polls live and freezes a SHA-256 incident bundle on confirmed hangs
+hangwatch dashboard --replay samples/live_session                      # opens the live wait-for graph (stats_lock/cfg_lock) and timeline on :8765
+hangwatch verify samples/incident_bugs samples/incident_fixed          # diffs before vs after -> PASS (every critical/high finding fixed)
 ```
 
-More real-capture reports: [deadlocks + starvation](https://4akhilch-cmd.github.io/hangwatch/) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify.html)) · [priority inversion](https://4akhilch-cmd.github.io/hangwatch/inversion.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_inversion.html)) · [orphaned mutex](https://4akhilch-cmd.github.io/hangwatch/orphan.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_orphan.html)) · [hostage](https://4akhilch-cmd.github.io/hangwatch/hostage.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_hostage.html)) · or click **Open in Codespaces**.
+Offline judge check (runs all gates + 4 verify pairs with no QNX target): `python scripts/judge.py`.
+More real-capture reports: [deadlocks + starvation](https://4akhilch-cmd.github.io/hangwatch/report.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify.html)) · [priority inversion](https://4akhilch-cmd.github.io/hangwatch/inversion.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_inversion.html)) · [orphaned mutex](https://4akhilch-cmd.github.io/hangwatch/orphan.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_orphan.html)) · [hostage](https://4akhilch-cmd.github.io/hangwatch/hostage.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_hostage.html)) · [devc-ser8250 hostage](https://4akhilch-cmd.github.io/hangwatch/system_hostage.html) · or click **Open in Codespaces**.
 
 ## What a real incident looks like
 

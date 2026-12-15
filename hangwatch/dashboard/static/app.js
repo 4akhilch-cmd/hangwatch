@@ -3,8 +3,10 @@
   const qs = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
 
+  const qsSpeed = Number(qs.get("speed"));
   const state = {
-    frames: [], idx: 0, playing: true, speed: qs.get("present") === "1" ? 2 : 1,
+    frames: [], idx: 0, playing: true,
+    speed: [1, 2, 4].includes(qsSpeed) ? qsSpeed : (qs.get("present") === "1" ? 2 : 1),
     intervalMs: 1000, timer: null, cursors: { a: null, b: null },
     captions: [], compareMode: qs.get("compare") === "1",
     compareData: null, lastCycleSig: "",
@@ -82,21 +84,30 @@
   function rebuildLog(uptoIdx) {
     const box = $("incident-log");
     const entries = [];
-    let prevSig = "", wasBlocked = false;
+    const seenRules = new Set();
+    let wasBlocked = false, startedNominal = false;
     for (let i = 0; i <= uptoIdx && i < state.frames.length; i++) {
       const f = state.frames[i];
       const st = (f.gate && f.gate.status) || "PASS";
-      const rule = (f.findings && f.findings[0] && f.findings[0].rule_id) || "nominal";
-      const sig = st + ":" + rule;
-      if (sig !== prevSig) {
-        if (st === "PASS" && wasBlocked) {
-          entries.push({ t: f.t, st: "PASS", title: "Recovery / fixed build running — 0 critical/high", finding: null });
-        } else {
-          const title = (f.findings && f.findings[0] && f.findings[0].title) || "All monitored threads nominal";
-          entries.push({ t: f.t, st, title, finding: (f.findings && f.findings[0]) || null });
+      const findings = f.findings || [];
+      if (i === 0 && st === "PASS" && !startedNominal) {
+        entries.push({ t: f.t, st: "PASS", title: "All monitored threads nominal", finding: null });
+        startedNominal = true;
+      }
+      if (st === "BLOCKED") {
+        wasBlocked = true;
+        for (const fn of findings) {
+          const rid = fn.rule_id || fn.title;
+          if (!seenRules.has(rid)) {
+            seenRules.add(rid);
+            entries.push({ t: f.t, st: "BLOCKED", title: fn.title, finding: fn });
+          }
         }
-        wasBlocked = st === "BLOCKED";
-        prevSig = sig;
+      } else if (wasBlocked) {
+        entries.push({ t: f.t, st: "PASS", title: "Fixed builds running", finding: null });
+        entries.push({ t: f.t, st: "PASS", title: "Pass: 0 critical/high", finding: null });
+        wasBlocked = false;
+        seenRules.clear();
       }
     }
     box.innerHTML = "";
@@ -163,13 +174,10 @@
     $("rd-detect-sub").textContent = "min " + md.min + " / max " + md.max + " · " + md.runs + "-run matrix" + (sessDelta ? " · session " + sessDelta : "");
 
     const shown = (f.threads || []).length;
-    if (f.total_threads != null) {
-      $("rd-threads").textContent = String(f.total_threads);
-      $("rd-threads-sub").textContent = shown + " active shown" + (f.total_procs ? " · " + f.total_procs + " procs" : "");
-    } else {
-      $("rd-threads").textContent = "125";
-      $("rd-threads-sub").textContent = shown + " active shown (full /proc scan)";
-    }
+    const totTh = f.total_threads != null ? f.total_threads : shown;
+    const totPr = f.total_procs != null ? f.total_procs : new Set((f.threads || []).map(x => x.pid)).size;
+    $("rd-threads").textContent = String(totTh);
+    $("rd-threads-sub").textContent = totTh + " threads, " + totPr + " processes (" + shown + " shown)";
 
     const cycSig = JSON.stringify(f.cycles || []);
     const animateCycle = cycSig !== "[]" && cycSig !== state.lastCycleSig;
@@ -240,8 +248,16 @@
     }
     state.frames = loaded;
     if (state.compareMode) await loadCompare();
-    const startFrame = qs.get("frame") != null ? Number(qs.get("frame")) : 0;
-    if (qs.get("frame") != null) { state.playing = false; $("play-btn").textContent = "Play"; }
+    let startFrame = 0;
+    if (qs.get("frame") != null) {
+      startFrame = Number(qs.get("frame"));
+      state.playing = false;
+      $("play-btn").textContent = "Play";
+    } else if (qs.get("t") != null) {
+      const wantT = Number(qs.get("t"));
+      const idx = state.frames.findIndex(fr => (fr.t || 0) >= wantT);
+      startFrame = idx >= 0 ? idx : 0;
+    }
     renderFrame(startFrame);
     if (state.playing) startTimer();
   }

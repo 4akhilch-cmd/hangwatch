@@ -6,7 +6,13 @@ import re
 from html import escape
 
 from hangwatch.model import Finding, ReportOptions, Snapshot
-from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_JS, REPORT_TAGLINE
+from hangwatch.report.assets import (
+    FAVICON_DATA_URI,
+    REPORT_CSS,
+    REPORT_JS,
+    REPORT_TAGLINE,
+    SITE_FOOTER_HTML,
+)
 from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
 
@@ -256,5 +262,5 @@ def render_html_report(
         f'<section class="hw-fig" style="margin-top:16px">'
         '<div class="hw-fig-head"><h2 class="hw-fig-title">Incident analysis</h2></div>'
         f'<div class="ai-panel">{ai_text}</div></section>'
-        f"</main></div>{frames_script}<script>{REPORT_JS}</script></body></html>"
+        f"</main>{SITE_FOOTER_HTML}</div>{frames_script}<script>{REPORT_JS}</script></body></html>"
     )

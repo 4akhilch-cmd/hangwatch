@@ -361,20 +361,21 @@ code, pre, .hw-mono {
 .hw-meter-fill-ok { background: var(--ok); }
 .hw-meter-val { text-align: right; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* Caption bar for ?present=1 */
+/* Caption bar for ?present=1 (video-ready: 30px semibold, white on 85% black, max 2 lines) */
 .hw-caption-bar {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 22px;
   transform: translateX(-50%);
-  background: var(--text);
-  color: var(--bg);
-  padding: 10px 22px;
-  border-radius: 10px;
+  background: rgba(11, 13, 18, 0.85);
+  color: #FFFFFF;
+  padding: 14px 28px;
+  border-radius: 12px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 30px;
   font-weight: 600;
-  max-width: 90vw;
+  line-height: 1.25;
+  max-width: min(86vw, 1400px);
   text-align: center;
   z-index: 40;
 }
@@ -402,6 +403,26 @@ code, pre, .hw-mono {
   .hw-controls, .hw-caption-bar, .controls, .stepper, .btn, input { display: none !important; }
   .hw-fig, .hw-header { break-inside: avoid; box-shadow: none; }
 }
+
+/* Site-wide footer */
+.hw-footer {
+  max-width: 1440px;
+  margin: 28px auto 0;
+  padding: 18px 24px 28px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.hw-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.hw-footer-links a { color: var(--text); font-weight: 500; }
+.hw-footer-links a:hover { color: var(--accent); }
+.hw-footer-tm { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
 .tagline { font-size: 13.5px; color: var(--muted); margin: 6px 0 10px; max-width: 72ch; }
@@ -475,7 +496,7 @@ stopped server devc-ser8250 (PID 49157)
   2. [HIGH] Hostage client: sh (PID 13594645) REPLY-blocked on stopped server devc-ser8250 (PID 49157): The server was stopped (debugger or kill -STOP) while holding a client. Enable _NTO_CHF_UNBLOCK on the server channel and use TimerTimeout() on the client, or configure HAM/SLM to detect and restart a stopped server.
 
 4. What To Capture Next If Unsure
-Capture a 5-second kernel event trace (`tracelogger -s 5 -f /tmp/trace.kev`) alongside a multi-poll `hangwatch watch --host &lt;IP&gt;` run to confirm lock/IPC ordering and CPU scheduling timelines.</div></section></main></div><script>
+Capture a 5-second kernel event trace (`tracelogger -s 5 -f /tmp/trace.kev`) alongside a multi-poll `hangwatch watch --host &lt;IP&gt;` run to confirm lock/IPC ordering and CPU scheduling timelines.</div></section></main><footer class="hw-footer"><div class="hw-footer-links"><strong>Hangwatch</strong><a href="https://github.com/4akhilch-cmd/hangwatch">GitHub repo</a><a href="https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0">Release v1.0.0</a><a href="https://github.com/qnx/codelabs/pull/163">Codelab PR #163</a><span>MIT licence</span><span>Tested on QNX 8.0 (QEMU x86_64) &mdash; 55/55 matrix runs</span></div><p class="hw-footer-tm">QNX is a trademark of BlackBerry Limited. Hangwatch is an independent project and is not affiliated with or endorsed by BlackBerry/QNX.</p></footer></div><script>
 function applyHwTheme(t) {
   const norm = (t === 'dark' || t === 'night') ? 'dark' : 'light';
   document.documentElement.dataset.theme = norm;

@@ -361,20 +361,21 @@ code, pre, .hw-mono {
 .hw-meter-fill-ok { background: var(--ok); }
 .hw-meter-val { text-align: right; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* Caption bar for ?present=1 */
+/* Caption bar for ?present=1 (video-ready: 30px semibold, white on 85% black, max 2 lines) */
 .hw-caption-bar {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: 22px;
   transform: translateX(-50%);
-  background: var(--text);
-  color: var(--bg);
-  padding: 10px 22px;
-  border-radius: 10px;
+  background: rgba(11, 13, 18, 0.85);
+  color: #FFFFFF;
+  padding: 14px 28px;
+  border-radius: 12px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 30px;
   font-weight: 600;
-  max-width: 90vw;
+  line-height: 1.25;
+  max-width: min(86vw, 1400px);
   text-align: center;
   z-index: 40;
 }
@@ -402,6 +403,26 @@ code, pre, .hw-mono {
   .hw-controls, .hw-caption-bar, .controls, .stepper, .btn, input { display: none !important; }
   .hw-fig, .hw-header { break-inside: avoid; box-shadow: none; }
 }
+
+/* Site-wide footer */
+.hw-footer {
+  max-width: 1440px;
+  margin: 28px auto 0;
+  padding: 18px 24px 28px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.hw-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.hw-footer-links a { color: var(--text); font-weight: 500; }
+.hw-footer-links a:hover { color: var(--accent); }
+.hw-footer-tm { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
 .tagline { font-size: 13.5px; color: var(--muted); margin: 6px 0 10px; max-width: 72ch; }
@@ -458,7 +479,7 @@ input[type="search"] { background: var(--bg); color: var(--text); border: 1px so
 svg a, svg a[role="button"] { cursor: pointer; outline: none; text-decoration: none; }
 svg a[role="button"]:focus rect { stroke: var(--accent); stroke-width: 2.5; }
 @media (max-width: 760px) { .verify-cols { grid-template-columns: 1fr; } }
-</style></head><body><div class="hw-sheet"><header class="hw-header" style="display:block"><div class="controls" style="justify-content:space-between;margin-bottom:4px"><div class="hw-brand"><h1 class="hw-title" style="font-size:26px">Hangwatch Fix Verification</h1><span class="hw-gate">Release gate: Pass</span></div><div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a><button id="hw-theme-btn" class="hw-btn" type="button" onclick="toggleHwTheme()">Dark</button></div></div><p class="tagline">Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. Real-capture examples: <a href="https://4akhilch-cmd.github.io/hangwatch/live.html">live replay</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/report.html">deadlocks</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/inversion.html">priority inversion</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/orphan.html">orphaned mutex</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/hostage.html">hostage</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/verify.html">fix verification</a></p></header><main><div class="verify-cols"><div class="verify-box"><strong>Before:</strong> samples/incident_bugs</div><div class="verify-box"><strong>After:</strong> samples/incident_fixed</div></div><div class="verdict">PASS: all critical/high issues fixed with zero high+ regressions.</div><section class="hw-fig"><div class="hw-fig-head"><h2 class="hw-fig-title">Before / after finding diff</h2><span class="hw-fig-sub">6 finding(s) compared</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Title</th></tr></thead><tbody><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">deadlock</td><td class="hw-mono">deadlock_demo</td><td class="hw-mono">-</td><td>IPC deadlock cycle: deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">mutex_deadlock</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">config_writer</td><td>Mutex deadlock: mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>HIGH</td><td class="hw-mono">starvation</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>MEDIUM</td><td class="hw-mono">cpu_hog</td><td class="hw-mono">hog_demo</td><td class="hw-mono">-</td><td>CPU hog: hog_demo (pid 729110) using 0.94 CPUs (47% total)</td></tr><tr><td><span class="badge b-still_present">STILL PRESENT</span></td><td>MEDIUM</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Repeated error/deadline log (25x in lens_hog): sensor_loop deadline miss: &lt;N&gt; misses in last second, worst late by &lt;N&gt; ms</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>LOW</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">-</td><td>Repeated log burst (14x in lens_mutex): no progress for &lt;N&gt; s: worker threads stuck (&lt;N&gt; cycles)</td></tr></tbody></table></div></section></main></div><script>
+</style></head><body><div class="hw-sheet"><header class="hw-header" style="display:block"><div class="controls" style="justify-content:space-between;margin-bottom:4px"><div class="hw-brand"><h1 class="hw-title" style="font-size:26px">Hangwatch Fix Verification</h1><span class="hw-gate">Release gate: Pass</span></div><div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a><button id="hw-theme-btn" class="hw-btn" type="button" onclick="toggleHwTheme()">Dark</button></div></div><p class="tagline">Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. Real-capture examples: <a href="https://4akhilch-cmd.github.io/hangwatch/live.html">live replay</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/report.html">deadlocks</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/inversion.html">priority inversion</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/orphan.html">orphaned mutex</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/hostage.html">hostage</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/verify.html">fix verification</a></p></header><main><div class="verify-cols"><div class="verify-box"><strong>Before:</strong> samples/incident_bugs</div><div class="verify-box"><strong>After:</strong> samples/incident_fixed</div></div><div class="verdict">PASS: all critical/high issues fixed with zero high+ regressions.</div><section class="hw-fig"><div class="hw-fig-head"><h2 class="hw-fig-title">Before / after finding diff</h2><span class="hw-fig-sub">6 finding(s) compared</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Title</th></tr></thead><tbody><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">deadlock</td><td class="hw-mono">deadlock_demo</td><td class="hw-mono">-</td><td>IPC deadlock cycle: deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">mutex_deadlock</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">config_writer</td><td>Mutex deadlock: mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>HIGH</td><td class="hw-mono">starvation</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>MEDIUM</td><td class="hw-mono">cpu_hog</td><td class="hw-mono">hog_demo</td><td class="hw-mono">-</td><td>CPU hog: hog_demo (pid 729110) using 0.94 CPUs (47% total)</td></tr><tr><td><span class="badge b-still_present">STILL PRESENT</span></td><td>MEDIUM</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Repeated error/deadline log (25x in lens_hog): sensor_loop deadline miss: &lt;N&gt; misses in last second, worst late by &lt;N&gt; ms</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>LOW</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">-</td><td>Repeated log burst (14x in lens_mutex): no progress for &lt;N&gt; s: worker threads stuck (&lt;N&gt; cycles)</td></tr></tbody></table></div></section></main><footer class="hw-footer"><div class="hw-footer-links"><strong>Hangwatch</strong><a href="https://github.com/4akhilch-cmd/hangwatch">GitHub repo</a><a href="https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0">Release v1.0.0</a><a href="https://github.com/qnx/codelabs/pull/163">Codelab PR #163</a><span>MIT licence</span><span>Tested on QNX 8.0 (QEMU x86_64) &mdash; 55/55 matrix runs</span></div><p class="hw-footer-tm">QNX is a trademark of BlackBerry Limited. Hangwatch is an independent project and is not affiliated with or endorsed by BlackBerry/QNX.</p></footer></div><script>
 function applyHwTheme(t) {
   const norm = (t === 'dark' || t === 'night') ? 'dark' : 'light';
   document.documentElement.dataset.theme = norm;

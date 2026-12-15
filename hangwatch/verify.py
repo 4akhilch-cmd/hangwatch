@@ -10,7 +10,13 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from hangwatch.collect import load_snapshot
 from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Severity, Snapshot
-from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_TAGLINE, THEME_JS
+from hangwatch.report.assets import (
+    FAVICON_DATA_URI,
+    REPORT_CSS,
+    REPORT_TAGLINE,
+    SITE_FOOTER_HTML,
+    THEME_JS,
+)
 from hangwatch.rules import run_all
 
 if TYPE_CHECKING:
@@ -171,7 +177,7 @@ def render_verify_html(result: VerifyResult) -> str:
         '<th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th>'
         f'<th scope="col">Thread</th><th scope="col">Title</th></tr></thead>'
         f"<tbody>{body_rows}</tbody></table></div></section>"
-        f"</main></div><script>{THEME_JS}</script></body></html>"
+        f"</main>{SITE_FOOTER_HTML}</div><script>{THEME_JS}</script></body></html>"
     )
 
 
