@@ -34,6 +34,7 @@ class DashboardConfig:
     port: int = 8765
     user: str = "root"
     replay_dir: Path | None = None
+    binaries_dir: Path | None = None
     interval: float = 1.0
 
 
@@ -62,9 +63,11 @@ def iter_live_frames(
         ssh.close()
 
 
-def iter_replay_frames(replay_dir: Path) -> Iterator[dict[str, Any]]:
+def iter_replay_frames(
+    replay_dir: Path, binaries_dir: Path | None = None
+) -> Iterator[dict[str, Any]]:
     """Yield frames from a recorded session or capture folder."""
-    _, frames = load_replay_session(replay_dir)
+    _, frames = load_replay_session(replay_dir, binaries_dir=binaries_dir)
     yield from frames
 
 
@@ -85,7 +88,7 @@ def _stream_sse(
     handler.send_header("Cache-Control", "no-cache")
     handler.end_headers()
     stream = (
-        iter_replay_frames(cfg.replay_dir)
+        iter_replay_frames(cfg.replay_dir, binaries_dir=cfg.binaries_dir)
         if cfg.replay_dir is not None
         else iter_live_frames(cfg, client=client, max_frames=max_frames)
     )

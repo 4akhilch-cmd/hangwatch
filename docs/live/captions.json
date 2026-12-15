@@ -1,22 +1,22 @@
 [
   {
     "t": 0.0,
-    "text": "T+00 s \u2014 QNX 8.0 target healthy. hangwatchd scanning /proc every 1 s."
-  },
-  {
-    "t": 8.0,
-    "text": "T+08 s \u2014 Mutex deadlock formed (config_writer <-> stats_reporter); confirmed in 2.5 s."
-  },
-  {
-    "t": 10.0,
-    "text": "T+10 s \u2014 IPC MsgSend cycle caught live between two deadlock_demo processes."
+    "text": "QNX 8.0 target healthy. hangwatchd scanning /proc every second."
   },
   {
     "t": 12.0,
-    "text": "T+12 s \u2014 Deadlocks cleared; release gate returns to PASS."
+    "text": "Mutex deadlock caught live: stats_lock and cfg_lock inverted."
   },
   {
-    "t": 14.0,
-    "text": "T+14 s \u2014 SCHED_FIFO prio 60 CPU hog starves prio 10 sensor_loop; gate BLOCKED."
+    "t": 16.0,
+    "text": "IPC cycle and FIFO hog active; release gate Blocked."
+  },
+  {
+    "t": 40.0,
+    "text": "Fixed builds deployed on target; hangwatchd verifies recovery."
+  },
+  {
+    "t": 43.0,
+    "text": "All critical/high hangs cleared. Release gate: Pass."
   }
 ]

@@ -1,4 +1,4 @@
-"""Build the Pages root engineering datasheet (``docs/index.html``) from live repo proof."""
+"""Build the Hangwatch product launch landing page (``docs/index.html``) from live repo proof."""
 
 from __future__ import annotations
 
@@ -64,212 +64,236 @@ def _lint_summary_line() -> str:
 
 
 def _fig1_section() -> str:
-    """Render FIG. 1: raw pidin line vs Hangwatch named-mutex callout."""
+    """Render Fig. 1: raw pidin hex address vs Hangwatch named-mutex callout."""
     return (
-        '<section class="hw-fig" style="margin-bottom:10px">'
-        '<div class="hw-fig-head"><h2 class="hw-fig-title">'
-        "FIG. 1 — RAW PIDIN HEX ADDRESS VS. HANGWATCH ELF SYMBOL CALLOUT</h2>"
-        '<span class="hw-fig-sub">REAL QNX 8.0 CAPTURE · samples/incident_bugs</span></div>'
-        '<div class="l-two">'
-        '<div class="l-box"><div class="l-sub">RAW PIDIN (WHAT ENGINEERS SEE TODAY)</div>'
-        "<pre> 8843290  2 mutex_demo config_writer  10r MUTEX 0x403f8e1008\n"
-        " 8843290  3 mutex_demo stats_reporter 10r MUTEX 0x403f8e1010</pre>"
-        '<p class="l-note">Hex sync addresses only. No owner TID, no symbol name, no cycle proof.'
-        "</p></div>"
-        '<div class="l-box l-box-accent"><div class="l-sub">HANGWATCH + HANGWATCHD + ELF</div>'
-        "<pre>config_writer(tid 2) --[stats_lock  (owner tid 3)]--&gt; stats_reporter\n"
-        "stats_reporter(tid 3) --[config_lock (owner tid 2)]--&gt; config_writer</pre>"
-        '<p class="l-note">On-target <code>/proc/&lt;pid&gt;/as</code> owner + ELF '
-        "<code>.symtab</code> resolves the exact C global mutex name.</p></div>"
+        '<section class="lp-sec">'
+        '<div class="hw-label">Fig. 1 · Symbol resolution</div>'
+        '<h2 class="lp-h2">From raw hex sync addresses to exact C lock names</h2>'
+        '<p class="lp-lead">Standard <code>pidin</code> shows a hex address with no owner '
+        "thread ID. Hangwatch reads QNX <code>/proc/&lt;pid&gt;/as</code> and resolves the "
+        "exact C global mutex from ELF <code>.symtab</code>.</p>"
+        '<div class="lp-two">'
+        '<div class="lp-card"><div class="hw-label">Raw pidin output</div>'
+        "<pre>8843290  2 mutex_demo config_writer  10r MUTEX 0x403f8e1008\n"
+        "8843290  3 mutex_demo stats_reporter 10r MUTEX 0x403f8e1010</pre>"
+        '<p class="lp-muted">Hex sync addresses only. No owner TID, no lock name, '
+        "no cycle proof.</p></div>"
+        '<div class="lp-card lp-card-crit"><div class="hw-label">Hangwatch + ELF symbols</div>'
+        "<pre>config_writer(tid 2)  --[stats_lock · owner tid 3]--&gt; stats_reporter\n"
+        "stats_reporter(tid 3) --[cfg_lock   · owner tid 2]--&gt; config_writer</pre>"
+        '<p class="lp-muted">Confirms persistent cycles in 2.5 s median and links straight '
+        "back to the raw offset evidence.</p></div>"
         "</div></section>"
     )
 
 
 def _fig2_section(lint_line: str) -> str:
-    """Render FIG. 2: Predict -> Catch -> Prove 3-stage pipeline drawing."""
+    """Render Fig. 2: Predict -> Catch -> Prove lifecycle."""
     return (
-        '<section class="hw-fig" style="margin-bottom:10px">'
-        '<div class="hw-fig-head"><h2 class="hw-fig-title">'
-        "FIG. 2 — PREDICT -&gt; CATCH -&gt; PROVE LIFECYCLE</h2>"
-        '<span class="hw-fig-sub">ZERO KERNEL PATCHES · STANDARD QNX 8.0 /proc</span></div>'
-        '<div class="l-three">'
-        '<div class="l-box"><div class="l-step">(1) PREDICT · CI LINT</div>'
-        f"<code>{escape(lint_line)}</code>"
-        '<p class="l-note"><code>hangwatch lint target/src</code> catches lock-order '
-        "inversions, unguarded MsgSend cycles, and fixed-priority channels in C source.</p></div>"
-        '<div class="l-box l-box-accent"><div class="l-step">(2) CATCH · ON-TARGET DAEMON</div>'
-        "<code>hangwatchd -&gt; /dev/hangwatch + slog2</code>"
-        '<p class="l-note">Scans <code>/proc</code> every 1 s, confirms persistent cycles in '
-        "2.5 s median, triggers kernel <code>tracelogger</code>, streams live SSE.</p></div>"
-        '<div class="l-box l-box-ok"><div class="l-step">(3) PROVE · BEFORE/AFTER GATE</div>'
-        "<code>hangwatch verify bugs/ fixed/ -&gt; PASS</code>"
-        '<p class="l-note">Diffs real target captures before and after the fix, failing CI if '
-        "any critical/high hang remains or regresses.</p></div>"
+        '<section class="lp-sec">'
+        '<div class="hw-label">Fig. 2 · Full lifecycle</div>'
+        '<h2 class="lp-h2">Predict in CI. Catch live on target. Prove the fix.</h2>'
+        '<div class="lp-three">'
+        '<div class="lp-card"><div class="hw-chip hw-chip-warn">1 · Predict</div>'
+        '<h3 class="lp-h3">Static C lint</h3>'
+        f"<pre>{escape(lint_line)}</pre>"
+        '<p class="lp-muted"><code>hangwatch lint</code> flags lock-order inversions, '
+        "unguarded MsgSend cycles, and fixed-priority channels before deploy.</p></div>"
+        '<div class="lp-card"><div class="hw-chip hw-chip-crit">2 · Catch</div>'
+        '<h3 class="lp-h3">On-target daemon</h3>'
+        "<pre>hangwatchd -&gt; /dev/hangwatch + slog2</pre>"
+        '<p class="lp-muted">Scans <code>/proc</code> every 1 s with zero kernel patches, '
+        "triggers <code>tracelogger</code>, and streams live SSE.</p></div>"
+        '<div class="lp-card"><div class="hw-chip hw-chip-ok">3 · Prove</div>'
+        '<h3 class="lp-h3">Before / after gate</h3>'
+        "<pre>hangwatch verify bugs/ fixed/ -&gt; Pass</pre>"
+        '<p class="lp-muted">Diffs real target captures before and after the fix, failing '
+        "CI if any critical or high hang remains.</p></div>"
         "</div></section>"
     )
 
 
 def _classes_section() -> str:
-    """Render the 6 hang classes as compact schematic cards linked to real reports."""
+    """Render the 6 real QNX 8.0 hang classes linked to offline reports & verify diffs."""
     cards = [
-        ("01 · IPC DEADLOCK", "MsgSend() cycle across processes", "report.html", "verify.html"),
+        ("IPC deadlock", "Circular MsgSend() wait across processes", "report.html", "verify.html"),
         (
-            "02 · NAMED MUTEX CYCLE",
-            "stats_lock <-> config_lock via ELF",
+            "Named mutex cycle",
+            "stats_lock <-> cfg_lock resolved from ELF",
             "report.html",
             "verify.html",
         ),
         (
-            "03 · PRIORITY INVERSION",
-            "_NTO_CHF_FIXED_PRIORITY blocks high prio",
+            "Priority inversion",
+            "_NTO_CHF_FIXED_PRIORITY blocks high-priority client",
             "inversion.html",
             "verify_inversion.html",
         ),
         (
-            "04 · ORPHANED MUTEX",
-            "Owner thread exited holding lock",
+            "Orphaned mutex",
+            "Owner thread exited while holding calib_lock",
             "orphan.html",
             "verify_orphan.html",
         ),
         (
-            "05 · HOSTAGE CLIENT",
-            "Client SEND/REPLY to SIGSTOP server",
+            "Hostage client",
+            "Client REPLY-blocked on SIGSTOP server",
             "hostage.html",
             "verify_hostage.html",
         ),
         (
-            "06 · CPU STARVATION",
-            "SCHED_FIFO prio 60 starves prio 10 loop",
+            "CPU starvation",
+            "SCHED_FIFO prio 60 starves prio 10 control loop",
             "live.html",
             "verify.html",
         ),
     ]
     items = "".join(
-        '<div class="l-card">'
-        f'<div class="l-card-t">{title}</div>'
-        f'<div class="l-card-d">{desc}</div>'
-        '<div class="l-card-links">'
-        f'<a href="{bug}" class="hw-btn">BUG REPORT</a> '
-        f'<a href="{fix}" class="hw-btn">VERIFY PASS</a>'
+        '<div class="lp-card">'
+        f'<h3 class="lp-h3">{title}</h3>'
+        f'<p class="lp-muted" style="margin:4px 0 12px">{desc}</p>'
+        '<div style="display:flex;gap:8px">'
+        f'<a href="{bug}" class="hw-btn">Bug report</a>'
+        f'<a href="{fix}" class="hw-btn">Verify pass</a>'
         "</div></div>"
         for title, desc, bug, fix in cards
     )
     return (
-        '<section class="hw-fig" style="margin-bottom:10px">'
-        '<div class="hw-fig-head"><h2 class="hw-fig-title">'
-        "SIX REAL QNX 8.0 HANG CLASSES — EVERY ONE CAPTURED &amp; VERIFIED</h2>"
-        '<span class="hw-fig-sub">CLICK ANY CARD FOR OFFLINE REPORT OR FIX DIFF</span></div>'
-        f'<div class="l-six">{items}</div></section>'
+        '<section class="lp-sec">'
+        '<div class="hw-label">Real QNX 8.0 captures</div>'
+        '<h2 class="lp-h2">Six hang classes — every one captured and verified</h2>'
+        f'<div class="lp-three">{items}</div></section>'
     )
 
 
 def build_landing_html() -> str:
-    """Build the full ``docs/index.html`` engineering datasheet."""
+    """Build the full ``docs/index.html`` product launch page."""
     st = parse_matrix_stats()
     lint_line = _lint_summary_line()
     css = (
-        ".l-hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; "
-        "align-items: center; margin-bottom: 10px; }\n"
-        ".l-pitch { font-size: 13.5px; margin: 6px 0 10px; color: var(--ink); }\n"
-        ".l-actions { display: flex; flex-wrap: wrap; gap: 6px; }\n"
-        ".l-btn-pri { background: var(--orange); color: #fff; border-color: var(--orange); "
-        "font-weight: 700; }\n"
-        ".l-hero-img { width: 100%; border: 1px solid var(--ink); display: block; }\n"
-        ".l-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
-        ".l-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }\n"
-        ".l-six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n"
-        ".l-box, .l-card { background: var(--paper); border: 1px solid var(--rule); "
-        "padding: 8px 10px; }\n"
-        ".l-box-accent { border-left: 3px solid var(--orange); }\n"
-        ".l-box-ok { border-left: 3px solid var(--green); }\n"
-        ".l-sub, .l-step, .l-card-t { font-family: var(--font-head); font-size: 11.5px; "
-        "font-weight: 700; letter-spacing: 0.08em; margin-bottom: 4px; }\n"
-        ".l-note, .l-card-d { font-family: var(--font-mono); font-size: 11px; "
-        "color: var(--ink-60); margin: 5px 0 0; }\n"
-        ".l-card-links { margin-top: 8px; display: flex; gap: 5px; }\n"
-        "pre { margin: 4px 0; padding: 6px; background: var(--sheet); border: 1px solid "
-        "var(--rule); font-family: var(--font-mono); font-size: 10.5px; overflow-x: auto; }\n"
-        "@media (max-width: 900px) { .l-hero, .l-two, .l-three, .l-six { "
-        "grid-template-columns: 1fr; } }"
+        ".lp-nav { display:flex; align-items:center; justify-content:space-between; "
+        "max-width:1160px; margin:0 auto; padding:18px 24px; }\n"
+        ".lp-hero-wrap { background:linear-gradient(180deg, rgba(79,70,229,0.045) 0%, "
+        "transparent 100%); border-bottom:1px solid var(--border); }\n"
+        ".lp-hero { max-width:1160px; margin:0 auto; padding:48px 24px 56px; text-align:center; }\n"
+        ".lp-h1 { font-size:56px; font-weight:750; letter-spacing:-0.03em; line-height:1.06; "
+        "margin:16px auto 18px; max-width:820px; color:var(--text); }\n"
+        ".lp-sub { font-size:20px; color:var(--muted); max-width:680px; margin:0 auto 28px; "
+        "line-height:1.5; }\n"
+        ".lp-cta { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; "
+        "margin-bottom:40px; }\n"
+        ".lp-cta .hw-btn { padding:10px 20px; font-size:15px; border-radius:10px; }\n"
+        ".lp-browser { max-width:1040px; margin:0 auto; background:var(--bg); "
+        "border:1px solid var(--border); border-radius:14px; overflow:hidden; "
+        "box-shadow:0 16px 40px rgba(15,23,42,0.08); text-align:left; }\n"
+        ".lp-bbar { display:flex; align-items:center; gap:7px; padding:10px 14px; "
+        "background:var(--surface); border-bottom:1px solid var(--border); }\n"
+        ".lp-dot { width:10px; height:10px; border-radius:50%; background:var(--border); }\n"
+        ".lp-url { margin-left:10px; font-family:var(--font-mono); font-size:12px; "
+        "color:var(--muted); }\n"
+        ".lp-browser img { display:block; width:100%; }\n"
+        ".lp-main { max-width:1160px; margin:0 auto; padding:16px 24px 72px; }\n"
+        ".lp-sec { padding:40px 0; border-bottom:1px solid var(--border); }\n"
+        ".lp-sec:last-child { border-bottom:0; }\n"
+        ".lp-h2 { font-size:28px; font-weight:700; letter-spacing:-0.02em; margin:6px 0 12px; }\n"
+        ".lp-h3 { font-size:18px; font-weight:650; margin:10px 0 6px; }\n"
+        ".lp-lead { font-size:16px; color:var(--muted); max-width:72ch; margin:0 0 22px; }\n"
+        ".lp-muted { font-size:14px; color:var(--muted); margin:6px 0 0; }\n"
+        ".lp-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; "
+        "margin-top:20px; }\n"
+        ".lp-stat { background:var(--surface); border:1px solid var(--border); "
+        "border-radius:12px; padding:20px 22px; }\n"
+        ".lp-stat-val { font-size:40px; font-weight:700; font-variant-numeric:tabular-nums; "
+        "letter-spacing:-0.025em; line-height:1.1; margin:6px 0 4px; }\n"
+        ".lp-two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }\n"
+        ".lp-three { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }\n"
+        ".lp-card { background:var(--surface); border:1px solid var(--border); "
+        "border-radius:12px; padding:20px 22px; }\n"
+        ".lp-card-crit { border-color:var(--crit); }\n"
+        "pre { margin:10px 0; padding:10px 12px; background:var(--bg); "
+        "border:1px solid var(--border); border-radius:8px; font-family:var(--font-mono); "
+        "font-size:12px; overflow-x:auto; color:var(--text); }\n"
+        "@media (max-width: 900px) { .lp-h1 { font-size:38px; } "
+        ".lp-stats, .lp-two, .lp-three { grid-template-columns:1fr; } }"
     )
     theme_js = (
         "(function(){const b=document.getElementById('tb-btn');"
-        "function s(t){document.documentElement.dataset.theme=t;"
-        "try{localStorage.setItem('hw-theme',t)}catch(e){}"
-        "b.textContent=t==='night'?'PAPER':'NIGHT';}"
+        "function s(t){const n=(t==='dark'||t==='night')?'dark':'light';"
+        "document.documentElement.dataset.theme=n;"
+        "try{localStorage.setItem('hw-theme',n)}catch(e){}"
+        "b.textContent=n==='dark'?'Light':'Dark';}"
         "const q=new URLSearchParams(location.search).get('theme');"
         "let sv='';try{sv=localStorage.getItem('hw-theme')||''}catch(e){}"
-        "s(q==='night'||(!q&&sv==='night')?'night':'paper');"
-        "b.addEventListener('click',()=>s(document.documentElement.dataset.theme==='night'"
-        "?'paper':'night'));})();"
+        "s(q==='dark'||q==='night'||(!q&&(sv==='dark'||sv==='night'))?'dark':'light');"
+        "b.addEventListener('click',()=>s(document.documentElement.dataset.theme==='dark'"
+        "?'light':'dark'));})();"
     )
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        "<title>HANGWATCH — QNX 8.0 Live Hang Detection &amp; Fix Verification</title>"
+        "<title>Hangwatch — Find the QNX hang. Name the lock. Prove the fix.</title>"
         f'<link rel="stylesheet" href="assets/hw.css"><style>{css}</style></head><body>'
-        '<div class="hw-sheet">'
-        '<header class="hw-header">'
-        '<div class="hw-brand"><h1 class="hw-title">HANGWATCH</h1>'
-        '<span class="hw-kv">TARGET <strong>QNX Neutrino 8.0 x86_64</strong></span>'
-        f'<span class="hw-kv">MATRIX <strong>{st.passed}/{st.total} PASS</strong></span>'
-        '<span class="hw-stamp">VERIFIED ON REAL QNX 8.0</span></div>'
+        '<div class="lp-hero-wrap">'
+        '<nav class="lp-nav" aria-label="Primary navigation">'
+        '<div class="hw-brand"><span class="hw-title">Hangwatch</span>'
+        f'<span class="hw-chip hw-chip-ok">{st.passed}/{st.total} verified on QNX 8.0</span></div>'
         '<div class="hw-controls">'
-        '<a href="live.html" class="hw-btn">Live Replay</a>'
-        '<a href="app.html" class="hw-btn">Browser App</a>'
+        '<a href="live.html" class="hw-btn">Live replay</a>'
+        '<a href="app.html" class="hw-btn">Browser app</a>'
         '<a href="report.html" class="hw-btn">Report</a>'
         f'<a href="{_REPO_URL}" class="hw-btn">GitHub</a>'
-        '<button id="tb-btn" class="hw-btn" type="button">NIGHT</button>'
-        "</div></header><main>"
-        '<section class="hw-fig l-hero"><div>'
-        '<div class="l-sub">ON-TARGET DAEMON + STATIC LINT + BEFORE/AFTER CI GATE</div>'
-        '<p class="l-pitch"><strong>Catches QNX 8.0 hangs live in 2.5 s, resolves the exact '
-        "C mutex name from ELF symbols, and proves the fix on the real target.</strong></p>"
-        '<div class="l-actions">'
-        '<a href="live.html" class="hw-btn l-btn-pri">OPEN LIVE DASHBOARD</a>'
-        '<a href="app.html" class="hw-btn">ANALYZE YOUR OWN CAPTURE</a>'
-        '<a href="report.html" class="hw-btn">OPEN FULL REPORT</a>'
-        "</div></div>"
-        '<a href="live.html"><img src="img/hero.gif" class="l-hero-img" '
-        'alt="Hangwatch live 60-second QNX 8.0 replay showing mutex deadlock and starvation">'
-        "</a></section>"
-        '<section class="hw-fig" style="margin-bottom:10px">'
-        '<div class="hw-fig-head"><h2 class="hw-fig-title">'
-        "MEASURED PROOF ON REAL QNX 8.0 (QEMU x86_64)</h2>"
-        '<span class="hw-fig-sub">SOURCE: docs/evidence/MATRIX.md</span></div>'
-        '<div class="hw-readouts" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">'
-        f'<div class="hw-readout"><div class="hw-readout-lbl">MATRIX PASS ({st.scenarios} '
-        f'SCENARIOS)</div><div class="hw-readout-val hw-readout-ok">{st.passed}/{st.total}'
-        "</div></div>"
-        f'<div class="hw-readout"><div class="hw-readout-lbl">IPC / MUTEX DETECT</div>'
-        f'<div class="hw-readout-val">{escape(st.ipc_detect)}</div></div>'
-        f'<div class="hw-readout"><div class="hw-readout-lbl">UNEXPECTED CRIT/HIGH</div>'
-        f'<div class="hw-readout-val hw-readout-ok">{st.unexpected}</div></div>'
-        '<div class="hw-readout"><div class="hw-readout-lbl">LIVE SYSTEM NOISE</div>'
-        '<div class="hw-readout-val">22-29 PROCS · 0 FA</div></div>'
+        '<button id="tb-btn" class="hw-btn" type="button">Dark</button>'
+        "</div></nav>"
+        '<header class="lp-hero">'
+        '<span class="hw-chip">QNX Neutrino 8.0 · Zero kernel patches</span>'
+        '<h1 class="lp-h1">Find the QNX hang. Name the lock. Prove the fix.</h1>'
+        '<p class="lp-sub">On-target hang detector, static C linter, and before/after CI '
+        "release gate that catches deadlocks in 2.5 s and resolves exact C mutex names "
+        "from ELF symbols.</p>"
+        '<div class="lp-cta">'
+        '<a href="live.html" class="hw-btn hw-btn-primary">Watch the live replay</a>'
+        '<a href="app.html" class="hw-btn">Try it in your browser</a>'
+        "</div>"
+        '<div class="lp-browser">'
+        '<div class="lp-bbar"><span class="lp-dot"></span><span class="lp-dot"></span>'
+        '<span class="lp-dot"></span>'
+        '<span class="lp-url">hangwatch dashboard --replay samples/live_session</span></div>'
+        '<a href="live.html"><img src="img/hero.gif" '
+        'alt="Hangwatch live 60-second QNX 8.0 replay showing named mutex deadlock and starvation">'
+        "</a></div></header></div>"
+        '<main class="lp-main">'
+        '<section class="lp-sec">'
+        '<div class="hw-label">Measured proof · docs/evidence/MATRIX.md</div>'
+        '<h2 class="lp-h2">Verified on a real running QNX 8.0 target</h2>'
+        '<div class="lp-stats">'
+        f'<div class="lp-stat"><div class="hw-label">Matrix pass ({st.scenarios} scenarios)</div>'
+        f'<div class="lp-stat-val hw-readout-ok">{st.passed}/{st.total}</div>'
+        '<div class="lp-muted">QNX 8.0 QEMU x86_64</div></div>'
+        '<div class="lp-stat"><div class="hw-label">Median detection</div>'
+        '<div class="lp-stat-val">2.5 <span class="hw-readout-unit">s</span></div>'
+        f'<div class="lp-muted">IPC {escape(st.ipc_detect)}</div></div>'
+        '<div class="lp-stat"><div class="hw-label">Unexpected crit/high</div>'
+        f'<div class="lp-stat-val hw-readout-ok">{st.unexpected}</div>'
+        '<div class="lp-muted">Zero false alarms</div></div>'
+        '<div class="lp-stat"><div class="hw-label">Full-system scan</div>'
+        '<div class="lp-stat-val">118&ndash;132</div>'
+        '<div class="lp-muted">threads &middot; 22&ndash;29 processes</div></div>'
         "</div></section>"
         f"{_fig1_section()}{_fig2_section(lint_line)}{_classes_section()}"
-        '<section class="hw-fig"><div class="hw-fig-head">'
-        '<h2 class="hw-fig-title">ECOSYSTEM &amp; AGENT INTEGRATION</h2>'
-        '<span class="hw-fig-sub">QNX CODELABS + STDIO MCP SERVER</span></div>'
-        '<div class="l-two">'
-        '<div class="l-box"><div class="l-sub">QNX CODELABS HANDS-ON LAB</div>'
-        '<p class="l-note">20-minute interactive lab following the '
-        f'<a href="{_CODELAB_URL}">qnx/codelabs</a> format: build, hang, diagnose, '
-        f'fix, and verify on QNX 8.0. (<a href="{_REPO_URL}">docs/codelab/</a>)</p></div>'
-        '<div class="l-box"><div class="l-sub">MCP AGENT SERVER (6 TOOLS)</div>'
-        '<p class="l-note">Stdio JSON-RPC server (<code>hangwatch mcp</code>) exposing '
+        '<section class="lp-sec">'
+        '<div class="hw-label">Ecosystem</div>'
+        '<h2 class="lp-h2">QNX Codelabs &amp; MCP agent server</h2>'
+        '<div class="lp-two">'
+        '<div class="lp-card"><h3 class="lp-h3">20-minute hands-on QNX Codelab</h3>'
+        '<p class="lp-muted">Follows the <a href="'
+        f'{_CODELAB_URL}">qnx/codelabs</a> format: build, hang, diagnose, fix, and '
+        f'verify on QNX 8.0. (<a href="{_REPO_URL}">docs/codelab/</a>)</p></div>'
+        '<div class="lp-card"><h3 class="lp-h3">Stdio MCP server (6 tools)</h3>'
+        '<p class="lp-muted">Run <code>hangwatch mcp</code> to expose '
         "<code>analyze_capture</code>, <code>verify_fix</code>, <code>lint_source</code>, "
         "<code>doctor</code>, <code>check_release_gate</code>, and <code>read_sample</code>."
         "</p></div></div></section>"
-        '<div class="hw-titleblock" aria-label="Drawing title block">'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">DOCUMENT</span>'
-        "<strong>HANGWATCH DATASHEET</strong></div>"
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">TARGET / OS</span>'
-        "QNX 8.0.0 x86_64</div>"
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">SHEET</span>0 OF 4</div>'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">REV</span>QL9</div></div>'
-        f"</main></div><script>{theme_js}</script></body></html>"
+        f"</main><script>{theme_js}</script></body></html>"
     )
 
 

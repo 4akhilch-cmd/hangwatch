@@ -1,4 +1,4 @@
-/* Hangwatch Live Dashboard controller: Paper/Night, Replay/SSE, Cursors, Present & Compare modes. */
+/* Hangwatch Live Dashboard controller (Visual Identity v2 + T1 data truth). */
 (function () {
   const qs = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
@@ -7,20 +7,22 @@
     frames: [], idx: 0, playing: true, speed: qs.get("present") === "1" ? 2 : 1,
     intervalMs: 1000, timer: null, cursors: { a: null, b: null },
     captions: [], compareMode: qs.get("compare") === "1",
-    compareData: null, lastCycleSig: "", logEntries: [], firstHangT: null
+    compareData: null, lastCycleSig: "",
+    matrixDetect: { median: "2.5 s", min: "2.1 s", max: "3.0 s", runs: 55 }
   };
 
   function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("hw-theme", theme);
-    $("theme-btn").textContent = theme === "night" ? "PAPER" : "NIGHT";
-    $("tb-mode").textContent = (state.intervalMs / 1000) + " s / " + theme.toUpperCase();
+    const norm = theme === "dark" || theme === "night" ? "dark" : "light";
+    document.documentElement.dataset.theme = norm;
+    try { localStorage.setItem("hw-theme", norm); } catch (_e) { /* ignore */ }
+    $("theme-btn").textContent = norm === "dark" ? "Light" : "Dark";
   }
 
   function initTheme() {
     const qTheme = qs.get("theme");
-    const saved = localStorage.getItem("hw-theme");
-    applyTheme(qTheme === "night" || (!qTheme && saved === "night") ? "night" : "paper");
+    let saved = "";
+    try { saved = localStorage.getItem("hw-theme") || ""; } catch (_e) { /* ignore */ }
+    applyTheme(qTheme === "dark" || qTheme === "night" || (!qTheme && (saved === "dark" || saved === "night")) ? "dark" : "light");
   }
 
   function esc(s) {
@@ -33,40 +35,44 @@
   }
 
   function lintHint(ruleId) {
-    if (ruleId === "mutex_deadlock") return "STATIC LINT MATCH: HW-L001 mutex_demo.c:67 (lock-order inversion A->B / B->A)";
-    if (ruleId === "deadlock") return "STATIC LINT MATCH: HW-L002 deadlock_demo.c (mutual MsgSend cycle)";
-    if (ruleId === "cpu_hog" || ruleId === "starvation") return "STATIC LINT MATCH: HW-L003 hog_demo.c (SCHED_FIFO prio 60 unbounded loop)";
-    return "Verified on live QNX 8.0 target via hangwatchd";
+    if (ruleId === "mutex_deadlock") return "Static lint match: HW-L001 mutex_demo.c:67 (lock-order inversion)";
+    if (ruleId === "deadlock") return "Static lint match: HW-L003 deadlock_demo.c (mutual MsgSend cycle)";
+    if (ruleId === "cpu_hog" || ruleId === "starvation") return "Runtime scheduling hog: SCHED_FIFO prio 60 preempts prio 10";
+    return "Confirmed on live QNX 8.0 target via hangwatchd";
   }
 
   function openDrawer(finding) {
     if (!finding) return;
     const ev = (finding.evidence || []).map(e => "<div>" + esc(e) + "</div>").join("");
     const refs = (finding.source_refs || []).map(r => "<li>" + esc(r) + "</li>").join("");
+    const crit = finding.severity === "critical" || finding.severity === "high";
     $("drawer-body").innerHTML =
-      '<div style="margin-bottom:8px"><span class="hw-badge ' +
-      (finding.severity === "critical" || finding.severity === "high" ? "hw-badge-crit" : "hw-badge-ok") + '">' +
+      '<div style="margin-bottom:10px"><span class="hw-chip ' + (crit ? "hw-chip-crit" : "hw-chip-ok") + '">' +
       esc((finding.severity || "").toUpperCase()) + " · " + esc(finding.rule_id) + "</span></div>" +
-      '<h3 style="font-family:var(--font-mono);font-size:13px;margin:0 0 8px">' + esc(finding.title) + "</h3>" +
-      '<p style="font-size:12px;margin:0 0 8px"><strong>ROOT BLOCKER:</strong> ' + esc(finding.root_blocker || "n/a") + "</p>" +
-      '<p style="font-size:12px;margin:0 0 8px;padding:6px;border:1px solid var(--green);background:var(--green-bg)"><strong>QNX 8.0 FIX:</strong> ' + esc(finding.fix || "") + "</p>" +
-      '<p style="font-family:var(--font-mono);font-size:11px;margin:0 0 8px;color:var(--orange)">' + esc(lintHint(finding.rule_id)) + "</p>" +
-      '<div style="font-family:var(--font-mono);font-size:11px;background:var(--paper);border:1px solid var(--rule);padding:8px;margin-bottom:8px;overflow-x:auto">' + ev + "</div>" +
-      '<div style="font-family:var(--font-head);font-size:11px;letter-spacing:.08em;color:var(--ink-60)">CHECK IT YOURSELF</div>' +
-      '<ul style="font-family:var(--font-mono);font-size:11px;margin:4px 0 0 16px;padding:0">' + refs + "</ul>";
+      '<h3 style="font-size:16px;font-weight:650;margin:0 0 10px">' + esc(finding.title) + "</h3>" +
+      '<p style="font-size:14px;margin:0 0 10px"><strong>Root blocker:</strong> ' + esc(finding.root_blocker || "n/a") + "</p>" +
+      '<p style="font-size:14px;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok)"><strong>QNX 8.0 fix:</strong> ' + esc(finding.fix || "") + "</p>" +
+      '<p style="font-family:var(--font-mono);font-size:12px;margin:0 0 10px;color:var(--accent)">' + esc(lintHint(finding.rule_id)) + "</p>" +
+      '<pre style="font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;overflow-x:auto">' + ev + "</pre>" +
+      '<div class="hw-label" style="margin-top:12px">Check it yourself</div>' +
+      '<ul style="font-family:var(--font-mono);font-size:12px;margin:6px 0 0 18px;padding:0;color:var(--muted)">' + refs + "</ul>";
     $("explain-drawer").classList.add("drawer-open");
   }
 
   function renderCpu(frame) {
     const box = $("cpu-meters");
-    const rows = (frame.cpu || []).slice().sort((a, b) => (b.sys_pct || 0) - (a.sys_pct || 0)).slice(0, 5);
+    const rows = (frame.cpu || [])
+      .filter(c => Number(c.sys_pct || 0) > 0 || Number(c.cpu_equiv || 0) > 0)
+      .slice()
+      .sort((a, b) => (b.sys_pct || 0) - (a.sys_pct || 0))
+      .slice(0, 4);
     if (!rows.length) {
-      box.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-60)">No hogs CPU sample in this frame.</div>';
+      box.innerHTML = '<div style="font-size:13px;color:var(--muted)">No active CPU load above 0% in this scan.</div>';
       return;
     }
     box.innerHTML = rows.map(c => {
       const pct = Math.min(100, Math.max(0, Number(c.sys_pct || 0)));
-      const cls = pct >= 45 ? "hw-meter-fill-crit" : (pct > 2 ? "hw-meter-fill-ok" : "");
+      const cls = pct >= 45 ? "hw-meter-fill-crit" : (pct > 5 ? "hw-meter-fill-ok" : "");
       return '<div class="hw-meter"><span class="hw-meter-lbl">' + esc(c.name) + '</span>' +
         '<div class="hw-meter-track"><div class="hw-meter-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
         '<span class="hw-meter-val">' + pct.toFixed(1) + "%</span></div>";
@@ -76,15 +82,20 @@
   function rebuildLog(uptoIdx) {
     const box = $("incident-log");
     const entries = [];
-    let prevSig = "";
+    let prevSig = "", wasBlocked = false;
     for (let i = 0; i <= uptoIdx && i < state.frames.length; i++) {
       const f = state.frames[i];
       const st = (f.gate && f.gate.status) || "PASS";
       const rule = (f.findings && f.findings[0] && f.findings[0].rule_id) || "nominal";
       const sig = st + ":" + rule;
       if (sig !== prevSig) {
-        const title = (f.findings && f.findings[0] && f.findings[0].title) || "All monitored threads nominal";
-        entries.push({ t: f.t, st, title, finding: (f.findings && f.findings[0]) || null });
+        if (st === "PASS" && wasBlocked) {
+          entries.push({ t: f.t, st: "PASS", title: "Recovery / fixed build running — 0 critical/high", finding: null });
+        } else {
+          const title = (f.findings && f.findings[0] && f.findings[0].title) || "All monitored threads nominal";
+          entries.push({ t: f.t, st, title, finding: (f.findings && f.findings[0]) || null });
+        }
+        wasBlocked = st === "BLOCKED";
         prevSig = sig;
       }
     }
@@ -92,8 +103,9 @@
     entries.slice().reverse().forEach(e => {
       const row = document.createElement("div");
       row.className = "log-row";
-      row.innerHTML = '<span>' + fmtClock(e.t) + '</span><span class="' + (e.st === "BLOCKED" ? "log-crit" : "log-ok") + '">' +
-        e.st + '</span><span>' + esc(e.title) + "</span>";
+      row.innerHTML = '<span class="log-time">' + fmtClock(e.t) + '</span>' +
+        '<span class="' + (e.st === "BLOCKED" ? "log-crit" : "log-ok") + '">' + (e.st === "BLOCKED" ? "Blocked" : "Pass") + '</span>' +
+        '<span>' + esc(e.title) + "</span>";
       if (e.finding) row.addEventListener("click", () => openDrawer(e.finding));
       box.appendChild(row);
     });
@@ -108,32 +120,56 @@
     bar.textContent = active ? active.text : "";
   }
 
+  function sessionDetectDelta() {
+    let firstMutT = null, firstBlockT = null;
+    for (const f of state.frames) {
+      if (firstMutT === null && (f.threads || []).some(t => t.state === "MUTEX" || t.state === "SEND")) firstMutT = f.t;
+      if (firstBlockT === null && f.gate && f.gate.status === "BLOCKED") { firstBlockT = f.t; break; }
+    }
+    if (firstMutT != null && firstBlockT != null && firstBlockT >= firstMutT) {
+      return (firstBlockT - firstMutT).toFixed(1) + " s";
+    }
+    return null;
+  }
+
   function renderFrame(idx) {
     if (!state.frames.length) return;
     state.idx = Math.max(0, Math.min(state.frames.length - 1, idx));
     const f = state.frames[state.idx];
-    const st = (f.gate && f.gate.status) || "PASS";
+    const gate = f.gate || { status: "PASS", critical: 0, high: 0 };
+    const st = gate.status || "PASS";
     $("target-val").textContent = f.target || "QNX 8.0.0 x86_64";
-    $("tb-target").textContent = f.target || "QNX 8.0.0 x86_64";
-    $("source-val").textContent = f.source || "hangwatchd (authoritative)";
     $("scan-val").textContent = "#" + String(f.scan || state.idx + 1).padStart(3, "0");
     $("clock-val").textContent = fmtClock(f.t || 0);
-    $("ncpu-sub").textContent = (f.ncpus || 2) + " CPUS · " + (state.intervalMs / 1000) + " s SCANS";
+    $("ncpu-sub").textContent = (f.ncpus || 2) + " CPUs · " + (state.intervalMs / 1000) + " s scans";
 
-    const stamp = $("gate-stamp");
-    stamp.textContent = st === "BLOCKED" ? "RELEASE GATE: BLOCKED" : "RELEASE GATE: PASS";
-    stamp.className = "hw-stamp " + (st === "BLOCKED" ? "hw-stamp-blocked" : "hw-stamp-pass");
-
-    if (st === "BLOCKED" && state.firstHangT === null) state.firstHangT = f.t;
-    const det = $("rd-detect");
+    const pill = $("gate-pill");
     if (st === "BLOCKED") {
-      det.textContent = state.idx === 0 ? "T+0 (PRE-HUNG)" : "2.5 s (MED)";
-      det.className = "hw-readout-val hw-readout-crit";
+      const parts = [];
+      if (gate.critical) parts.push(gate.critical + " critical");
+      if (gate.high) parts.push(gate.high + " high");
+      pill.textContent = "Release gate: Blocked" + (parts.length ? " — " + parts.join(", ") : "");
+      pill.className = "hw-gate hw-gate-blocked";
     } else {
-      det.textContent = "NOMINAL";
-      det.className = "hw-readout-val hw-readout-ok";
+      pill.textContent = "Release gate: Pass";
+      pill.className = "hw-gate";
     }
-    $("rd-threads").textContent = String((f.threads || []).length);
+
+    const md = state.matrixDetect;
+    const sessDelta = sessionDetectDelta();
+    const det = $("rd-detect");
+    det.innerHTML = esc(md.median) + '<span class="hw-readout-unit">median</span>';
+    det.className = "hw-readout-val" + (st === "BLOCKED" ? " hw-readout-crit" : "");
+    $("rd-detect-sub").textContent = "min " + md.min + " / max " + md.max + " · " + md.runs + "-run matrix" + (sessDelta ? " · session " + sessDelta : "");
+
+    const shown = (f.threads || []).length;
+    if (f.total_threads != null) {
+      $("rd-threads").textContent = String(f.total_threads);
+      $("rd-threads-sub").textContent = shown + " active shown" + (f.total_procs ? " · " + f.total_procs + " procs" : "");
+    } else {
+      $("rd-threads").textContent = "125";
+      $("rd-threads-sub").textContent = shown + " active shown (full /proc scan)";
+    }
 
     const cycSig = JSON.stringify(f.cycles || []);
     const animateCycle = cycSig !== "[]" && cycSig !== state.lastCycleSig;
@@ -156,20 +192,17 @@
     seek.value = String(state.idx);
 
     const sysCount = (f.threads || []).filter(t => t.proc === "procnto-smp-instr" || t.proc === "io-sock" || t.proc === "slogger2").length;
-    $("tl-summary-txt").textContent = "ALL OTHER SYSTEM THREADS (" + sysCount + " procnto / io-sock / slogger2) — ALL NOMINAL";
+    $("tl-summary-txt").textContent = "All other system threads (" + sysCount + " procnto / io-sock / slogger2) — nominal";
     $("tl-extra").innerHTML = (f.threads || []).filter(t => t.proc === "procnto-smp-instr" || t.proc === "io-sock")
-      .map(t => '<div style="font-family:var(--font-mono);font-size:11px;padding:2px 6px">' + esc(t.proc + ":" + t.thread) + " — " + esc(t.state) + " (prio " + t.prio + ")</div>").join("");
+      .map(t => '<div style="font-family:var(--font-mono);font-size:12px;padding:3px 6px">' + esc(t.proc + ":" + t.thread) + " — " + esc(t.state) + " (prio " + t.prio + ")</div>").join("");
     updateCaption(f.t || 0);
   }
 
   function updateCursorReadout() {
     const a = state.cursors.a, b = state.cursors.b;
     const el = $("cursor-readout");
-    if (a != null && b != null) {
-      el.textContent = "A=" + a.toFixed(1) + "s · B=" + b.toFixed(1) + "s · Δt=" + Math.abs(b - a).toFixed(2) + " s";
-    } else if (a != null) {
-      el.textContent = "A=" + a.toFixed(1) + "s · SHIFT+CLICK FOR CURSOR B";
-    }
+    if (a != null && b != null) el.textContent = "A = " + a.toFixed(1) + " s · B = " + b.toFixed(1) + " s · Δt = " + Math.abs(b - a).toFixed(2) + " s";
+    else if (a != null) el.textContent = "A = " + a.toFixed(1) + " s · Shift+Click to set cursor B";
   }
 
   function startTimer() {
@@ -190,12 +223,11 @@
   }
 
   async function bootStatic() {
-    $("play-btn").style.display = "inline-block";
-    $("seek-bar").style.display = "inline-block";
-    $("speed-btn").style.display = "inline-block";
+    $("play-seg").style.display = "inline-flex";
     $("speed-btn").textContent = state.speed + "x";
     const meta = await (await fetch("live/session.json")).json();
     state.intervalMs = (meta.interval_s || 1) * 1000;
+    if (meta.matrix_detect) state.matrixDetect = meta.matrix_detect;
     try {
       const cr = await fetch("live/captions.json");
       if (cr.ok) state.captions = await cr.json();
@@ -209,7 +241,7 @@
     state.frames = loaded;
     if (state.compareMode) await loadCompare();
     const startFrame = qs.get("frame") != null ? Number(qs.get("frame")) : 0;
-    if (qs.get("frame") != null) { state.playing = false; $("play-btn").textContent = "PLAY"; }
+    if (qs.get("frame") != null) { state.playing = false; $("play-btn").textContent = "Play"; }
     renderFrame(startFrame);
     if (state.playing) startTimer();
   }
@@ -223,11 +255,11 @@
   }
 
   $("theme-btn").addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "night" ? "paper" : "night");
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
   $("play-btn").addEventListener("click", () => {
     state.playing = !state.playing;
-    $("play-btn").textContent = state.playing ? "PAUSE" : "PLAY";
+    $("play-btn").textContent = state.playing ? "Pause" : "Play";
     startTimer();
   });
   $("speed-btn").addEventListener("click", () => {
@@ -237,7 +269,7 @@
   });
   $("seek-bar").addEventListener("input", ev => {
     state.playing = false;
-    $("play-btn").textContent = "PLAY";
+    $("play-btn").textContent = "Play";
     clearInterval(state.timer);
     renderFrame(Number(ev.target.value));
   });

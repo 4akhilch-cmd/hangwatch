@@ -8,8 +8,8 @@ from pathlib import Path
 
 from hangwatch.model import Snapshot, Thread
 
-_NODE_W = 280
-_NODE_H = 44
+_NODE_W = 284
+_NODE_H = 48
 _MAX_LABEL_LEN = 30
 _MAX_SUB_LEN = 40
 
@@ -57,24 +57,20 @@ def render_box(cx: float, cy: float, box: NodeBox) -> str:
     is_crit = box.kind in {"deadlock", "root"}
     is_exited = "EXITED OWNER" in box.subtitle
     is_stopped = "[STOPPED]" in box.subtitle
-    fill = (
-        "url(#hw-hatch)"
-        if is_stopped
-        else ("var(--orange-bg, #FDECE3)" if is_crit else "var(--sheet, #FAF8F3)")
-    )
-    stroke = "var(--orange, #E8590C)" if is_crit else "var(--ink, #1B1B1B)"
-    dash = ' stroke-dasharray="5 3"' if is_exited else ""
+    fill = "url(#hw-hatch)" if is_stopped else "var(--bg, #FFFFFF)"
+    stroke = "var(--crit, #DC2626)" if is_crit else "var(--border, #E4E7EC)"
+    dash = ' stroke-dasharray="6 4"' if is_exited else ""
     pid = box.pid
     body = (
         f'<rect x="{cx - _NODE_W / 2:.1f}" y="{cy - _NODE_H / 2:.1f}" '
-        f'width="{_NODE_W}" height="{_NODE_H}" rx="2" fill="{fill}" '
+        f'width="{_NODE_W}" height="{_NODE_H}" rx="10" fill="{fill}" '
         f'stroke="{stroke}" stroke-width="1.8"{dash}/>'
         f'<text x="{cx:.1f}" y="{cy - 4:.1f}" text-anchor="middle" '
-        f'fill="var(--ink, #1B1B1B)" font-family="var(--font-mono, monospace)" '
-        f'font-size="11.5" font-weight="700">{escape(box.title)}</text>'
-        f'<text x="{cx:.1f}" y="{cy + 13:.1f}" text-anchor="middle" '
-        f'fill="var(--ink-60, #6B6A66)" font-family="var(--font-mono, monospace)" '
-        f'font-size="10">{escape(box.subtitle)}</text>'
+        f'fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" '
+        f'font-size="13" font-weight="600">{escape(box.title)}</text>'
+        f'<text x="{cx:.1f}" y="{cy + 14:.1f}" text-anchor="middle" '
+        f'fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" '
+        f'font-size="10.5">{escape(box.subtitle)}</text>'
     )
     return (
         f'<a href="#thread-table" tabindex="0" role="button" data-pid="{pid}" '
@@ -88,18 +84,18 @@ def render_box(cx: float, cy: float, box: NodeBox) -> str:
 def render_legend(total_w: float, y: float) -> str:
     """Render a compact horizontal legend bar at the bottom of the SVG."""
     items = [
-        ("var(--orange, #E8590C)", "Deadlock / Inversion / Orphan"),
-        ("var(--ink-60, #6B6A66)", "Waiting / Starved / Blocked"),
-        ("var(--green, #2B8A3E)", "Running / Nominal"),
+        ("var(--crit, #DC2626)", "Deadlock / Inversion / Orphan"),
+        ("var(--warn, #B45309)", "Waiting / Starved / Blocked"),
+        ("var(--ok, #15803D)", "Running / Nominal"),
     ]
     step = total_w / len(items)
     parts = [f'<g transform="translate(0,{y:.1f})">']
     for idx, (color, label) in enumerate(items):
         lx = 24.0 + idx * step
         parts.append(
-            f'<rect x="{lx:.1f}" y="8" width="10" height="10" rx="1" fill="{color}"/>'
-            f'<text x="{lx + 16:.1f}" y="17" fill="var(--ink-60, #6B6A66)" '
-            f'font-family="var(--font-mono, monospace)" font-size="10.5">{escape(label)}</text>'
+            f'<circle cx="{lx + 5:.1f}" cy="13" r="4.5" fill="{color}"/>'
+            f'<text x="{lx + 16:.1f}" y="17" fill="var(--muted, #475569)" '
+            f'font-family="var(--font-sans, sans-serif)" font-size="12">{escape(label)}</text>'
         )
     parts.append("</g>")
     return "".join(parts)

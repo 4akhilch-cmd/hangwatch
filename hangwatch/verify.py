@@ -126,23 +126,24 @@ def render_verify_text(result: VerifyResult, console: Console | None = None) -> 
 
 
 def render_verify_html(result: VerifyResult) -> str:
-    """Render a single-file offline HTML before/after verification datasheet."""
+    """Render a single-file offline HTML before/after verification report."""
     verdict = (
         "PASS: all critical/high issues fixed with zero high+ regressions."
         if result.passed
         else "FAIL: critical/high issues remain or were introduced."
     )
     verdict_cls = "verdict" if result.passed else "verdict verdict-alert"
-    stamp = (
-        '<span class="hw-stamp">VERIFICATION: PASS</span>'
+    gate = (
+        '<span class="hw-gate">Release gate: Pass</span>'
         if result.passed
-        else '<span class="hw-stamp hw-stamp-blocked">VERIFICATION: FAIL</span>'
+        else '<span class="hw-gate hw-gate-blocked">Release gate: Blocked</span>'
     )
     body_rows = "".join(
         f'<tr><td><span class="badge b-{row.status}">'
         f"{escape(row.status.replace('_', ' ').upper())}</span></td>"
-        f"<td>{escape(row.severity.upper())}</td><td>{escape(row.rule_id)}</td>"
-        f"<td>{escape(row.process)}</td><td>{escape(row.thread)}</td>"
+        f'<td>{escape(row.severity.upper())}</td><td class="hw-mono">{escape(row.rule_id)}</td>'
+        f'<td class="hw-mono">{escape(row.process)}</td>'
+        f'<td class="hw-mono">{escape(row.thread)}</td>'
         f"<td>{escape(row.title)}</td></tr>"
         for row in result.rows
     )
@@ -153,27 +154,23 @@ def render_verify_html(result: VerifyResult) -> str:
         f"<title>Hangwatch Verify Report</title><style>{REPORT_CSS}</style></head><body>"
         '<div class="hw-sheet"><header class="hw-header" style="display:block">'
         '<div class="controls" style="justify-content:space-between;margin-bottom:4px">'
-        f'<div class="hw-brand"><h1 class="hw-title">HANGWATCH FIX VERIFICATION</h1>{stamp}</div>'
+        f'<div class="hw-brand"><h1 class="hw-title" style="font-size:26px">'
+        f"Hangwatch Fix Verification</h1>{gate}</div>"
         '<div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a>'
         '<button id="hw-theme-btn" class="hw-btn" type="button" '
-        'onclick="toggleHwTheme()">NIGHT</button></div></div>'
+        'onclick="toggleHwTheme()">Dark</button></div></div>'
         f'<p class="tagline">{REPORT_TAGLINE}</p></header><main>'
         '<div class="verify-cols">'
-        f'<div class="verify-box"><strong>BEFORE:</strong> {escape(result.before_source)}</div>'
-        f'<div class="verify-box"><strong>AFTER:</strong> {escape(result.after_source)}</div>'
+        f'<div class="verify-box"><strong>Before:</strong> {escape(result.before_source)}</div>'
+        f'<div class="verify-box"><strong>After:</strong> {escape(result.after_source)}</div>'
         f'</div><div class="{verdict_cls}">{escape(verdict)}</div>'
         '<section class="hw-fig"><div class="hw-fig-head">'
-        '<h2 class="hw-fig-title">BEFORE / AFTER FINDING DIFF</h2>'
-        f'<span class="hw-fig-sub">{len(result.rows)} FINDING(S) COMPARED</span></div>'
+        '<h2 class="hw-fig-title">Before / after finding diff</h2>'
+        f'<span class="hw-fig-sub">{len(result.rows)} finding(s) compared</span></div>'
         '<div class="table-wrap"><table><thead><tr><th scope="col">Status</th>'
         '<th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th>'
         f'<th scope="col">Thread</th><th scope="col">Title</th></tr></thead>'
         f"<tbody>{body_rows}</tbody></table></div></section>"
-        '<div class="hw-titleblock" aria-label="Drawing title block">'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">DOCUMENT</span>'
-        "<strong>FIX VERIFICATION SHEET</strong></div>"
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">SHEET</span>3 OF 4</div>'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">REV</span>QL9</div></div>'
         f"</main></div><script>{THEME_JS}</script></body></html>"
     )
 

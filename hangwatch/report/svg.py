@@ -195,36 +195,36 @@ def _render_panel(x0: float, y0: float, panel: IncidentPanel) -> str:
         else ("url(#arr-amber)" if panel.accent == "#f0883e" else "url(#arr-blue)")
     )
     accent_css = (
-        "var(--orange, #E8590C)"
+        "var(--crit, #DC2626)"
         if panel.accent in {"#f85149", "#f0883e"}
-        else "var(--ink-60, #6B6A66)"
+        else "var(--accent, #4F46E5)"
     )
     if panel.bidirectional:
         edges = (
-            f'<path d="M {cx - 58:.1f} {top_y + 22:.1f} Q {cx - 92:.1f} {mid_y:.1f} '
-            f'{cx - 58:.1f} {bot_y - 22:.1f}" fill="none" stroke="{accent_css}" '
-            f'stroke-width="2.2" marker-end="{marker}"/>'
-            f'<path d="M {cx + 58:.1f} {bot_y - 22:.1f} Q {cx + 92:.1f} {mid_y:.1f} '
-            f'{cx + 58:.1f} {top_y + 22:.1f}" fill="none" stroke="{accent_css}" '
-            f'stroke-width="2.2" marker-end="{marker}"/>'
+            f'<path d="M {cx - 58:.1f} {top_y + 24:.1f} Q {cx - 92:.1f} {mid_y:.1f} '
+            f'{cx - 58:.1f} {bot_y - 24:.1f}" fill="none" stroke="{accent_css}" '
+            f'stroke-width="2.4" marker-end="{marker}"/>'
+            f'<path d="M {cx + 58:.1f} {bot_y - 24:.1f} Q {cx + 92:.1f} {mid_y:.1f} '
+            f'{cx + 58:.1f} {top_y + 24:.1f}" fill="none" stroke="{accent_css}" '
+            f'stroke-width="2.4" marker-end="{marker}"/>'
         )
     else:
         edges = (
-            f'<line x1="{cx:.1f}" y1="{top_y + 22:.1f}" x2="{cx:.1f}" y2="{bot_y - 24:.1f}" '
-            f'stroke="{accent_css}" stroke-width="2.2" marker-end="{marker}"/>'
+            f'<line x1="{cx:.1f}" y1="{top_y + 24:.1f}" x2="{cx:.1f}" y2="{bot_y - 26:.1f}" '
+            f'stroke="{accent_css}" stroke-width="2.4" marker-end="{marker}"/>'
         )
     return (
-        f'<g><rect x="{x0:.1f}" y="{y0:.1f}" width="{_PANEL_W}" height="{_PANEL_H}" rx="2" '
-        f'fill="var(--paper, #F4F1EA)" stroke="var(--rule, #D5D2C8)" stroke-width="1.2"/>'
-        f'<text x="{cx:.1f}" y="{y0 + 22:.1f}" text-anchor="middle" fill="{accent_css}" '
-        f'font-family="var(--font-head, sans-serif)" font-size="12.5" font-weight="700" '
-        f'letter-spacing="0.08em" style="text-transform:uppercase">{escape(panel.caption)}</text>'
+        f'<g><rect x="{x0:.1f}" y="{y0:.1f}" width="{_PANEL_W}" height="{_PANEL_H}" rx="12" '
+        f'fill="var(--surface, #F7F8FA)" stroke="var(--border, #E4E7EC)" stroke-width="1.2"/>'
+        f'<text x="{cx:.1f}" y="{y0 + 24:.1f}" text-anchor="middle" fill="{accent_css}" '
+        f'font-family="var(--font-sans, sans-serif)" font-size="14" font-weight="700">'
+        f"{escape(panel.caption)}</text>"
         f"{edges}"
-        f'<rect x="{cx - 98:.1f}" y="{mid_y - 11:.1f}" width="196" height="22" rx="1" '
-        f'fill="var(--sheet, #FAF8F3)" stroke="var(--ink-30, #B8B5AC)" stroke-width="1"/>'
+        f'<rect x="{cx - 104:.1f}" y="{mid_y - 12:.1f}" width="208" height="24" rx="6" '
+        f'fill="var(--bg, #FFFFFF)" stroke="var(--border, #E4E7EC)" stroke-width="1"/>'
         f'<text x="{cx:.1f}" y="{mid_y + 4:.1f}" text-anchor="middle" '
-        f'fill="var(--ink, #1B1B1B)" font-family="var(--font-mono, monospace)" '
-        f'font-size="10.5" font-weight="700">{escape(panel.edge_label)}</text>'
+        f'fill="var(--text, #0F172A)" font-family="var(--font-mono, monospace)" '
+        f'font-size="12" font-weight="700">{escape(panel.edge_label)}</text>'
         f"{render_box(cx, top_y, panel.top)}"
         f"{render_box(cx, bot_y, panel.bottom)}</g>"
     )

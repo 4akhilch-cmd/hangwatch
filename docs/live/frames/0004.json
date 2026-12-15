@@ -1,53 +1,11 @@
 {
-  "t": 3.0,
+  "t": 4.54,
   "scan": 4,
   "target": "QNX 8.0.0 x86_64",
-  "source": "hangwatchd + pidin",
+  "source": "pidin only",
   "ncpus": 2,
   "trace_path": "",
   "threads": [
-    {
-      "pid": 3469314,
-      "tid": 1,
-      "proc": "hangwatchd",
-      "thread": "hw_resmgr",
-      "prio": 10,
-      "policy": "r",
-      "state": "RECEIVE",
-      "blocked_int": 1,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0
-    },
-    {
-      "pid": 3469314,
-      "tid": 2,
-      "proc": "hangwatchd",
-      "thread": "hw_scanner",
-      "prio": 10,
-      "policy": "r",
-      "state": "REPLY",
-      "blocked_int": 1,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0
-    },
-    {
-      "pid": 1,
-      "tid": 3,
-      "proc": "procnto-smp-instr",
-      "thread": "ipi_cpu_0",
-      "prio": 255,
-      "policy": "o",
-      "state": "READY",
-      "blocked_int": null,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 1
-    },
     {
       "pid": 1,
       "tid": 4,
@@ -60,11 +18,13 @@
       "mutex_owner_tid": null,
       "mutex_name": "",
       "blocked_ms": 0,
-      "ready_scans": 0
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
     },
     {
       "pid": 1,
-      "tid": 15,
+      "tid": 10,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -74,24 +34,60 @@
       "mutex_owner_tid": null,
       "mutex_name": "",
       "blocked_ms": 0,
-      "ready_scans": 0
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
     },
     {
       "pid": 57351,
       "tid": 1,
       "proc": "ksh",
-      "thread": "tid:1",
+      "thread": "1",
       "prio": 10,
       "policy": "r",
       "state": "REPLY",
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 15891139,
-      "ready_scans": 0
+      "blocked_ms": 0,
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
     },
     {
-      "pid": 8654869,
+      "pid": 163853,
+      "tid": 28,
+      "proc": "io-sock",
+      "thread": "resmgr chan 2",
+      "prio": 21,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
+    },
+    {
+      "pid": 10989582,
+      "tid": 1,
+      "proc": "sshd-session",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
+    },
+    {
+      "pid": 11108371,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -102,49 +98,14 @@
       "mutex_owner_tid": null,
       "mutex_name": "",
       "blocked_ms": 0,
-      "ready_scans": 0
+      "ready_scans": 0,
+      "mutex_symbol": "",
+      "mutex_raw": ""
     }
   ],
   "cycles": [],
   "findings": [],
-  "cpu": [
-    {
-      "pid": 1,
-      "name": "procnto-smp-instr",
-      "cpu_equiv": 0.02,
-      "sys_pct": 3.0
-    },
-    {
-      "pid": 16387,
-      "name": "slogger2",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 28676,
-      "name": "pci-server",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 49157,
-      "name": "devc-ser8250",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 61446,
-      "name": "fsevmgr",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    },
-    {
-      "pid": 57351,
-      "name": "ksh",
-      "cpu_equiv": 0.0,
-      "sys_pct": 0.0
-    }
-  ],
+  "cpu": [],
   "gate": {
     "status": "PASS",
     "critical": 0,

@@ -69,6 +69,9 @@ def lint_cmd(
 def dashboard_cmd(
     host: Annotated[str, typer.Option("--host", help="Target QNX IP for live SSE mode.")] = "",
     replay: Annotated[Path | None, typer.Option("--replay", help="Replay session/capture.")] = None,
+    binaries: Annotated[
+        Path | None, typer.Option("--binaries", help="Directory with target ELF binaries.")
+    ] = Path("samples/incident_bugs/bin"),
     port: Annotated[int, typer.Option("--port", help="Local HTTP port.")] = 8765,
     user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
 ) -> None:
@@ -76,7 +79,10 @@ def dashboard_cmd(
     if not host and replay is None:
         typer.echo("Error: pass either --host IP or --replay DIR.", err=True)
         raise typer.Exit(code=1)
-    serve_dashboard(DashboardConfig(host=host, port=port, user=user, replay_dir=replay))
+    bin_dir = binaries if binaries is not None and binaries.is_dir() else None
+    serve_dashboard(
+        DashboardConfig(host=host, port=port, user=user, replay_dir=replay, binaries_dir=bin_dir)
+    )
 
 
 def record_cmd(

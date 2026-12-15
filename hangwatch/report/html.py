@@ -169,19 +169,19 @@ def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
 
 
 def _gate_badge_html(findings: list[Finding]) -> str:
-    """Render the release gate status stamp for the report header."""
+    """Render the release gate status pill for the report header."""
     crit = sum(1 for f in findings if f.severity == "critical")
     high = sum(1 for f in findings if f.severity == "high")
     if crit + high == 0:
-        return '<span class="hw-stamp">RELEASE GATE: PASS</span>'
+        return '<span class="hw-gate">Release gate: Pass</span>'
     parts = ([f"{crit} critical"] if crit else []) + ([f"{high} high"] if high else [])
     return (
-        f'<span class="hw-stamp hw-stamp-blocked">RELEASE GATE: BLOCKED ({", ".join(parts)})</span>'
+        f'<span class="hw-gate hw-gate-blocked">Release gate: Blocked — {", ".join(parts)}</span>'
     )
 
 
 def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> str:
-    """Render semantic page header with target metadata and release gate stamp."""
+    """Render semantic page header with target metadata and release gate pill."""
     info = snapshot.info
     src = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
     meta_items = [
@@ -207,12 +207,12 @@ def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> st
     return (
         '<header class="hw-header" style="display:block">'
         '<div class="controls" style="justify-content:space-between;margin-bottom:4px">'
-        f'<div class="hw-brand"><h1 class="hw-title">HANGWATCH REPORT</h1>'
-        f"{_gate_badge_html(findings)}</div>"
+        f'<div class="hw-brand"><h1 class="hw-title" style="font-size:26px">'
+        f"Hangwatch Report</h1>{_gate_badge_html(findings)}</div>"
         '<div class="hw-controls">'
         '<a href="app.html" class="hw-btn">Try your own capture</a>'
         '<button id="hw-theme-btn" class="hw-btn" type="button" '
-        'onclick="toggleHwTheme()">NIGHT</button></div></div>'
+        'onclick="toggleHwTheme()">Dark</button></div></div>'
         f'<p class="tagline">{REPORT_TAGLINE}</p>'
         f'<div class="meta">{spans}</div>{trace_html}</header>'
     )
@@ -235,15 +235,6 @@ def render_html_report(
         opts.ai_explanation
         or "Offline mode active: displaying deterministic rule-based explanations and fixes above."
     )
-    tb = (
-        '<div class="hw-titleblock" aria-label="Drawing title block">'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">DOCUMENT</span>'
-        "<strong>INCIDENT DATASHEET</strong></div>"
-        f'<div class="hw-tb-cell"><span class="hw-tb-lbl">CAPTURE</span>'
-        f"{escape(snapshot.source.replace(chr(92), '/'))}</div>"
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">SHEET</span>2 OF 4</div>'
-        '<div class="hw-tb-cell"><span class="hw-tb-lbl">REV</span>QL9</div></div>'
-    )
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -254,16 +245,16 @@ def render_html_report(
         f"{_render_header(snapshot, opts.mode, findings)}<main>"
         f'<section class="hw-fig" aria-label="Verdict and wait-for graph">'
         '<div class="hw-fig-head"><h2 class="hw-fig-title">'
-        "FIG. 1 — WAIT-FOR &amp; LOCK OWNERSHIP GRAPH</h2>"
-        '<span class="hw-fig-sub">CLICK NODE TO FILTER TABLES</span></div>'
+        '<span class="hw-fig-num">Fig. 1</span>Wait-for &amp; lock ownership graph</h2>'
+        '<span class="hw-fig-sub">Click a node to filter tables</span></div>'
         f'<div class="{verdict_cls}">{escape(verdict)}</div>'
         f'{stepper_bar}<div id="svg-wrap" class="svg-wrap">{svg_html}</div></section>'
         f"{_render_kpis(snapshot, findings)}"
         f"{_render_findings(findings, opts.show_all)}"
         f"{_render_threads(snapshot, involved_pids)}"
         f"{_render_timeline(snapshot, involved_pids)}"
-        f'<section class="hw-fig" style="margin-top:10px">'
-        '<div class="hw-fig-head"><h2 class="hw-fig-title">INCIDENT ANALYSIS</h2></div>'
-        f'<div class="ai-panel">{ai_text}</div></section>{tb}'
+        f'<section class="hw-fig" style="margin-top:16px">'
+        '<div class="hw-fig-head"><h2 class="hw-fig-title">Incident analysis</h2></div>'
+        f'<div class="ai-panel">{ai_text}</div></section>'
         f"</main></div>{frames_script}<script>{REPORT_JS}</script></body></html>"
     )

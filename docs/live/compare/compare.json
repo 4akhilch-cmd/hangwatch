@@ -7,6 +7,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 127,
+      "total_procs": 27,
       "threads": [
         {
           "pid": 421890,
@@ -19,6 +21,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -33,6 +37,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -47,6 +53,8 @@
           "blocked_int": 729104,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 11496,
           "ready_scans": 0
         },
@@ -61,6 +69,8 @@
           "blocked_int": 729103,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 12494,
           "ready_scans": 0
         },
@@ -75,6 +85,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -89,6 +101,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 3,
           "mutex_name": "stats_lock",
+          "mutex_symbol": "stats_lock",
+          "mutex_raw": "mutex_demo+0x2008",
           "blocked_ms": 14296,
           "ready_scans": 0
         },
@@ -103,6 +117,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 2,
           "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 14296,
           "ready_scans": 0
         },
@@ -117,6 +133,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 14496,
           "ready_scans": 0
         },
@@ -131,6 +149,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 12
         },
@@ -145,6 +165,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -159,6 +181,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -173,6 +197,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 44115,
           "ready_scans": 0
         },
@@ -187,6 +213,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -201,6 +229,8 @@
           "blocked_int": 163853,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -215,6 +245,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -380,30 +412,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.94,
           "sys_pct": 95.0
-        },
-        {
-          "pid": 729103,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729104,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729109,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {
@@ -419,6 +427,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 127,
+      "total_procs": 27,
       "threads": [
         {
           "pid": 421890,
@@ -431,6 +441,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -445,6 +457,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -459,6 +473,8 @@
           "blocked_int": 729104,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 14607,
           "ready_scans": 0
         },
@@ -473,6 +489,8 @@
           "blocked_int": 729103,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 15606,
           "ready_scans": 0
         },
@@ -487,6 +505,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -501,6 +521,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 3,
           "mutex_name": "stats_lock",
+          "mutex_symbol": "stats_lock",
+          "mutex_raw": "mutex_demo+0x2008",
           "blocked_ms": 17424,
           "ready_scans": 0
         },
@@ -515,6 +537,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 2,
           "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 17426,
           "ready_scans": 0
         },
@@ -529,6 +553,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 17632,
           "ready_scans": 0
         },
@@ -543,6 +569,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 15
         },
@@ -557,6 +585,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -571,6 +601,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -585,6 +617,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 47178,
           "ready_scans": 0
         },
@@ -599,6 +633,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 1
         },
@@ -613,6 +649,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -778,30 +816,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.94,
           "sys_pct": 95.0
-        },
-        {
-          "pid": 729103,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729104,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729109,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {
@@ -817,6 +831,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 130,
+      "total_procs": 29,
       "threads": [
         {
           "pid": 421890,
@@ -829,6 +845,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -843,6 +861,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -857,6 +877,8 @@
           "blocked_int": 729104,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 16671,
           "ready_scans": 0
         },
@@ -871,6 +893,8 @@
           "blocked_int": 729103,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 17669,
           "ready_scans": 0
         },
@@ -885,6 +909,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -899,6 +925,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 3,
           "mutex_name": "stats_lock",
+          "mutex_symbol": "stats_lock",
+          "mutex_raw": "mutex_demo+0x2008",
           "blocked_ms": 19471,
           "ready_scans": 0
         },
@@ -913,6 +941,8 @@
           "blocked_int": null,
           "mutex_owner_tid": 2,
           "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 19471,
           "ready_scans": 0
         },
@@ -927,6 +957,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 19671,
           "ready_scans": 0
         },
@@ -941,6 +973,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 17
         },
@@ -955,6 +989,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -969,6 +1005,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -983,6 +1021,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 49288,
           "ready_scans": 0
         },
@@ -997,6 +1037,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1011,6 +1053,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1025,6 +1069,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -1190,30 +1236,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.94,
           "sys_pct": 95.0
-        },
-        {
-          "pid": 729103,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729104,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 729109,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {
@@ -1231,6 +1253,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 129,
+      "total_procs": 26,
       "threads": [
         {
           "pid": 421890,
@@ -1243,6 +1267,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1257,6 +1283,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1271,6 +1299,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1285,6 +1315,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1299,6 +1331,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1313,6 +1347,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1327,6 +1363,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1341,6 +1379,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1354,7 +1394,9 @@
           "state": "MUTEX",
           "blocked_int": null,
           "mutex_owner_tid": 2,
-          "mutex_name": "mutex_demo+0x2010",
+          "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 17,
           "ready_scans": 0
         },
@@ -1369,6 +1411,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 14996,
           "ready_scans": 0
         },
@@ -1383,6 +1427,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1397,6 +1443,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1411,6 +1459,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1425,6 +1475,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 74044,
           "ready_scans": 0
         },
@@ -1439,6 +1491,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1453,6 +1507,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -1465,30 +1521,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.26,
           "sys_pct": 28.0
-        },
-        {
-          "pid": 1581071,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581072,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581075,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {
@@ -1504,6 +1536,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 128,
+      "total_procs": 25,
       "threads": [
         {
           "pid": 421890,
@@ -1516,6 +1550,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1530,6 +1566,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1544,6 +1582,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1558,6 +1598,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1572,6 +1614,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1586,6 +1630,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1600,6 +1646,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1614,6 +1662,8 @@
           "blocked_int": 1581075,
           "mutex_owner_tid": 3,
           "mutex_name": "0x47e66f4010",
+          "mutex_symbol": "",
+          "mutex_raw": "0x47e66f4010",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1627,7 +1677,9 @@
           "state": "MUTEX",
           "blocked_int": null,
           "mutex_owner_tid": 2,
-          "mutex_name": "mutex_demo+0x2010",
+          "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 38,
           "ready_scans": 0
         },
@@ -1642,6 +1694,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 17027,
           "ready_scans": 0
         },
@@ -1656,6 +1710,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1670,6 +1726,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1684,6 +1742,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1698,6 +1758,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1712,6 +1774,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 76081,
           "ready_scans": 0
         },
@@ -1726,6 +1790,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -1738,30 +1804,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.26,
           "sys_pct": 28.0
-        },
-        {
-          "pid": 1581071,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581072,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581075,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {
@@ -1777,6 +1819,8 @@
       "source": "hangwatchd + pidin",
       "ncpus": 2,
       "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+      "total_threads": 132,
+      "total_procs": 29,
       "threads": [
         {
           "pid": 421890,
@@ -1789,6 +1833,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1803,6 +1849,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1817,6 +1865,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1831,6 +1881,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1845,6 +1897,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1859,6 +1913,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1873,6 +1929,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1886,7 +1944,9 @@
           "state": "MUTEX",
           "blocked_int": null,
           "mutex_owner_tid": 3,
-          "mutex_name": "mutex_demo+0x2010",
+          "mutex_name": "cfg_lock",
+          "mutex_symbol": "cfg_lock",
+          "mutex_raw": "mutex_demo+0x2010",
           "blocked_ms": 61,
           "ready_scans": 0
         },
@@ -1901,6 +1961,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1915,6 +1977,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 20065,
           "ready_scans": 0
         },
@@ -1929,6 +1993,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1943,6 +2009,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1957,6 +2025,8 @@
           "blocked_int": null,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         },
@@ -1971,6 +2041,8 @@
           "blocked_int": 49157,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 79115,
           "ready_scans": 0
         },
@@ -1985,6 +2057,8 @@
           "blocked_int": 1,
           "mutex_owner_tid": null,
           "mutex_name": "",
+          "mutex_symbol": "",
+          "mutex_raw": "",
           "blocked_ms": 0,
           "ready_scans": 0
         }
@@ -1997,30 +2071,6 @@
           "name": "hog_demo",
           "cpu_equiv": 0.26,
           "sys_pct": 28.0
-        },
-        {
-          "pid": 1581071,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581072,
-          "name": "deadlock_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 1581075,
-          "name": "mutex_demo",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
-        },
-        {
-          "pid": 421890,
-          "name": "hangwatchd",
-          "cpu_equiv": 0.0,
-          "sys_pct": 0.0
         }
       ],
       "gate": {

@@ -1,343 +1,396 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23F4F1EA' stroke='%231B1B1B' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%231B1B1B' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23E8590C'/%3E%3C/svg%3E"><title>Hangwatch Verify Report</title><style>/* Hangwatch Engineering-Drawing Design System (Paper default + Night graphite) */
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0D12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23818CF8' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23F87171'/%3E%3C/svg%3E"><title>Hangwatch Verify Report</title><style>/* Hangwatch Visual Identity v2 — Premium Developer Tool (Light default + Dark toggle).
+ * Typography: Sans display/UI hierarchy; Monospace strictly for machine data.
+ * Palette: 90% neutral + Indigo brand accent + Semantic crimson/amber/green/slate. Zero orange.
+ */
+
 :root {
-  --paper: #F4F1EA;
-  --sheet: #FAF8F3;
-  --ink: #1B1B1B;
-  --ink-60: rgba(27, 27, 27, 0.62);
-  --ink-30: rgba(27, 27, 27, 0.28);
-  --rule: rgba(27, 27, 27, 0.20);
-  --grid: rgba(27, 27, 27, 0.06);
-  --orange: #E8590C;
-  --orange-bg: rgba(232, 89, 12, 0.09);
-  --green: #2B8A3E;
-  --green-bg: rgba(43, 138, 62, 0.10);
-  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-  --font-head: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #FFFFFF;
+  --surface: #F7F8FA;
+  --border: #E4E7EC;
+  --text: #0F172A;
+  --muted: #475569;
+  --faint: #94A3B8;
+
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-bg: rgba(79, 70, 229, 0.08);
+
+  --crit: #DC2626;
+  --crit-bg: rgba(220, 38, 38, 0.08);
+  --warn: #B45309;
+  --warn-bg: #FEF3C7;
+  --ok: #15803D;
+  --ok-bg: rgba(21, 128, 61, 0.09);
+  --stopped: #64748B;
+  --stopped-bg: rgba(100, 116, 139, 0.10);
+
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --grid-dot: rgba(15, 23, 42, 0.04);
+
+  --font-sans: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
 }
 
-[data-theme="night"] {
-  --paper: #121417;
-  --sheet: #181B1F;
-  --ink: #E8E4DA;
-  --ink-60: rgba(232, 228, 218, 0.65);
-  --ink-30: rgba(232, 228, 218, 0.30);
-  --rule: rgba(232, 228, 218, 0.22);
-  --grid: rgba(232, 228, 218, 0.055);
-  --orange: #F76707;
-  --orange-bg: rgba(247, 103, 7, 0.14);
-  --green: #40C057;
-  --green-bg: rgba(64, 192, 87, 0.14);
+[data-theme="dark"], [data-theme="night"] {
+  --bg: #0B0D12;
+  --surface: #12151C;
+  --border: #232834;
+  --text: #E6E9EF;
+  --muted: #A0A8B8;
+  --faint: #6B7386;
+
+  --accent: #818CF8;
+  --accent-hover: #6366F1;
+  --accent-bg: rgba(129, 140, 248, 0.14);
+
+  --crit: #F87171;
+  --crit-bg: rgba(248, 113, 113, 0.12);
+  --warn: #FBBF24;
+  --warn-bg: rgba(251, 191, 36, 0.12);
+  --ok: #4ADE80;
+  --ok-bg: rgba(74, 222, 128, 0.12);
+  --stopped: #94A3B8;
+  --stopped-bg: rgba(148, 163, 184, 0.12);
+
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --grid-dot: rgba(230, 233, 239, 0.04);
 }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 8px 8px;
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-x: hidden;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-a:hover { color: var(--orange); }
-:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, .hw-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 
 .hw-sheet {
-  max-width: 1480px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 16px 24px;
+  padding: 16px 24px 40px;
 }
 
+/* Top header bar */
 .hw-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: nowrap;
-  background: var(--sheet);
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  padding: 6px 10px;
-  margin-bottom: 8px;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  padding: 12px 20px;
+  margin-bottom: 16px;
 }
 
 .hw-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: nowrap;
+  gap: 14px;
+  flex-wrap: wrap;
   min-width: 0;
 }
 
 .hw-title {
-  font-family: var(--font-head);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--text);
   margin: 0;
   white-space: nowrap;
 }
 
 .hw-kv {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-60);
-  border-left: 1px solid var(--rule);
-  padding-left: 8px;
-  white-space: nowrap;
-}
-.hw-kv strong { color: var(--ink); font-weight: 700; }
-
-.hw-stamp {
-  display: inline-block;
-  font-family: var(--font-head);
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 2px 10px;
-  border: 2px solid var(--green);
-  color: var(--green);
-  background: var(--green-bg);
-  border-radius: 2px;
-  transform: rotate(-2deg);
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
   white-space: nowrap;
 }
-.hw-stamp-blocked {
-  border-color: var(--orange);
-  color: var(--orange);
-  background: var(--orange-bg);
+.hw-kv strong {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Release gate status pill (no rotation) */
+.hw-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  background: var(--ok-bg);
+  white-space: nowrap;
+}
+.hw-gate::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hw-gate-blocked {
+  border-color: var(--crit);
+  color: var(--crit);
+  background: var(--crit-bg);
+}
+
+/* Status chips */
+.hw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.hw-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hw-chip-crit { color: var(--crit); background: var(--crit-bg); border-color: transparent; }
+.hw-chip-warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.hw-chip-ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.hw-chip-slate { color: var(--stopped); background: var(--stopped-bg); border-color: transparent; }
+
+/* Controls & segmented buttons */
 .hw-controls {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   flex-wrap: nowrap;
   flex-shrink: 0;
 }
 
+.hw-seg {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
 .hw-btn {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--ink-30);
-  border-radius: 2px;
-  padding: 3px 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  white-space: nowrap;
 }
-.hw-btn:hover, .hw-btn-active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+.hw-seg .hw-btn { border: 0; background: transparent; border-radius: 6px; padding: 4px 10px; }
+.hw-btn:hover { background: var(--surface); border-color: var(--muted); text-decoration: none; }
+.hw-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hw-btn-active, .hw-seg .hw-btn-active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+.hw-btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.hw-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #FFFFFF; }
+
+/* Panels / Figures */
+.hw-fig {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  padding: 18px 22px;
 }
 
-.hw-fig {
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  padding: 10px 12px;
+.hw-fig-canvas {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
 }
 
 .hw-fig-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 5px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .hw-fig-title {
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
   margin: 0;
 }
 
-.hw-fig-sub {
+.hw-fig-num {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-60);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-right: 6px;
 }
 
+.hw-fig-sub {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Labels (the ONLY uppercase text role) */
+.hw-label, .hw-readout-lbl {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Instrument readouts */
 .hw-readouts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .hw-readout {
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  padding: 6px 8px;
-  background: var(--paper);
-}
-.hw-readout-lbl {
-  font-family: var(--font-head);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-60);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
 }
 .hw-readout-val {
-  font-family: var(--font-mono);
-  font-size: 18px;
+  font-family: var(--font-sans);
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.2;
-  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-top: 4px;
+  color: var(--text);
 }
-.hw-readout-alert, .hw-readout-crit { color: var(--orange); }
-.hw-readout-ok { color: var(--green); }
+.hw-readout-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 3px;
+}
+.hw-readout-sub {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.hw-readout-crit { color: var(--crit); }
+.hw-readout-ok { color: var(--ok); }
 
+/* Horizontal CPU load bars */
 .hw-meter {
   display: grid;
-  grid-template-columns: 126px 1fr 44px;
+  grid-template-columns: 165px 1fr 52px;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 10px;
+  margin-bottom: 7px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
-.hw-meter-lbl { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-meter-lbl { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hw-meter-track {
-  height: 7px;
-  border: 1px solid var(--ink-30);
-  background: var(--paper);
-  position: relative;
-}
-.hw-meter-fill { height: 100%; background: var(--ink-60); }
-.hw-meter-hot, .hw-meter-fill-crit { background: var(--orange); }
-.hw-meter-fill-ok { background: var(--green); }
-.hw-meter-val { text-align: right; color: var(--ink-60); font-weight: 700; }
-
-.hw-marker {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--orange);
-  color: var(--orange);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  border-radius: 2px;
-  margin-right: 4px;
-}
-
-.hw-sq {
-  display: inline-block;
-  width: 8px;
   height: 8px;
-  margin-right: 6px;
-  vertical-align: middle;
-  background: var(--ink-60);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
 }
-.hw-sq-crit, .hw-sq-high { background: var(--orange); }
-.hw-sq-ok { background: var(--green); }
+.hw-meter-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.hw-meter-fill-crit { background: var(--crit); }
+.hw-meter-fill-ok { background: var(--ok); }
+.hw-meter-val { text-align: right; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.hw-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  background: var(--sheet);
-}
-.hw-table th, .hw-table td {
-  border: 1px solid var(--rule);
-  padding: 5px 8px;
-  text-align: left;
-  vertical-align: top;
-}
-.hw-table th {
-  font-family: var(--font-head);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: var(--paper);
-}
-
-.hw-pre {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  padding: 6px 8px;
-  overflow-x: auto;
-  margin: 4px 0;
-  white-space: pre-wrap;
-}
-
-.hw-titleblock {
-  margin-top: 14px;
-  margin-left: auto;
-  max-width: 520px;
-  border: 1px solid var(--ink);
-  background: var(--sheet);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 0.7fr;
-}
-.hw-tb-cell {
-  border: 1px solid var(--rule);
-  padding: 4px 8px;
-}
-.hw-tb-lbl {
-  display: block;
-  font-family: var(--font-head);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-60);
-}
-
-.hw-cycle-draw {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 0;
-  animation: hw-draw 0.65s ease-out 1;
-}
-@keyframes hw-draw {
-  from { stroke-dashoffset: 420; }
-  to { stroke-dashoffset: 0; }
-}
-
+/* Caption bar for ?present=1 */
 .hw-caption-bar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 16px;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 600;
-  padding: 12px 24px;
+  max-width: 90vw;
   text-align: center;
-  border-top: 3px solid var(--orange);
   z-index: 40;
 }
 
+/* One-shot cycle path animation */
+@keyframes hw-draw {
+  from { stroke-dashoffset: 340; }
+  to { stroke-dashoffset: 0; }
+}
+.hw-cycle-draw {
+  stroke-dasharray: 340;
+  animation: hw-draw 0.55s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hw-cycle-draw { animation: none !important; stroke-dasharray: none !important; }
+  .hw-cycle-draw { animation: none; stroke-dasharray: none; }
 }
 
 @media (prefers-color-scheme: light) {
@@ -346,76 +399,81 @@ a:hover { color: var(--orange); }
 
 @media print {
   body { background: #FFFFFF; color: #000000; }
-  .hw-controls, .hw-btn, input { display: none !important; }
-  .hw-fig, .hw-titleblock { break-inside: avoid; }
+  .hw-controls, .hw-caption-bar, .controls, .stepper, .btn, input { display: none !important; }
+  .hw-fig, .hw-header { break-inside: avoid; box-shadow: none; }
 }
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
-.tagline { font-family: var(--font-mono); color: var(--ink-60); font-size: 11px; margin: 4px 0 6px; }
-.tagline a { color: var(--ink); text-decoration: underline; }
-.meta { font-family: var(--font-mono); color: var(--ink-60); font-size: 11px;
-  display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.verdict { background: var(--sheet); border: 1px solid var(--ink);
-  border-left: 4px solid var(--green); border-radius: 2px; padding: 8px 12px;
-  font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin: 8px 0; }
-.verdict-alert { border-left-color: var(--orange); color: var(--orange); background: var(--orange-bg); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px; margin: 8px 0 12px; }
-.kpi { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 10px; }
-.kpi-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; line-height: 1.2; }
-.kpi-lbl { font-family: var(--font-head); color: var(--ink-60); font-size: 10.5px;
-  letter-spacing: 0.08em; text-transform: uppercase; }
-.card { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--ink-60);
-  border-radius: 2px; padding: 10px 12px; margin-bottom: 8px; }
-.card-critical, .card-high { border-left-color: var(--orange); }
-.badge { display: inline-block; padding: 1px 6px; border-radius: 2px; font-family: var(--font-mono);
-  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; margin-right: 6px;
-  border: 1px solid var(--ink-30); color: var(--ink); background: var(--paper);
-  white-space: nowrap; }
+.tagline { font-size: 13.5px; color: var(--muted); margin: 6px 0 10px; max-width: 72ch; }
+.tagline a { color: var(--accent); font-weight: 500; }
+.meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.meta strong { color: var(--text); font-weight: 600; }
+.verdict { background: var(--ok-bg); border: 1px solid var(--ok); border-radius: 10px;
+  padding: 12px 16px; font-size: 15px; font-weight: 600; color: var(--ok); margin: 12px 0; }
+.verdict-alert { border-color: var(--crit); color: var(--crit); background: var(--crit-bg); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px; margin: 14px 0 20px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; }
+.kpi-val { font-family: var(--font-sans); font-size: 28px; font-weight: 700;
+  font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--text); }
+.kpi-lbl { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+h2.sec-h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.015em; margin: 24px 0 12px; }
+.card { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--muted);
+  border-radius: 10px; box-shadow: var(--card-shadow); padding: 16px 20px; margin-bottom: 12px; }
+.card-critical, .card-high { border-left-color: var(--crit); }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; margin-right: 8px; white-space: nowrap;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--border); }
 .b-critical, .b-high, .b-still_present, .b-new, .b-involved {
-  border-color: var(--orange); color: var(--orange); background: var(--orange-bg); }
-.b-ok, .b-fixed { border-color: var(--green); color: var(--green); background: var(--green-bg); }
-.b-medium, .b-low { border-color: var(--ink-30); color: var(--ink-60); }
-pre { background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 8px;
-  overflow-x: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink); margin: 6px 0; }
-.svg-wrap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px;
-  padding: 8px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11.5px;
-  background: var(--sheet); border: 1px solid var(--rule); }
-th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
-th { font-family: var(--font-head); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--paper); color: var(--ink-60); border-bottom: 1px solid var(--ink); }
-tr.involved, tr.log-hit { background: var(--orange-bg); }
-.ai-panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px;
-  padding: 10px 12px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 12px; }
-.controls { margin-bottom: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-input[type="search"] { background: var(--sheet); color: var(--ink); border: 1px solid var(--ink-30);
-  border-radius: 2px; padding: 3px 8px; min-width: 240px; font-family: var(--font-mono); font-size: 11.5px; }
-.stepper { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
-.btn { font-family: var(--font-mono); font-size: 11.5px; background: var(--sheet); color: var(--ink);
-  border: 1px solid var(--ink-30); border-radius: 2px; padding: 3px 8px; cursor: pointer;
-  text-decoration: none; display: inline-flex; align-items: center; }
-.btn-active, .btn:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.verify-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
-.verify-box { background: var(--sheet); border: 1px solid var(--rule); padding: 8px 12px;
-  font-family: var(--font-mono); font-size: 11.5px; }
+  border-color: transparent; color: var(--crit); background: var(--crit-bg); }
+.b-ok, .b-fixed { border-color: transparent; color: var(--ok); background: var(--ok-bg); }
+.b-medium { border-color: transparent; color: var(--warn); background: var(--warn-bg); }
+.b-low { border-color: transparent; color: var(--muted); background: var(--surface); }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; overflow-x: auto; font-size: 12.5px; color: var(--text); margin: 8px 0; }
+.svg-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--border);
+  text-align: left; vertical-align: top; }
+th { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--surface); color: var(--muted); }
+tr.involved, tr.log-hit { background: var(--crit-bg); }
+.ai-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; max-width: 78ch; }
+.controls { margin-bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input[type="search"] { background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; min-width: 260px; font-size: 13px; }
+.stepper { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.btn { font-family: var(--font-sans); font-size: 13px; font-weight: 500; background: var(--bg);
+  color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 12px; cursor: pointer; text-decoration: none; display: inline-flex; }
+.btn-active, .btn:hover { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
+.verify-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.verify-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; font-family: var(--font-mono); font-size: 13px; }
 svg a, svg a[role="button"] { cursor: pointer; outline: none; text-decoration: none; }
-svg a[role="button"]:focus rect { stroke: var(--orange); stroke-width: 2.5; }
+svg a[role="button"]:focus rect { stroke: var(--accent); stroke-width: 2.5; }
 @media (max-width: 760px) { .verify-cols { grid-template-columns: 1fr; } }
-</style></head><body><div class="hw-sheet"><header class="hw-header" style="display:block"><div class="controls" style="justify-content:space-between;margin-bottom:4px"><div class="hw-brand"><h1 class="hw-title">HANGWATCH FIX VERIFICATION</h1><span class="hw-stamp">VERIFICATION: PASS</span></div><div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a><button id="hw-theme-btn" class="hw-btn" type="button" onclick="toggleHwTheme()">NIGHT</button></div></div><p class="tagline">Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. Real-capture examples: <a href="https://4akhilch-cmd.github.io/hangwatch/live.html">live replay</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/report.html">deadlocks</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/inversion.html">priority inversion</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/orphan.html">orphaned mutex</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/hostage.html">hostage</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/verify.html">fix verification</a></p></header><main><div class="verify-cols"><div class="verify-box"><strong>BEFORE:</strong> samples/incident_bugs</div><div class="verify-box"><strong>AFTER:</strong> samples/incident_fixed</div></div><div class="verdict">PASS: all critical/high issues fixed with zero high+ regressions.</div><section class="hw-fig"><div class="hw-fig-head"><h2 class="hw-fig-title">BEFORE / AFTER FINDING DIFF</h2><span class="hw-fig-sub">6 FINDING(S) COMPARED</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Title</th></tr></thead><tbody><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td>deadlock</td><td>deadlock_demo</td><td>-</td><td>IPC deadlock cycle: deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td>mutex_deadlock</td><td>mutex_demo</td><td>config_writer</td><td>Mutex deadlock: mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>HIGH</td><td>starvation</td><td>hog_demo</td><td>sensor_loop</td><td>Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>MEDIUM</td><td>cpu_hog</td><td>hog_demo</td><td>-</td><td>CPU hog: hog_demo (pid 729110) using 0.94 CPUs (47% total)</td></tr><tr><td><span class="badge b-still_present">STILL PRESENT</span></td><td>MEDIUM</td><td>log_anomaly</td><td>hog_demo</td><td>sensor_loop</td><td>Repeated error/deadline log (25x in lens_hog): sensor_loop deadline miss: &lt;N&gt; misses in last second, worst late by &lt;N&gt; ms</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>LOW</td><td>log_anomaly</td><td>mutex_demo</td><td>-</td><td>Repeated log burst (14x in lens_mutex): no progress for &lt;N&gt; s: worker threads stuck (&lt;N&gt; cycles)</td></tr></tbody></table></div></section><div class="hw-titleblock" aria-label="Drawing title block"><div class="hw-tb-cell"><span class="hw-tb-lbl">DOCUMENT</span><strong>FIX VERIFICATION SHEET</strong></div><div class="hw-tb-cell"><span class="hw-tb-lbl">SHEET</span>3 OF 4</div><div class="hw-tb-cell"><span class="hw-tb-lbl">REV</span>QL9</div></div></main></div><script>
+</style></head><body><div class="hw-sheet"><header class="hw-header" style="display:block"><div class="controls" style="justify-content:space-between;margin-bottom:4px"><div class="hw-brand"><h1 class="hw-title" style="font-size:26px">Hangwatch Fix Verification</h1><span class="hw-gate">Release gate: Pass</span></div><div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a><button id="hw-theme-btn" class="hw-btn" type="button" onclick="toggleHwTheme()">Dark</button></div></div><p class="tagline">Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. Real-capture examples: <a href="https://4akhilch-cmd.github.io/hangwatch/live.html">live replay</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/report.html">deadlocks</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/inversion.html">priority inversion</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/orphan.html">orphaned mutex</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/hostage.html">hostage</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/verify.html">fix verification</a></p></header><main><div class="verify-cols"><div class="verify-box"><strong>Before:</strong> samples/incident_bugs</div><div class="verify-box"><strong>After:</strong> samples/incident_fixed</div></div><div class="verdict">PASS: all critical/high issues fixed with zero high+ regressions.</div><section class="hw-fig"><div class="hw-fig-head"><h2 class="hw-fig-title">Before / after finding diff</h2><span class="hw-fig-sub">6 finding(s) compared</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Title</th></tr></thead><tbody><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">deadlock</td><td class="hw-mono">deadlock_demo</td><td class="hw-mono">-</td><td>IPC deadlock cycle: deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>CRITICAL</td><td class="hw-mono">mutex_deadlock</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">config_writer</td><td>Mutex deadlock: mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>HIGH</td><td class="hw-mono">starvation</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>MEDIUM</td><td class="hw-mono">cpu_hog</td><td class="hw-mono">hog_demo</td><td class="hw-mono">-</td><td>CPU hog: hog_demo (pid 729110) using 0.94 CPUs (47% total)</td></tr><tr><td><span class="badge b-still_present">STILL PRESENT</span></td><td>MEDIUM</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">hog_demo</td><td class="hw-mono">sensor_loop</td><td>Repeated error/deadline log (25x in lens_hog): sensor_loop deadline miss: &lt;N&gt; misses in last second, worst late by &lt;N&gt; ms</td></tr><tr><td><span class="badge b-fixed">FIXED</span></td><td>LOW</td><td class="hw-mono">log_anomaly</td><td class="hw-mono">mutex_demo</td><td class="hw-mono">-</td><td>Repeated log burst (14x in lens_mutex): no progress for &lt;N&gt; s: worker threads stuck (&lt;N&gt; cycles)</td></tr></tbody></table></div></section></main></div><script>
 function applyHwTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('hw-theme', t); } catch (e) {}
+  const norm = (t === 'dark' || t === 'night') ? 'dark' : 'light';
+  document.documentElement.dataset.theme = norm;
+  try { localStorage.setItem('hw-theme', norm); } catch (e) {}
   const btn = document.getElementById('hw-theme-btn');
-  if (btn) btn.textContent = t === 'night' ? 'PAPER' : 'NIGHT';
+  if (btn) btn.textContent = norm === 'dark' ? 'Light' : 'Dark';
 }
 function toggleHwTheme() {
-  applyHwTheme(document.documentElement.dataset.theme === 'night' ? 'paper' : 'night');
+  applyHwTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 }
 (function () {
   const q = new URLSearchParams(location.search).get('theme');
   let saved = '';
   try { saved = localStorage.getItem('hw-theme') || ''; } catch (e) {}
-  applyHwTheme(q === 'night' || (!q && saved === 'night') ? 'night' : 'paper');
+  const isDark = q === 'dark' || q === 'night' || (!q && (saved === 'dark' || saved === 'night'));
+  applyHwTheme(isDark ? 'dark' : 'light');
 })();
 </script></body></html>

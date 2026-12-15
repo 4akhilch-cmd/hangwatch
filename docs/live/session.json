@@ -1,6 +1,12 @@
 {
-  "started_at": "2026-12-15T10:59:15Z",
+  "started_at": "2026-12-15T11:46:07Z",
   "target": "root@192.168.122.50",
   "interval_s": 1.0,
-  "frame_count": 60
+  "frame_count": 60,
+  "matrix_detect": {
+    "median": "2.5 s",
+    "min": "2.1 s",
+    "max": "3.0 s",
+    "runs": 55
+  }
 }

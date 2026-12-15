@@ -8,6 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from hangwatch.collect import load_snapshot
+from hangwatch.dashboard.enrich import (
+    debounce_frames,
+    enrich_frames_with_symbols,
+    sort_and_filter_cpu,
+)
 from hangwatch.model import Finding, RuleConfig, Snapshot, Thread
 from hangwatch.rules import run_all
 from hangwatch.rules.mutex import resolve_mutex_symbol
@@ -34,6 +39,8 @@ def _thread_dict(snapshot: Snapshot, thread: Thread) -> dict[str, Any]:
         "blocked_int": thread.blocked_int,
         "mutex_owner_tid": thread.mutex_owner_tid,
         "mutex_name": sym or loc or thread.sync_addr,
+        "mutex_symbol": sym or "",
+        "mutex_raw": loc or thread.sync_addr,
         "blocked_ms": thread.blocked_ms,
         "ready_scans": thread.ready_scans,
     }
@@ -64,18 +71,18 @@ def _select_threads(snapshot: Snapshot, involved_pids: set[int]) -> list[Thread]
 
 
 def _cpu_summary(snapshot: Snapshot) -> list[dict[str, Any]]:
-    """Return top non-idle CPU consumers for per-CPU load bars."""
-    non_idle = [p for p in snapshot.cpu if not p.is_idle]
-    non_idle.sort(key=lambda p: p.cpu_equiv, reverse=True)
-    return [
+    """Return top non-idle, non-zero CPU consumers sorted by load."""
+    rows = [
         {
             "pid": p.pid,
             "name": snapshot.process_basename_for_pid(p.pid),
             "cpu_equiv": round(p.cpu_equiv, 2),
             "sys_pct": round(p.sys_pct, 1),
         }
-        for p in non_idle[:6]
+        for p in snapshot.cpu
+        if not p.is_idle
     ]
+    return sort_and_filter_cpu(rows)
 
 
 def build_frame(
@@ -98,6 +105,8 @@ def build_frame(
         "source": "hangwatchd + pidin" if snapshot.has_daemon else "pidin only",
         "ncpus": snapshot.ncpus,
         "trace_path": snapshot.trace_path,
+        "total_threads": len(snapshot.threads),
+        "total_procs": len({th.pid for th in snapshot.threads}),
         "threads": [_thread_dict(snapshot, th) for th in _select_threads(snapshot, involved)],
         "cycles": [asdict(c) for c in snapshot.daemon_cycles],
         "findings": [asdict(f) for f in active if f.severity != "low"],
@@ -133,7 +142,9 @@ def frames_from_capture(
     return out
 
 
-def load_replay_session(folder: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def load_replay_session(
+    folder: Path, binaries_dir: Path | None = None
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Load a recorded session (``session.json`` + ``frames/*.json``) or a capture folder."""
     session_file = folder / "session.json"
     frames_dir = folder / "frames"
@@ -142,8 +153,13 @@ def load_replay_session(folder: Path) -> tuple[dict[str, Any], list[dict[str, An
         frames = [
             json.loads(p.read_text(encoding="utf-8")) for p in sorted(frames_dir.glob("*.json"))
         ]
+        if binaries_dir is not None:
+            frames = enrich_frames_with_symbols(frames, binaries_dir)
+        frames = debounce_frames(frames)
         return meta, frames
     frames = frames_from_capture(folder)
+    if binaries_dir is not None:
+        frames = enrich_frames_with_symbols(frames, binaries_dir)
     meta = {
         "target": frames[0]["target"] if frames else "QNX 8.0.0 x86_64",
         "interval_s": 2.0,
