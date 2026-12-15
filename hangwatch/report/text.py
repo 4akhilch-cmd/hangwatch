@@ -47,11 +47,11 @@ def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
 
 def _render_summary_table(console: Console, findings: list[Finding]) -> None:
     """Render a compact summary table of visible findings."""
-    table = Table(title=f"Findings ({len(findings)})", show_lines=False)
-    table.add_column("Severity", width=10)
-    table.add_column("Rule", width=22)
-    table.add_column("Title")
-    table.add_column("PIDs", width=16)
+    table = Table(title=f"Findings ({len(findings)})", show_lines=False, expand=True)
+    table.add_column("Severity", width=9, no_wrap=True)
+    table.add_column("Rule", width=14, no_wrap=True)
+    table.add_column("Title", ratio=1, min_width=32)
+    table.add_column("PIDs", width=14, no_wrap=True)
     for finding in findings:
         style = _SEVERITY_STYLE[finding.severity]
         pids_text = ", ".join(str(pid) for pid in finding.pids) or "-"

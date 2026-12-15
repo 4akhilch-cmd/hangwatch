@@ -167,3 +167,16 @@ def test_daemon_evidence_in_incident_bugs_report() -> None:
     assert "Confirmed on target by hangwatchd: seen in 19 consecutive 1 s scans" in html
     assert "0x45ba835008" in html
     assert "blocked for 19 s" in html
+
+
+def test_terminal_table_readable_at_100_columns() -> None:
+    """With COLUMNS=100, findings titles stay readable and do not collapse to 1-char widths."""
+    snap = load_snapshot(INCIDENT_DIR)
+    findings = run_all(snap)
+    buf = StringIO()
+    console = Console(file=buf, force_terminal=False, width=100)
+    render_text_report(snap, findings, options=ReportOptions(mode="offline"), console=console)
+    output = buf.getvalue()
+    assert "IPC deadlock cycle:" in output
+    assert "Mutex deadlock:" in output
+    assert "Thread starvation:" in output

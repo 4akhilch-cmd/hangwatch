@@ -131,12 +131,12 @@ def render_verify_text(result: VerifyResult, console: Console | None = None) -> 
             border_style=style,
         )
     )
-    table = Table(title=f"Diff ({len(result.rows)} finding(s))")
-    table.add_column("Status", width=15)
-    table.add_column("Severity", width=10)
-    table.add_column("Rule", width=18)
-    table.add_column("Process", width=18)
-    table.add_column("Title")
+    table = Table(title=f"Diff ({len(result.rows)} finding(s))", expand=True)
+    table.add_column("Status", width=13, no_wrap=True)
+    table.add_column("Severity", width=9, no_wrap=True)
+    table.add_column("Rule", width=14, no_wrap=True)
+    table.add_column("Process", width=14, no_wrap=True)
+    table.add_column("Title", ratio=1, min_width=28)
     for row in result.rows:
         label = row.status.replace("_", " ").upper()
         table.add_row(label, row.severity.upper(), row.rule_id, row.process, row.title)
