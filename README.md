@@ -112,6 +112,18 @@ FIXED  MEDIUM    cpu_hog         hog_demo
 
 ![Before/after verification on QNX 8.0](docs/img/verify.png)
 
+## What the QNX 8.0 target taught us
+
+Each of these came from a capture that did not match our first assumption; each changed the code.
+
+1. **The mutex owner is in the waiter's memory, not in procfs status.** `DCMD_PROC_TIDSTATUS` gives the blocked thread and the sync object's address. The owner is the low 16 bits of `sync_t.__owner` (`0xd0160003` -> tid 3), read from `/proc/<pid>/as`. Verified on 8.0.0 only, so `hangwatchd` turns it off on other releases (`hw_version_guard`).
+2. **`pidin` reads one thread at a time.** Two ordinary short waits can look like a mutex cycle. Our first matrix had 2 false alarms from this; daemon-confirmed owners now win over `pidin`'s (`trusted_owner`).
+3. **Thread ids are reused.** A thread created after an owner exits can get the dead owner's tid, so only a thread that was already waiting when the owner died hangs forever. The orphan demo creates its waiter first for exactly this reason.
+4. **A stopped driver is not "all threads STOPPED".** On `devc-ser8250` stopped with SIGSTOP, the receive thread shows `STOPPED` while the interrupt threads stay `INTR`. The hostage rule now asks "can any thread receive or run?" instead.
+5. **Stopping a server from the shell that started it does not freeze it.** When the shell exits, the stopped process group is orphaned and gets SIGHUP + SIGCONT, which kills the server. The hostage capture stops it from a separate session.
+6. **QNX prevents the textbook priority inversion by default.** A server receiving a message runs at the client's priority. The inversion only appears with `_NTO_CHF_FIXED_PRIORITY`, which is what the demo and the rule look for.
+7. **A server with a thread in `RECEIVE` is not part of an IPC deadlock.** A `SEND` edge to a process that has a receiving thread is a momentary wait, not a cycle (`has_receiver()` in `hw_graph.c`, same check on the host).
+
 ## Commands
 
 | Command | What it does |
