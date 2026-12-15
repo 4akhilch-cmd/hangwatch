@@ -1,0 +1,9 @@
+{"hangwatchd": 1, "uptime_ms": 811501, "ncpus": 2, "nthreads": 117,
+"threads": [
+  {"pid": 1, "tid": 4, "proc": "procnto-smp-instr", "thread": "ipi_cpu_1", "prio": 255, "policy": "o", "state": "READY", "blocked_pid": 0, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 1},
+  {"pid": 458754, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 0},
+  {"pid": 57351, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 49157, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 810176, "ready_scans": 0},
+  {"pid": 3145742, "tid": 1, "proc": "orphan_demo", "thread": "", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 15095, "ready_scans": 0},
+  {"pid": 3158035, "tid": 1, "proc": "sshd-auth", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 163853, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "sync_obj": "", "sync_off": "0", "owner_alive": true, "blocked_ms": 0, "ready_scans": 0}],
+"cycles": [],
+"trace": ""}

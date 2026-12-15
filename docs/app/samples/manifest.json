@@ -10,7 +10,11 @@
     "pidin_3.txt",
     "pidin_info.txt",
     "slog2info.txt",
-    "system.build"
+    "system.build",
+    "bin/deadlock_demo",
+    "bin/hangwatchd",
+    "bin/hog_demo",
+    "bin/mutex_demo"
   ],
   "incident_fixed": [
     "hangwatch_1.json",
@@ -51,13 +55,42 @@
     "slog2info.txt",
     "system.build"
   ],
+  "incident_orphan": [
+    "hangwatch_1.json",
+    "hangwatch_2.json",
+    "hangwatch_3.json",
+    "hogs.txt",
+    "ifs.build",
+    "pidin_1.txt",
+    "pidin_2.txt",
+    "pidin_3.txt",
+    "pidin_info.txt",
+    "slog2info.txt",
+    "system.build",
+    "bin/orphan_demo"
+  ],
+  "incident_orphan_fixed": [
+    "hangwatch_1.json",
+    "hangwatch_2.json",
+    "hangwatch_3.json",
+    "hogs.txt",
+    "ifs.build",
+    "pidin_1.txt",
+    "pidin_2.txt",
+    "pidin_3.txt",
+    "pidin_info.txt",
+    "slog2info.txt",
+    "system.build"
+  ],
   "demo_live": [
     "hogs.txt",
     "ifs.build",
     "pidin.txt",
     "pidin_info.txt",
     "slog2info.txt",
-    "system.build"
+    "system.build",
+    "bin/deadlock_demo",
+    "bin/hog_demo"
   ],
   "healthy": [
     "hogs.txt",

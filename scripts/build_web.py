@@ -14,6 +14,8 @@ BUNDLED_SAMPLES = (
     "incident_fixed",
     "incident_inversion",
     "incident_inversion_fixed",
+    "incident_orphan",
+    "incident_orphan_fixed",
     "demo_live",
     "healthy",
 )

@@ -97,6 +97,32 @@ def main() -> int:
         ],
         expected_codes={0},
     )
+    _run(
+        [
+            hangwatch_bin,
+            "verify",
+            "samples/incident_orphan",
+            "samples/incident_orphan_fixed",
+            "--html",
+            "reports/verify_orphan.html",
+        ],
+        expected_codes={0},
+    )
+    hostage_pidin = ROOT / "samples" / "incident_hostage" / "pidin_1.txt"
+    if hostage_pidin.is_file() and "STOPPED" in hostage_pidin.read_text(
+        encoding="utf-8", errors="replace"
+    ):
+        _run(
+            [
+                hangwatch_bin,
+                "verify",
+                "samples/incident_hostage",
+                "samples/incident_hostage_fixed",
+                "--html",
+                "reports/verify_hostage.html",
+            ],
+            expected_codes={0},
+        )
     print("=" * 56)
     print("HANGWATCH JUDGE CHECK: PASS")
     print("Reports: reports/demo.html, reports/verify.html")
