@@ -32,9 +32,9 @@ Hangwatch has two halves:
 | Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
 | Potential impact | Works on any QNX 8.0 target over SSH (falls back to `pidin` without the daemon); CI gate exit codes; tamper-evident bundles for bug reports; MCP server for coding agents |
 | Innovation & AI | Mutex owners read from the stuck process (`pidin` only says `MUTEX`); fixes verified on the real target; AI incident report grounded in QNX 8.0 facts, with an identical offline mode |
-| Proof | Real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for each scenario); codelab [qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163) |
+| Proof | **50 live runs on the target, 50/50 pass, 0 unexpected critical/high findings** ([`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md)); real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for each scenario); codelab [qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163) |
 
-Measured on QNX 8.0 in QEMU (our own demo programs, from the `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), which holds two runs of the demo): `hangwatchd` confirmed the IPC deadlock **2.1 s and 2.4 s** after the second `MsgSend()` (lines 7 -> 12, 51 -> 56) and the mutex deadlock **2.9 s and 2.2 s** after `mutex_demo` started (lines 4 -> 9, 44 -> 50), with 1 s scans and 3 confirmations. The repeat-run matrix is in [`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md).
+Measured on QNX 8.0 in QEMU (our own demo programs, from the `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), which holds two runs of the demo): `hangwatchd` confirmed the IPC deadlock **2.1 s and 2.4 s** after the second `MsgSend()` (lines 7 -> 12, 51 -> 56) and the mutex deadlock **2.9 s and 2.2 s** after `mutex_demo` started (lines 4 -> 9, 44 -> 50), with 1 s scans and 3 confirmations. Over 10 fresh runs ([`MATRIX.md`](docs/evidence/MATRIX.md)): IPC **2.2 / 2.5 / 3.0 s**, mutex **2.1 / 2.5 / 3.0 s** (min / median / max).
 
 ## Try it in 30 seconds (no QNX needed)
 
