@@ -253,7 +253,7 @@ scripts/     judge.py (one-command check), sanitize_samples.py
 
 ## Quality
 
-`python scripts/judge.py` runs `ruff`, `ruff format --check`, `mypy --strict`, `pytest` (84 tests; Python engine coverage ~95%, gate 90%; the C daemon is tested on the target by the matrix), link checks, `hangwatch lint` bug-vs-fixed checks, and all 4 real-capture verify pairs. The C side builds with `-Wall -Wextra -Werror`. CI runs on Ubuntu (Python 3.11, 3.12) and Windows.
+`python scripts/judge.py` runs `ruff`, `ruff format --check`, `mypy --strict`, `pytest` (95 tests; Python engine coverage ~95%, gate 90%; the C daemon is tested on the target by the matrix), link checks, claim consistency checks, `hangwatch lint` bug-vs-fixed checks, and all 4 real-capture verify pairs. The C side builds with `-Wall -Wextra -Werror`. CI runs on Ubuntu (Python 3.11, 3.12) and Windows.
 
 **Published data.** Hangwatch measures only its own demo programs; no QNX performance evaluation is published. [`scripts/sanitize_samples.py`](scripts/sanitize_samples.py) keeps only our own programs' rows in `hogs` and our own `slog2` buffers in the published samples.
 

@@ -45,7 +45,7 @@ Hangwatch has two halves:
 ## Accomplishments that we're proud of
 - **55 runs across 9 scenarios on a full running QNX 8.0 system, 55/55 pass, 0 unexpected critical/high findings** (`docs/evidence/MATRIX.md`). Measured on our demo programs from the second `MsgSend()` (IPC) or `mutex_demo running` + 200 ms (mutex) to `hangwatchd`'s `HANG ... confirmed` line (best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC 2.2 / 2.5 / 3.0 s, mutex 2.1 / 2.5 / 3.0 s (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
 - **Names the exact mutex from ELF symbols** (`config_writer waits for stats_lock (mutex_demo+0x2008)` and `control_loop waits for calib_lock, owner tid 3 exited`) and triggers `tracelogger` on hang confirmation so you can open the trace in Momentics System Profiler.
-- **Zero-setup verification:** `python scripts/judge.py` runs every gate (84 pytest tests, Python engine coverage ~95%; C daemon tested on the target by the matrix) and verifies all 4 bug/fix pairs offline; `docs/app.html` runs the Python engine in the browser with no uploads.
+- **Zero-setup verification:** `python scripts/judge.py` runs every gate (95 pytest tests, Python engine coverage ~95%; C daemon tested on the target by the matrix) and verifies all 4 bug/fix pairs offline; `docs/app.html` runs the Python engine in the browser with no uploads.
 - Codelab submitted to `qnx/codelabs` ([PR #163](https://github.com/qnx/codelabs/pull/163)).
 
 ## What we learned
