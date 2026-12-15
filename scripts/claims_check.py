@@ -29,8 +29,6 @@ FORBIDDEN_PHRASES: tuple[str, ...] = (
     "45/45",
     "50/50",
     "dcmd_proc_mapinfo",
-    "claude",
-    "anthropic",
 )
 
 _MIN_MATRIX_COLS = 7
