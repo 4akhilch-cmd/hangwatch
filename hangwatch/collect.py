@@ -177,7 +177,7 @@ def _run_remote_command(
     """Execute ``command`` on an open SSH client and return decoded stdout."""
     _, stdout, _ = client.exec_command(command)
     raw_bytes: bytes = stdout.read()
-    return raw_bytes.decode("utf-8", errors="replace")
+    return raw_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
 
 
 def collect_ssh(

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,7 @@ from hangwatch.watch import WatchConfig, watch_target
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / "samples" / "demo_live"
 HEALTHY_DIR = ROOT / "samples" / "healthy"
+INCIDENT_DIR = ROOT / "samples" / "incident_bugs"
 MIN_BUNDLE_FILES = 8
 
 
@@ -138,3 +140,65 @@ def test_watch_once_cli_with_mocked_ssh(
         ["watch", "--host", "192.168.122.50", "--out", str(tmp_path / "inc"), "--once"],
     )
     assert res.exit_code == 0
+
+
+class _IncidentSSHClient:
+    """Mock SSH client serving real incident_bugs pidin, hangwatchd JSON, and hogs."""
+
+    def __init__(self, sample_dir: Path) -> None:
+        self.sample_dir = sample_dir
+        self.pidin_idx = 0
+        self.daemon_idx = 0
+        self.closed = False
+
+    def set_missing_host_key_policy(self, policy: object) -> None:
+        del policy
+
+    def connect(self, **kwargs: Any) -> None:
+        del kwargs
+
+    def exec_command(self, command: str) -> tuple[BytesIO, BytesIO, BytesIO]:
+        if command == REMOTE_COMMANDS["pidin.txt"]:
+            self.pidin_idx = min(self.pidin_idx + 1, 3)
+            data = (self.sample_dir / f"pidin_{self.pidin_idx}.txt").read_bytes()
+            return BytesIO(), BytesIO(data), BytesIO()
+        if "/dev/hangwatch" in command:
+            self.daemon_idx = min(self.daemon_idx + 1, 3)
+            data = (self.sample_dir / f"hangwatch_{self.daemon_idx}.json").read_bytes()
+            return BytesIO(), BytesIO(data), BytesIO()
+        if command.startswith("hogs"):
+            return BytesIO(), BytesIO((self.sample_dir / "hogs.txt").read_bytes()), BytesIO()
+        for filename, expected_cmd in REMOTE_COMMANDS.items():
+            if command == expected_cmd:
+                return BytesIO(), BytesIO((self.sample_dir / filename).read_bytes()), BytesIO()
+        return BytesIO(), BytesIO(b""), BytesIO()
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def test_watch_incident_bugs_live_detects_all_three_rules(tmp_path: Path) -> None:
+    """Live watch against real incident_bugs detects IPC, mutex, and starvation."""
+    buf = StringIO()
+    console = Console(file=buf, force_terminal=False, width=120)
+    client = _IncidentSSHClient(INCIDENT_DIR)
+    cfg = WatchConfig(
+        target=SshTarget(host="192.168.122.50"),
+        interval=0.0,
+        out_dir=tmp_path / "incidents",
+        persist_polls=3,
+    )
+    bundle = watch_target(cfg, client=client, console=console)
+    assert client.closed
+    assert bundle is not None
+
+    live_output = buf.getvalue()
+    assert "deadlock" in live_output
+    assert "mutex_deadlock" in live_output
+    assert "starvation" in live_output
+
+    saved = json.loads((bundle / "findings.json").read_text(encoding="utf-8"))
+    rule_ids = {f["rule_id"] for f in saved["findings"]}
+    assert {"deadlock", "mutex_deadlock", "starvation"}.issubset(rule_ids)
+    assert (bundle / "hangwatch_1.json").is_file()
+    assert (bundle / "hangwatch_3.json").is_file()

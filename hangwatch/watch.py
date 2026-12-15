@@ -13,14 +13,24 @@ import paramiko
 from rich.console import Console
 from rich.table import Table
 
-from hangwatch.collect import REMOTE_COMMANDS, SshClientProtocol, SshTarget, load_snapshot
+from hangwatch.collect import (
+    REMOTE_COMMANDS,
+    SshClientProtocol,
+    SshTarget,
+    _merge_frames,
+    load_snapshot,
+)
 from hangwatch.explain import explain_findings
-from hangwatch.model import Finding, RuleConfig, Snapshot
+from hangwatch.model import SEVERITY_ORDER, Finding, RuleConfig, Severity, Snapshot
+from hangwatch.parsers.hangwatchd import parse_hangwatchd
+from hangwatch.parsers.hogs import parse_hogs
 from hangwatch.parsers.pidin import parse_pidin
 from hangwatch.report import ReportOptions, render_html_report
 from hangwatch.rules import run_all
 
 _DAEMON_CMD = "cat /dev/hangwatch 2>/dev/null || true"
+_WATCH_HOGS_CMD = "hogs -i 1 -s 1"
+_HOGS_POLL_STRIDE = 5
 
 
 @dataclass(frozen=True)
@@ -43,10 +53,10 @@ class _PollFrame:
 
 
 def _exec_text(client: SshClientProtocol | paramiko.SSHClient, cmd: str) -> str:
-    """Run ``cmd`` on an open SSH client and decode stdout."""
+    """Run ``cmd`` on an open SSH client and decode stdout with normalized LF newlines."""
     _, stdout, _ = client.exec_command(cmd)
     raw: bytes = stdout.read()
-    return raw.decode("utf-8", errors="replace")
+    return raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
 
 
 def _open_ssh(
@@ -67,6 +77,30 @@ def _open_ssh(
         timeout=target.timeout,
     )
     return ssh
+
+
+def _build_poll_snapshot(
+    source: str,
+    pidin_text: str,
+    daemon_json: str,
+    hogs_text: str,
+) -> Snapshot:
+    """Build a poll snapshot via the same daemon-over-pidin merge path as ``analyze``."""
+    pidin_threads = parse_pidin(pidin_text)
+    daemon = parse_hangwatchd(daemon_json)
+    pidin_frames = [pidin_threads] if pidin_threads else []
+    daemon_frames = [daemon.threads] if daemon is not None else []
+    merged = _merge_frames(pidin_frames, daemon_frames)
+    threads = merged[-1] if merged else []
+    daemon_ncpus = daemon.ncpus if daemon is not None else 1
+    cpu, hogs_ncpus = parse_hogs(hogs_text, ncpus_hint=daemon_ncpus)
+    return Snapshot(
+        source=source,
+        threads=threads,
+        cpu=cpu,
+        ncpus=max(daemon_ncpus, hogs_ncpus),
+        daemon_cycles=daemon.cycles if daemon is not None else [],
+    )
 
 
 def _write_manifest(bundle_dir: Path) -> Path:
@@ -114,9 +148,9 @@ def _freeze_bundle(
 def _render_poll_table(console: Console, poll_num: int, findings: list[Finding]) -> None:
     """Print a compact Rich status table for the current watch poll."""
     table = Table(title=f"Hangwatch Live Poll #{poll_num}", show_lines=False)
-    table.add_column("Severity", width=10)
-    table.add_column("Rule", width=18)
-    table.add_column("Title")
+    table.add_column("Severity", width=10, no_wrap=True)
+    table.add_column("Rule", width=14, no_wrap=True)
+    table.add_column("Title", ratio=1)
     if not findings:
         table.add_row("OK", "-", "No hangs or starvation detected")
     else:
@@ -126,18 +160,29 @@ def _render_poll_table(console: Console, poll_num: int, findings: list[Finding])
 
 
 def _update_streaks(
-    streaks: dict[tuple[str, tuple[int, ...]], int], findings: list[Finding]
-) -> str:
-    """Update consecutive poll counts for critical/high findings; return rule_id if triggered."""
-    active_keys = {
-        (f.rule_id, tuple(sorted(f.pids))) for f in findings if f.severity in {"critical", "high"}
+    streaks: dict[tuple[str, tuple[int, ...]], tuple[int, Severity]],
+    findings: list[Finding],
+    persist_polls: int,
+) -> str | None:
+    """Update consecutive poll counts for critical/high findings; return top triggered rule."""
+    active: dict[tuple[str, tuple[int, ...]], Severity] = {
+        (f.rule_id, tuple(sorted(f.pids))): f.severity
+        for f in findings
+        if f.severity in {"critical", "high"}
     }
     for key in list(streaks):
-        if key not in active_keys:
+        if key not in active:
             del streaks[key]
-    for key in active_keys:
-        streaks[key] = streaks.get(key, 0) + 1
-    return next((key[0] for key in active_keys), "")
+    for key, sev in active.items():
+        prev_count = streaks[key][0] if key in streaks else 0
+        streaks[key] = (prev_count + 1, sev)
+    triggered = [
+        (SEVERITY_ORDER[sev], rule_id)
+        for (rule_id, _), (count, sev) in streaks.items()
+        if count >= persist_polls
+    ]
+    triggered.sort()
+    return triggered[0][1] if triggered else None
 
 
 def watch_target(
@@ -150,25 +195,22 @@ def watch_target(
     out = console or Console()
     ssh = _open_ssh(cfg.target, client=client)
     frames: list[_PollFrame] = []
-    streaks: dict[tuple[str, tuple[int, ...]], int] = {}
+    streaks: dict[tuple[str, tuple[int, ...]], tuple[int, Severity]] = {}
+    hogs_text = ""
+    source = f"{cfg.target.user}@{cfg.target.host}"
     poll_num = 0
     try:
         while True:
             poll_num += 1
             pidin_text = _exec_text(ssh, REMOTE_COMMANDS["pidin.txt"])
             daemon_json = _exec_text(ssh, _DAEMON_CMD)
+            if poll_num == 1 or poll_num % _HOGS_POLL_STRIDE == 0:
+                hogs_text = _exec_text(ssh, _WATCH_HOGS_CMD)
             frames.append(_PollFrame(pidin_text=pidin_text, daemon_json=daemon_json))
-            snap = Snapshot(
-                source=f"{cfg.target.user}@{cfg.target.host}",
-                threads=parse_pidin(pidin_text),
-            )
+            snap = _build_poll_snapshot(source, pidin_text, daemon_json, hogs_text)
             findings = run_all(snap, RuleConfig())
             _render_poll_table(out, poll_num, findings)
-            _update_streaks(streaks, findings)
-            triggered = next(
-                (rule_id for (rule_id, _), count in streaks.items() if count >= cfg.persist_polls),
-                None,
-            )
+            triggered = _update_streaks(streaks, findings, cfg.persist_polls)
             if triggered is not None:
                 bundle = _freeze_bundle(ssh, cfg, frames[-cfg.persist_polls :], triggered)
                 out.print(f"[bold red]Incident frozen:[/bold red] {bundle}")
