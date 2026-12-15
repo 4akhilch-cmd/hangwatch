@@ -23,7 +23,7 @@ The rules say the video must show the project running on the device, so shots 2�
 | 6 | 1:25–1:45 | Browser: the frozen `report.html` / live Pages report. Graph first, then the mutex card with the fix, then the incident summary | "The report puts the wait-for graph first, names each mutex, and gives every finding its evidence and a QNX 8.0 fix." |
 | 7 | 1:45–2:10 | Step 5: `run_demo.sh fixed`, then `hangwatch verify incident fixed` → all FIXED, PASS | "Then we prove the fix. The same programs, rebuilt with the fixes, run on the same target. Hangwatch verify: both deadlocks and the starvation fixed, nothing new. In CI, `hangwatch check` fails the build if a hang comes back." |
 | 8 | 2:10–2:30 | Step 7: `run_demo.sh orphan`, `pidin` shows `control_loop MUTEX ... -03`, then analyze → "Orphaned mutex: control_loop waits for calib_lock, owner tid 3 exited" | "And a hang with no cycle at all. A loader thread returned on an error path still holding calib_lock. A cycle search finds nothing. Hangwatch reads the owner from the mutex, sees that thread is gone, and names the lock from the program's symbols." |
-| 9 | 2:30–2:40 | Step 8: the detection matrix table | "Fifty fresh runs on the target: every bug caught, every fixed run clean." |
+| 9 | 2:30–2:40 | Step 8: the detection matrix table | "Forty-five fresh runs on the target: every bug caught, every fixed run clean." |
 | 10 | 2:40–2:55 | Browser: Pages `app.html`, pick `incident_bugs`, the report renders in the page; then the README with the Codespaces badge | "Try it now with no QNX: the real engine runs in your browser, even on your own pidin output. Hangwatch." |
 
 ## After recording

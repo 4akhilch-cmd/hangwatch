@@ -11,7 +11,7 @@ On a real-time system the worst bugs don't crash. Two services `MsgSend()` to ea
 
 Hangwatch has two halves:
 
-- **`hangwatchd`**, a QNX resource manager that runs **on the target**. Once a second it reads every thread's state through procfs (`devctl(DCMD_PROC_TIDSTATUS)`), reads the **owner of every contended pthread mutex from the blocked process's memory** and locates the mutex in `/proc/<pid>/pmap` so the host can **name it from the ELF symbols** (`stats_lock`, not `0x37be865008`), builds the IPC and mutex wait-for graphs and finds cycles. A cycle that persists for 3 scans is a confirmed hang: logged to `slog2`, served as JSON at `/dev/hangwatch`, and (with `-t`) it starts `tracelogger` on the spot, so a kernel trace of the hung system is ready for the System Profiler.
+- **`hangwatchd`**, a QNX resource manager that runs **on the target**. Once a second it reads every thread's state through procfs (`devctl(DCMD_PROC_TIDSTATUS)`), reads the **owner of every contended pthread mutex from the blocked process's memory** and locates the mutex in `/proc/<pid>/pmap` so the host can **name it from the ELF symbols** (`stats_lock`, not `0x362c41c008`), builds the IPC and mutex wait-for graphs and finds cycles. A cycle that persists for 3 scans is a confirmed hang: logged to `slog2`, served as JSON at `/dev/hangwatch`, and (with `-t`) it starts `tracelogger` on the spot, so a kernel trace of the hung system is ready for the System Profiler.
 - **`hangwatch`**, a host CLI. It watches a target over SSH, freezes a tamper-evident incident bundle the moment a hang persists, explains it (rules + optional LLM), and **verifies the fix** by comparing a capture of the fixed build against the incident: critical to clean, or the CI gate fails.
 
 | | |
@@ -28,11 +28,11 @@ Hangwatch has two halves:
 
 | Criterion | Where to look |
 |---|---|
-| Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS` and mutex owner read from `/proc/<pid>/as` in [`hw_scan.c`](target/hangwatchd/hw_scan.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 4 failure demos, each with a fixed build, in [`target/src/`](target/src/) |
+| Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS` and mutex owner read from `/proc/<pid>/as` in [`hw_scan.c`](target/hangwatchd/hw_scan.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 5 failure demos, each with a fixed build, in [`target/src/`](target/src/) |
 | Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
 | Potential impact | Works on any QNX 8.0 target over SSH (falls back to `pidin` without the daemon); CI gate exit codes; tamper-evident bundles for bug reports; MCP server for coding agents |
 | Innovation & AI | Mutex owners read from the stuck process (`pidin` only says `MUTEX`); fixes verified on the real target; AI incident report grounded in QNX 8.0 facts, with an identical offline mode |
-| Proof | **50 live runs on the target, 50/50 pass, 0 unexpected critical/high findings** ([`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md)); real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for each scenario); codelab [qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163) |
+| Proof | **45 live runs on the target, 45/45 pass, 0 unexpected critical/high findings** ([`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md)); real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for all 6 scenarios); codelab [qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163) |
 
 Measured on QNX 8.0 in QEMU (our own demo programs, from the `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), which holds two runs of the demo): `hangwatchd` confirmed the IPC deadlock **2.1 s and 2.4 s** after the second `MsgSend()` (lines 7 -> 12, 51 -> 56) and the mutex deadlock **2.9 s and 2.2 s** after `mutex_demo` started (lines 4 -> 9, 44 -> 50), with 1 s scans and 3 confirmations. Over 10 fresh runs ([`MATRIX.md`](docs/evidence/MATRIX.md)): IPC **2.2 / 2.5 / 3.0 s**, mutex **2.1 / 2.5 / 3.0 s** (min / median / max).
 
@@ -166,7 +166,7 @@ Tested on Windows 11 + WSL2 Ubuntu 24.04; a native Ubuntu host works the same wa
    ```
 5. **Build with `qcc` and boot** (static IP 192.168.122.50):
    ```bash
-   ./target/rebuild_vm.sh     # target/build.sh (qcc: hangwatchd + 3 demos x {bug, fixed}), mkqnximage --build --run=-h
+   ./target/rebuild_vm.sh     # target/build.sh (qcc: hangwatchd + 5 demos x {bug, fixed}), mkqnximage --build --run=-h
    ```
 6. **Watch the hang happen, then prove the fix:**
    ```bash
@@ -189,6 +189,7 @@ Tested on Windows 11 + WSL2 Ubuntu 24.04; a native Ubuntu host works the same wa
 | ABBA mutex deadlock demo + fix (lock order) | [`target/src/mutex_demo.c`](target/src/mutex_demo.c) |
 | Starvation demo + fix (`SCHED_FIFO`/`SCHED_RR`, `ThreadCtl(_NTO_TCTL_RUNMASK)`) | [`target/src/hog_demo.c`](target/src/hog_demo.c) |
 | Priority inversion through message passing + fix (`_NTO_CHF_FIXED_PRIORITY` vs default inheritance) | [`target/src/inversion_demo.c`](target/src/inversion_demo.c) |
+| Orphaned mutex demo + fix (loader exits holding `calib_lock` vs unlocking before exit) | [`target/src/orphan_demo.c`](target/src/orphan_demo.c) |
 | Buildfile adding everything to the image (fixed builds under `/system/bin/fixed/`) | [`target/hangwatch_demo.build`](target/hangwatch_demo.build) |
 | `qcc` build, `mkqnximage` boot, on-target demo script, capture script | [`target/build.sh`](target/build.sh), [`target/rebuild_vm.sh`](target/rebuild_vm.sh), [`target/lens_demo.sh`](target/lens_demo.sh), [`target/run_demo.sh`](target/run_demo.sh) |
 | Host parsers for `pidin`, `hogs`, `slog2info`, `pidin info`, buildfiles, ELF, daemon JSON | [`hangwatch/parsers/`](hangwatch/parsers/) |

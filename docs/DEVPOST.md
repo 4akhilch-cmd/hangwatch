@@ -52,7 +52,7 @@ Hangwatch has two halves.
 
 ## Accomplishments that we're proud of
 - `hangwatchd` confirmed the IPC deadlock 2.1-2.4 s and the mutex deadlock 2.2-2.9 s after they formed (two runs, our own demo programs, from slog2 timestamps).
-- **50 live runs on the real target, 50/50 pass, 0 unexpected critical/high findings**: every bug scenario caught every time, every fixed and healthy run clean (`docs/evidence/MATRIX.md`).
+- **45 live runs on the real target, 45/45 pass, 0 unexpected critical/high findings**: every bug scenario caught every time, every fixed and healthy run clean (`docs/evidence/MATRIX.md`).
 - A third hang class with **no cycle**: a mutex whose owner thread exited on an error path (`orphan_demo`). A deadlock search can't see it; Hangwatch reports `control_loop waits for calib_lock, owner tid 3 exited`.
 - It **names the mutex**: the daemon finds the blocked mutex in `/proc/<pid>/pmap` and the host resolves it from the program's ELF symbols, so the report says `config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter`. `pidin` only says `MUTEX`.
 - On a real QNX 8.0 target, `hangwatchd` confirms both deadlocks (seen in up to 17 and 20 consecutive scans) and the starved control loop. `hangwatch watch` freezes the incident bundle live over SSH, and `verify` shows all of them fixed by the corrected builds, with 0 new issues.

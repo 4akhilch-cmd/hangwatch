@@ -53,6 +53,7 @@ def main() -> int:
     _bootstrap()
     (ROOT / "reports").mkdir(parents=True, exist_ok=True)
     _run([sys.executable, "scripts/build_web.py"])
+    _run([sys.executable, "scripts/check_links.py"])
     _run([_tool_bin("ruff"), "check", "."])
     _run([_tool_bin("ruff"), "format", "--check", "."])
     _run([_tool_bin("mypy"), "--strict", "hangwatch"])
