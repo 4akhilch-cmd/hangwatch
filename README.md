@@ -202,6 +202,10 @@ scripts/     judge.py (one-command check), sanitize_samples.py
 - Condvar waits and `pthread_join` chains are shown but not yet turned into cycle findings.
 - Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and a Raspberry Pi 4/5 target.
 
+## Codelab
+
+[Find deadlocks on QNX 8.0 with pidin and procfs](docs/codelab/debug-hung-qnx-procfs.md), submitted to the official QNX codelabs ([qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163)): build both hangs, read them with `pidin`, and write the procfs scanner behind `hangwatchd` in about 80 lines.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
