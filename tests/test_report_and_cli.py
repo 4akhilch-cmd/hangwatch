@@ -43,12 +43,17 @@ def test_svg_shows_only_incident_nodes_mutex_and_legend() -> None:
 
 
 def test_html_report_hero_graph_first_and_verdict() -> None:
-    """HTML report places verdict and inline SVG wait-for graph above findings."""
+    """HTML report places exact verdict and inline SVG wait-for graph above findings."""
+    inc_snap = load_snapshot(INCIDENT_DIR)
+    inc_findings = run_all(inc_snap)
+    assert (
+        build_verdict(inc_findings) == "2 deadlocks (1 IPC, 1 mutex) and 1 starved control thread."
+    )
+
     snapshot = load_snapshot(DEMO_DIR)
     findings = run_all(snapshot)
     verdict = build_verdict(findings)
-    assert "2 processes are deadlocked" in verdict
-    assert "1 control thread is starved" in verdict
+    assert verdict == "1 deadlock (1 IPC) and 1 starved control thread."
 
     html = render_html_report(snapshot, findings, options=ReportOptions(mode="offline"))
     assert "Hangwatch Report" in html

@@ -39,7 +39,7 @@ def test_mcp_initialize_list_analyze_explain_verify() -> None:
     )
     assert analyze_resp is not None
     analyze_data = json.loads(analyze_resp["result"]["content"][0]["text"])
-    assert "2 processes are deadlocked" in analyze_data["verdict"]
+    assert "1 deadlock (1 IPC)" in analyze_data["verdict"]
     assert "1. Incident Summary" in analyze_data["incident_report"]
     first_id = analyze_data["findings"][0]["finding_id"]
 

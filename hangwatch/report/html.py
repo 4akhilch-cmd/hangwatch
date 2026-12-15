@@ -14,27 +14,52 @@ _HIGHLIGHT_LOG_RE = re.compile(r"deadline|miss|error|fail|fatal|segv|abort", re.
 _MAX_TIMELINE_EVENTS = 60
 
 
+def _deadlock_phrase(ipc_count: int, mutex_count: int) -> str:
+    """Format the deadlock portion of the verdict from IPC and mutex finding counts."""
+    total = ipc_count + mutex_count
+    breakdown: list[str] = []
+    if ipc_count:
+        breakdown.append(f"{ipc_count} IPC")
+    if mutex_count:
+        breakdown.append(f"{mutex_count} mutex")
+    noun = "deadlock" if total == 1 else "deadlocks"
+    return f"{total} {noun} ({', '.join(breakdown)})"
+
+
+_TWO_PARTS = 2
+
+
+def _join_clauses(parts: list[str]) -> str:
+    """Join verdict clauses into an English sentence."""
+    if not parts:
+        return "No hangs, deadlocks, or thread starvation detected."
+    if len(parts) == 1:
+        return f"{parts[0]}."
+    if len(parts) == _TWO_PARTS:
+        return f"{parts[0]} and {parts[1]}."
+    return f"{', '.join(parts[:-1])}, and {parts[-1]}."
+
+
 def build_verdict(findings: list[Finding]) -> str:
-    """Compose a concise one-sentence verdict summarizing the top hang/starvation issues."""
-    deadlocked_pids = {
-        pid for f in findings if f.rule_id in {"deadlock", "mutex_deadlock"} for pid in f.pids
-    }
+    """Compose an exact one-sentence verdict from finding counts by rule."""
+    ipc_count = sum(1 for f in findings if f.rule_id == "deadlock")
+    mutex_count = sum(1 for f in findings if f.rule_id == "mutex_deadlock")
     starved = sum(1 for f in findings if f.rule_id == "starvation")
     saturated = sum(1 for f in findings if f.rule_id == "server_saturation")
     missing_libs = sum(1 for f in findings if f.rule_id == "buildfile_missing_lib")
     parts: list[str] = []
-    if deadlocked_pids:
-        parts.append(f"{len(deadlocked_pids)} processes are deadlocked")
+    if ipc_count + mutex_count > 0:
+        parts.append(_deadlock_phrase(ipc_count, mutex_count))
     if starved:
-        noun = "thread is" if starved == 1 else "threads are"
-        parts.append(f"{starved} control {noun} starved")
+        noun = "starved control thread" if starved == 1 else "starved control threads"
+        parts.append(f"{starved} {noun}")
     if saturated:
-        parts.append(f"{saturated} server(s) saturated")
+        noun = "saturated server" if saturated == 1 else "saturated servers"
+        parts.append(f"{saturated} {noun}")
     if missing_libs:
-        parts.append(f"{missing_libs} required library missing from buildfiles")
-    if not parts:
-        return "No hangs, deadlocks, or thread starvation detected."
-    return "; ".join(parts) + "."
+        noun = "missing shared library" if missing_libs == 1 else "missing shared libraries"
+        parts.append(f"{missing_libs} {noun}")
+    return _join_clauses(parts)
 
 
 def _render_kpis(snapshot: Snapshot, findings: list[Finding]) -> str:
