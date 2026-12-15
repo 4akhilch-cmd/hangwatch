@@ -227,6 +227,10 @@ scripts/     judge.py (one-command check), sanitize_samples.py
 
 **Published data.** Hangwatch measures only its own demo programs; no QNX performance evaluation is published. [`scripts/sanitize_samples.py`](scripts/sanitize_samples.py) keeps only our own programs' rows in `hogs` and our own `slog2` buffers in the published samples.
 
+## Safety & Limitations
+
+> **For development and test targets; do not deploy on production targets as is.** `hangwatchd` reads `/proc/<pid>/ctl`, `/proc/<pid>/as` (`O_RDONLY`), and `/proc/<pid>/pmap` as `root`, never modifies target processes, guards the empirical QNX 8.0.0 `sync_t.__owner & 0xffff` read behind `uname()` (`hw_version_guard()`), and locks away unused root abilities via `procmgr_ability()` (`hw_drop_abilities()`). `/dev/hangwatch` is unauthenticated (`0444`). Full details and blind spots (condvars/semaphores, tid reuse, `pidin`-only races, optional `-x` recovery hook): [`docs/SAFETY.md`](docs/SAFETY.md).
+
 ## Limits and next steps
 
 - Snapshot-based: detection time is bounded by the scan interval (1 s on target, 2 s from the host). Sub-millisecond timing problems need a kernel trace (`tracelogger` + System Profiler); Hangwatch starts `tracelogger` when a hang confirms so both tools complement each other.

@@ -52,6 +52,9 @@ Hangwatch has two halves:
 - How QNX 8.0 `SEND`/`REPLY`/`MUTEX` kernel states, `sync_t.__owner`, `/proc/<pid>/pmap`, and priority inheritance behave under real workloads.
 - Writing a QNX resource manager, building custom QEMU images with `mkqnximage`, and sanitizing published outputs to respect the QNX non-commercial licence.
 
+## Safety & Limitations
+For development and test targets (not production as is): `hangwatchd` is strictly read-only (`O_RDONLY` on `/proc/<pid>/as` and `/proc/<pid>/pmap`), guards `sync_t.__owner & 0xffff` behind a QNX 8.0 `uname()` check (`hw_version_guard()`), and drops unused root abilities with `procmgr_ability()` (`hw_drop_abilities()`). `/dev/hangwatch` is unauthenticated (`0444`). Full details and blind spots (condvars/semaphores, tid reuse, `pidin`-only races, optional `-x` recovery hook): [`SAFETY.md`](SAFETY.md).
+
 ## What's next for Hangwatch
 - Run `hangwatchd` under a least-privilege QNX `secpol` security policy.
 - Detect condvar and `pthread_join` wait cycles.
