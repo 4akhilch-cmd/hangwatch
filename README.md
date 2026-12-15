@@ -24,6 +24,18 @@ Hangwatch has two halves:
 
 ![Hangwatch report of a real QNX 8.0 incident](docs/img/report.png)
 
+## For judges
+
+| Criterion | Where to look |
+|---|---|
+| Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS` and mutex owner read from `/proc/<pid>/as` in [`hw_scan.c`](target/hangwatchd/hw_scan.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 4 failure demos, each with a fixed build, in [`target/src/`](target/src/) |
+| Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
+| Potential impact | Works on any QNX 8.0 target over SSH (falls back to `pidin` without the daemon); CI gate exit codes; tamper-evident bundles for bug reports; MCP server for coding agents |
+| Innovation & AI | Mutex owners read from the stuck process (`pidin` only says `MUTEX`); fixes verified on the real target; AI incident report grounded in QNX 8.0 facts, with an identical offline mode |
+| Proof | Real QNX 8.0 captures in [`samples/`](samples/) (bug and fixed for each scenario); codelab [qnx/codelabs#163](https://github.com/qnx/codelabs/pull/163) |
+
+Measured on QNX 8.0 in QEMU (our own demo programs, from the `slog2` timestamps in [`samples/incident_bugs`](samples/incident_bugs/slog2info.txt)): `hangwatchd` confirmed the IPC deadlock **2.1 s** after both `MsgSend()` calls and the mutex deadlock **2.9 s** after the second lock attempt (1 s scans, 3 confirmations).
+
 ## Try it in 30 seconds (no QNX needed)
 
 The repo ships **real captures from QNX 8.0** (the incident and the fixed build), so every command below runs offline:
@@ -52,6 +64,8 @@ Captured from QNX 8.0 in QEMU with `target/run_demo.sh bugs` ([`samples/incident
 | IPC deadlock `deadlock_demo` <-> `deadlock_demo` | critical | both `ipc_main` threads `SEND`-blocked on each other | `hangwatchd`: 18 consecutive scans, 3/3 snapshots |
 | Mutex deadlock `config_writer` <-> `stats_reporter` | critical | both `MUTEX`-blocked; owner of each mutex read from the process: the other thread | `hangwatchd`: 19 consecutive scans |
 | Starvation of `sensor_loop` (RR 10) by `telemetry_compress` (FIFO 60) | high | `sensor_loop` `READY` with no CPU progress across scans while the hog is `RUNNING`; deadline-miss lines in `slog2` | `hangwatchd` `ready_scans` + `pidin` |
+
+**Priority inversion is real on QNX only when inheritance is switched off**, so we demonstrate exactly that ([`inversion_demo.c`](target/src/inversion_demo.c), [`samples/incident_inversion`](samples/incident_inversion)). The server channel is created with `_NTO_CHF_FIXED_PRIORITY`; in all 3 snapshots `brake_ctl` (FIFO 40) is `REPLY`-blocked, `actuator_srv` sits `READY` at **10**, and `infotainment` (FIFO 20) is `RUNNING`. With the fix (`ChannelCreate(0)`), the capture shows `actuator_srv` running at **40r**: it inherited its client's priority.
 
 Then `target/run_demo.sh fixed` runs the corrected builds (same program names, from `/system/bin/fixed/`), and:
 
@@ -173,6 +187,7 @@ Tested on Windows 11 + WSL2 Ubuntu 24.04; a native Ubuntu host works the same wa
 | Message-passing deadlock demo + fix (`ChannelCreate`, `ConnectAttach`, `MsgSend`/`MsgReceive`, server thread) | [`target/src/deadlock_demo.c`](target/src/deadlock_demo.c) |
 | ABBA mutex deadlock demo + fix (lock order) | [`target/src/mutex_demo.c`](target/src/mutex_demo.c) |
 | Starvation demo + fix (`SCHED_FIFO`/`SCHED_RR`, `ThreadCtl(_NTO_TCTL_RUNMASK)`) | [`target/src/hog_demo.c`](target/src/hog_demo.c) |
+| Priority inversion through message passing + fix (`_NTO_CHF_FIXED_PRIORITY` vs default inheritance) | [`target/src/inversion_demo.c`](target/src/inversion_demo.c) |
 | Buildfile adding everything to the image (fixed builds under `/system/bin/fixed/`) | [`target/hangwatch_demo.build`](target/hangwatch_demo.build) |
 | `qcc` build, `mkqnximage` boot, on-target demo script, capture script | [`target/build.sh`](target/build.sh), [`target/rebuild_vm.sh`](target/rebuild_vm.sh), [`target/lens_demo.sh`](target/lens_demo.sh), [`target/run_demo.sh`](target/run_demo.sh) |
 | Host parsers for `pidin`, `hogs`, `slog2info`, `pidin info`, buildfiles, ELF, daemon JSON | [`hangwatch/parsers/`](hangwatch/parsers/) |

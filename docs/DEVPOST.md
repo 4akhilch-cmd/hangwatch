@@ -46,11 +46,12 @@ Hangwatch has two halves.
   - A thread REPLY-blocked on a driver is normal on QNX, so only real cycles count.
   - A thread seen once is "transient" and is downgraded.
   - The daemon lists only blocked threads, so we lay its rows over the full `pidin` table. Otherwise starvation (which needs the RUNNING hog) disappears.
-- **Priority inheritance.** QNX's default priority inheritance means the textbook "priority inversion" demo mostly doesn't happen. We demonstrate the failures that do.
+- **Priority inversion is mostly impossible on QNX**, because a server inherits its client's priority. We show the case that still happens: a channel created with `_NTO_CHF_FIXED_PRIORITY`. In the bug capture `brake_ctl` (FIFO 40) waits REPLY-blocked on `actuator_srv` stuck READY at 10 while a FIFO 20 job runs; with `ChannelCreate(0)` the capture shows the server running at 40.
 - **The licence.** The QNX non-commercial licence does not allow publishing performance evaluations of QNX software, so a sanitiser keeps only our own programs' rows in the published `hogs` and `slog2` data.
 - **Setup from zero:** licence, SDP install, and QEMU networking on WSL2 (libvirt bridge, static IP).
 
 ## Accomplishments that we're proud of
+- `hangwatchd` confirmed the IPC deadlock 2.1 s and the mutex deadlock 2.9 s after they formed (measured on our own demo programs from slog2 timestamps).
 - On a real QNX 8.0 target, `hangwatchd` confirms both deadlocks (18 and 19 consecutive scans) and the starved control loop. `hangwatch watch` freezes the incident bundle live over SSH, and `verify` shows all of them fixed by the corrected builds, with 0 new issues.
 - Mutex deadlocks are found from the owner read out of the stuck process, not guessed.
 - Anyone can check it in 30 seconds without QNX: the live report on GitHub Pages, Codespaces, or `python scripts/judge.py`.
