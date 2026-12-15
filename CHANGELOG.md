@@ -13,7 +13,10 @@
 - Added **in-browser Pyodide analyzer** (`docs/app.html`) running the real Python engine client-side with zero uploads.
 - Added exact `"Check it yourself"` source-line evidence references in terminal, HTML, and JSON outputs.
 - Added **MCP stdio server** (`hangwatch mcp`) for AI coding assistants.
-- Added 45-run live QNX 8.0 detection matrix across 7 scenarios (`docs/evidence/MATRIX.md`).
+- Added 55-run live QNX 8.0 detection matrix across 9 scenarios (`docs/evidence/MATRIX.md`).
+- Added on-target `hangwatchd` options `-t` (tracelogger kernel trace of the hang) and `-x CMD` (recovery action, logs time until the hang clears), a QNX 8.0 version guard for the `sync_t` owner layout, and `procmgr_ability` lockdown of unused root abilities.
+- Added `hangwatch lint` (static lock-order, orphaned-mutex and inversion checks, SARIF), `hangwatch dashboard` (live SSE wait-for graph + replay), `hangwatch doctor` and `hangwatch record`.
+- Release binaries `hangwatchd` for QNX 8.0 x86_64 and aarch64le (`docs/evidence/BUILD.md`).
 - Removed all references to discontinued QNX 8.0 APS; fixes recommend QNX 8.0-supported mechanisms (`sched_setscheduler`, `pthread_mutexattr_setprotocol`, `TimerTimeout`, `_NTO_CHF_UNBLOCK`, `waitfor`, HAM/SLM).
 
 ## v0.1.0 — QNX Lens

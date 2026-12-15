@@ -53,6 +53,10 @@ def lint_cmd(
     if not paths:
         typer.echo("Error: provide at least one C file or directory to lint.", err=True)
         raise typer.Exit(code=1)
+    missing = [str(p) for p in paths if not p.exists()]
+    if missing:
+        typer.echo(f"Error: no such file or directory: {', '.join(missing)}", err=True)
+        raise typer.Exit(code=1)
     opts = LintOptions(
         paths=paths,
         defines=define or [],

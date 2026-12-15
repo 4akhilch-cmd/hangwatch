@@ -5,7 +5,7 @@ Any MCP-compatible coding agent (GitHub Copilot, Cursor, Gemini CLI, and others)
 ## Real Transcript (`python scripts/mcp_demo.py`)
 
 ```text
-1. initialize -> hangwatch v0.1.0
+1. initialize -> hangwatch v1.0.0
 2. tools/list -> snapshot, analyze, explain, verify, lint, doctor
 3. analyze(samples/incident_bugs) -> 2 deadlocks (1 IPC, 1 mutex) and 1 starved control thread.
    mutex finding: Mutex deadlock: mutex_demo:config_writer(729109:2) <-> mutex_demo:stats_reporter(729109:3)
