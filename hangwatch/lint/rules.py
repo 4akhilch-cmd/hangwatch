@@ -142,29 +142,37 @@ def check_lock_order(files: list[PreprocessedFile]) -> list[LintFinding]:
 
 
 def check_return_holding_mutex(files: list[PreprocessedFile]) -> list[LintFinding]:
-    """HW-L002: detect ``return`` statements reached while holding a pthread mutex."""
+    """HW-L002: detect ``return`` statements reached while holding a pthread mutex.
+
+    One finding per return site, naming every lock still held there.
+    """
     findings: list[LintFinding] = []
     for pfile in files:
         for func in pfile.functions:
             _, leaked = _scan_function_locks(func)
+            by_line: dict[int, list[str]] = {}
             for line_no, lock in leaked:
-                findings.append(
-                    LintFinding(
-                        rule_id="HW-L002",
-                        severity="error",
-                        file=func.file,
-                        line=line_no,
-                        message=(
-                            f"Function {func.name}() returns while holding mutex '{lock}': "
-                            "orphaned mutex if this thread exits here."
-                        ),
-                        fix=(
-                            f"Unlock '{lock}' before returning (e.g. jump to a shared cleanup "
-                            "label), or use pthread_mutexattr_setrobust() if a thread may exit "
-                            "unexpectedly while holding the lock."
-                        ),
-                        symbols=[lock],
-                        function=func.name,
-                    )
-                )
+                by_line.setdefault(line_no, []).append(lock)
+            findings.extend(_return_finding(func, line, locks) for line, locks in by_line.items())
     return findings
+
+
+def _return_finding(func: CFunction, line_no: int, locks: list[str]) -> LintFinding:
+    names = ", ".join(f"'{lock}'" for lock in locks)
+    noun = "mutex" if len(locks) == 1 else "mutexes"
+    return LintFinding(
+        rule_id="HW-L002",
+        severity="error",
+        file=func.file,
+        line=line_no,
+        message=(
+            f"Function {func.name}() returns while holding {noun} {names}: "
+            "orphaned mutex if this thread exits here."
+        ),
+        fix=(
+            f"Unlock {names} before returning (e.g. jump to a shared cleanup label), or use "
+            "pthread_mutexattr_setrobust() if a thread may exit unexpectedly while holding a lock."
+        ),
+        symbols=list(locks),
+        function=func.name,
+    )
