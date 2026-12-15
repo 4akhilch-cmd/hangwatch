@@ -1,13 +1,13 @@
 {
-  "t": 2.0,
+  "t": 1.0,
   "scan": 2,
-  "target": "QNX 8.0.0 X86_64",
+  "target": "QNX 8.0.0 x86_64",
   "source": "hangwatchd + pidin",
   "ncpus": 2,
-  "trace_path": "/tmp/hangwatch-mutex-11846.kev",
+  "trace_path": "",
   "threads": [
     {
-      "pid": 421890,
+      "pid": 3469314,
       "tid": 1,
       "proc": "hangwatchd",
       "thread": "hw_resmgr",
@@ -21,7 +21,7 @@
       "ready_scans": 0
     },
     {
-      "pid": 421890,
+      "pid": 3469314,
       "tid": 2,
       "proc": "hangwatchd",
       "thread": "hw_scanner",
@@ -35,111 +35,13 @@
       "ready_scans": 0
     },
     {
-      "pid": 729103,
-      "tid": 1,
-      "proc": "deadlock_demo",
-      "thread": "ipc_main",
-      "prio": 10,
-      "policy": "r",
-      "state": "SEND",
-      "blocked_int": 729104,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 14607,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729104,
-      "tid": 1,
-      "proc": "deadlock_demo",
-      "thread": "ipc_main",
-      "prio": 10,
-      "policy": "r",
-      "state": "SEND",
-      "blocked_int": 729103,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 15606,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729109,
-      "tid": 1,
-      "proc": "mutex_demo",
-      "thread": "mutex_main",
-      "prio": 10,
-      "policy": "r",
-      "state": "NANOSLEEP",
-      "blocked_int": null,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729109,
-      "tid": 2,
-      "proc": "mutex_demo",
-      "thread": "config_writer",
-      "prio": 10,
-      "policy": "r",
-      "state": "MUTEX",
-      "blocked_int": null,
-      "mutex_owner_tid": 3,
-      "mutex_name": "stats_lock",
-      "blocked_ms": 17424,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729109,
+      "pid": 1,
       "tid": 3,
-      "proc": "mutex_demo",
-      "thread": "stats_reporter",
-      "prio": 10,
-      "policy": "r",
-      "state": "MUTEX",
-      "blocked_int": null,
-      "mutex_owner_tid": 2,
-      "mutex_name": "cfg_lock",
-      "blocked_ms": 17426,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729110,
-      "tid": 1,
-      "proc": "hog_demo",
-      "thread": "hog_main",
-      "prio": 10,
-      "policy": "r",
-      "state": "JOIN",
-      "blocked_int": null,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 17632,
-      "ready_scans": 0
-    },
-    {
-      "pid": 729110,
-      "tid": 2,
-      "proc": "hog_demo",
-      "thread": "sensor_loop",
-      "prio": 10,
-      "policy": "r",
+      "proc": "procnto-smp-instr",
+      "thread": "ipi_cpu_0",
+      "prio": 255,
+      "policy": "i",
       "state": "READY",
-      "blocked_int": null,
-      "mutex_owner_tid": null,
-      "mutex_name": "",
-      "blocked_ms": 0,
-      "ready_scans": 15
-    },
-    {
-      "pid": 729110,
-      "tid": 3,
-      "proc": "hog_demo",
-      "thread": "telemetry_compress",
-      "prio": 60,
-      "policy": "f",
-      "state": "RUNNING",
       "blocked_int": null,
       "mutex_owner_tid": null,
       "mutex_name": "",
@@ -148,7 +50,21 @@
     },
     {
       "pid": 1,
-      "tid": 9,
+      "tid": 4,
+      "proc": "procnto-smp-instr",
+      "thread": "ipi_cpu_1",
+      "prio": 255,
+      "policy": "o",
+      "state": "READY",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 1
+    },
+    {
+      "pid": 1,
+      "tid": 12,
       "proc": "procnto-smp-instr",
       "thread": "proc_pool_thread",
       "prio": 10,
@@ -171,25 +87,39 @@
       "blocked_int": 49157,
       "mutex_owner_tid": null,
       "mutex_name": "",
-      "blocked_ms": 47178,
+      "blocked_ms": 15888098,
+      "ready_scans": 0
+    },
+    {
+      "pid": 143370,
+      "tid": 4,
+      "proc": "pipe",
+      "thread": "4",
+      "prio": 10,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
       "ready_scans": 0
     },
     {
       "pid": 163853,
-      "tid": 16,
+      "tid": 26,
       "proc": "io-sock",
-      "thread": "clock (1)",
+      "thread": "resmgr chan 1",
       "prio": 21,
       "policy": "r",
-      "state": "READY",
-      "blocked_int": null,
+      "state": "RUNNING",
+      "blocked_int": 1,
       "mutex_owner_tid": null,
       "mutex_name": "",
       "blocked_ms": 0,
-      "ready_scans": 1
+      "ready_scans": 0
     },
     {
-      "pid": 1032219,
+      "pid": 8589333,
       "tid": 1,
       "proc": "pidin",
       "thread": "1",
@@ -203,196 +133,49 @@
       "ready_scans": 0
     }
   ],
-  "cycles": [
-    {
-      "kind": "ipc",
-      "members": [
-        [
-          729103,
-          1
-        ],
-        [
-          729104,
-          1
-        ]
-      ],
-      "seen": 17,
-      "source_ref": "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_3.json: cycles[0]"
-    },
-    {
-      "kind": "mutex",
-      "members": [
-        [
-          729109,
-          2
-        ],
-        [
-          729109,
-          3
-        ]
-      ],
-      "seen": 20,
-      "source_ref": "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_3.json: cycles[1]"
-    }
-  ],
-  "findings": [
-    {
-      "rule_id": "deadlock",
-      "severity": "critical",
-      "title": "IPC deadlock cycle: deadlock_demo(729103) <-> deadlock_demo(729104)",
-      "evidence": [
-        "  729103   1 deadlock_demo                ipc_main              10r SEND           729104",
-        "  729104   1 deadlock_demo                ipc_main              10r SEND           729103"
-      ],
-      "explanation": "Both sides called MsgSend() before MsgReceive(), creating a circular SEND/REPLY wait-for dependency where neither process can make progress; root blocker: mutual cycle (deadlock_demo(729103) <-> deadlock_demo(729104)).",
-      "fix": "Serve each IPC channel in a dedicated MsgReceive() worker thread, use non-blocking MsgSendPulse() or TimerTimeout() with _NTO_TIMEOUT_SEND|_NTO_TIMEOUT_REPLY, or enforce a strict client/server call hierarchy.",
-      "pids": [
-        729103,
-        729104
-      ],
-      "persistence": "2/2 snapshots over 2 s",
-      "root_blocker": "mutual cycle (deadlock_demo(729103) <-> deadlock_demo(729104))",
-      "daemon_note": "Confirmed on target by hangwatchd: seen in 17 consecutive 1 s scans",
-      "source_refs": [
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_3.json: cycles[0]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[3]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[4]"
-      ]
-    },
-    {
-      "rule_id": "mutex_deadlock",
-      "severity": "critical",
-      "title": "Mutex deadlock: mutex_demo:config_writer(729109:2) <-> mutex_demo:stats_reporter(729109:3)",
-      "evidence": [
-        "config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter",
-        "stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer",
-        "  729109   2 mutex_demo                   config_writer         10r MUTEX          mutex_owner=3  [mutex=0x362c41c008, blocked for 17 s]",
-        "  729109   3 mutex_demo                   stats_reporter        10r MUTEX          mutex_owner=2  [mutex=0x362c41c010, blocked for 17 s]"
-      ],
-      "explanation": "config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter; stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer. Threads mutex_demo:config_writer(729109:2) <-> mutex_demo:stats_reporter(729109:3) form a circular pthread_mutex_lock() wait cycle (lock-order inversion); root blocker: mutual mutex cycle (mutex_demo:config_writer(729109:2) <-> mutex_demo:stats_reporter(729109:3)).",
-      "fix": "Enforce a strict global lock acquisition order: take cfg_lock before stats_lock in both threads (or use pthread_mutex_trylock() / pthread_mutex_timedlock() with backoff).",
-      "pids": [
-        729109
-      ],
-      "persistence": "2/2 snapshots over 2 s",
-      "root_blocker": "mutual mutex cycle (mutex_demo:config_writer(729109:2) <-> mutex_demo:stats_reporter(729109:3))",
-      "daemon_note": "Confirmed on target by hangwatchd: seen in 20 consecutive 1 s scans",
-      "source_refs": [
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_3.json: cycles[1]",
-        "C:/dev/qnx-lens/samples/incident_bugs/pidin_2.txt:117",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[5]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[6]"
-      ]
-    },
-    {
-      "rule_id": "starvation",
-      "severity": "high",
-      "title": "Thread starvation: sensor_loop (prio 10r) starved by telemetry_compress (prio 60f)",
-      "evidence": [
-        "  729110   2 hog_demo                     sensor_loop           10r READY",
-        "  729110   3 system/bin/hog_demo          telemetry_compress    60f RUNNING",
-        "Dec 15 05:02:14.381                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 942 ms",
-        "Dec 15 05:02:15.382                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms",
-        "Dec 15 05:02:16.383                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms"
-      ],
-      "explanation": "Thread 'sensor_loop' (pid 729110, tid 2) is READY at priority 10r while 'telemetry_compress' (pid 729110, tid 3) is RUNNING at higher priority 60f consuming 0.94 CPUs; root blocker: hog_demo:telemetry_compress(729110:3).",
-      "fix": "Lower the hog thread's priority below the control loop, switch it from SCHED_FIFO to SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, sched_ss_init_budget), move it to another CPU via ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep in the busy loop.",
-      "pids": [
-        729110
-      ],
-      "persistence": "2/2 snapshots over 2 s",
-      "root_blocker": "hog_demo:telemetry_compress(729110:3)",
-      "daemon_note": "",
-      "source_refs": [
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[7]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[8]",
-        "C:/dev/qnx-lens/samples/incident_bugs/pidin_2.txt:122",
-        "C:/dev/qnx-lens/samples/incident_bugs/hogs.txt:22"
-      ]
-    },
-    {
-      "rule_id": "cpu_hog",
-      "severity": "medium",
-      "title": "CPU hog: hog_demo (pid 729110) using 0.94 CPUs (47% total)",
-      "evidence": [
-        "hogs: pid=729110 name=/system/bin/h msec=1905 pids=47% sys=95% cpu_equiv=0.94/2",
-        "  729110   3 system/bin/hog_demo          telemetry_compress    60f RUNNING"
-      ],
-      "explanation": "Process 'hog_demo' (pid 729110) consumed 47% of total system CPU across 2 CPU(s) (0.94 CPU-equivalents), exceeding the 0.80 threshold.",
-      "fix": "Lower the hog thread's priority below real-time control loops, configure SCHED_SPORADIC (sched_ss_low_priority, sched_ss_repl_period, sched_ss_init_budget), move it to another CPU with ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT), or add a yield/sleep in the busy loop.",
-      "pids": [
-        729110
-      ],
-      "persistence": "",
-      "root_blocker": "",
-      "daemon_note": "",
-      "source_refs": [
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[7]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[8]",
-        "C:/dev/qnx-lens/samples/incident_bugs/pidin_2.txt:122",
-        "C:/dev/qnx-lens/samples/incident_bugs/hogs.txt:22"
-      ]
-    },
-    {
-      "rule_id": "log_anomaly",
-      "severity": "medium",
-      "title": "Repeated error/deadline log (25x in lens_hog): sensor_loop deadline miss: <N> misses in last second, worst late by <N> ms",
-      "evidence": [
-        "Dec 15 05:02:36.417                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 950 ms",
-        "Dec 15 05:02:37.421                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms",
-        "Dec 15 05:02:38.432                lens_hog.729110                 main      0  sensor_loop deadline miss: 1 misses in last second, worst late by 951 ms"
-      ],
-      "explanation": "Buffer set 'lens_hog' emitted this message pattern 25 time(s) between Dec 15 05:02:14.381 and Dec 15 05:02:38.432.",
-      "fix": "Inspect the emitting component's error handling and scheduling latency; rate-limit noisy slog2f() calls if the repetition is benign.",
-      "pids": [
-        729110
-      ],
-      "persistence": "",
-      "root_blocker": "",
-      "daemon_note": "",
-      "source_refs": [
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[7]",
-        "C:/dev/qnx-lens/samples/incident_bugs/hangwatch_2.json: threads[8]",
-        "C:/dev/qnx-lens/samples/incident_bugs/pidin_2.txt:122",
-        "C:/dev/qnx-lens/samples/incident_bugs/slog2info.txt:87"
-      ]
-    }
-  ],
+  "cycles": [],
+  "findings": [],
   "cpu": [
     {
-      "pid": 729110,
-      "name": "hog_demo",
-      "cpu_equiv": 0.94,
-      "sys_pct": 95.0
+      "pid": 1,
+      "name": "procnto-smp-instr",
+      "cpu_equiv": 0.02,
+      "sys_pct": 3.0
     },
     {
-      "pid": 729103,
-      "name": "deadlock_demo",
+      "pid": 16387,
+      "name": "slogger2",
       "cpu_equiv": 0.0,
       "sys_pct": 0.0
     },
     {
-      "pid": 729104,
-      "name": "deadlock_demo",
+      "pid": 28676,
+      "name": "pci-server",
       "cpu_equiv": 0.0,
       "sys_pct": 0.0
     },
     {
-      "pid": 729109,
-      "name": "mutex_demo",
+      "pid": 49157,
+      "name": "devc-ser8250",
       "cpu_equiv": 0.0,
       "sys_pct": 0.0
     },
     {
-      "pid": 421890,
-      "name": "hangwatchd",
+      "pid": 61446,
+      "name": "fsevmgr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 57351,
+      "name": "ksh",
       "cpu_equiv": 0.0,
       "sys_pct": 0.0
     }
   ],
   "gate": {
-    "status": "BLOCKED",
-    "critical": 2,
-    "high": 1
+    "status": "PASS",
+    "critical": 0,
+    "high": 0
   }
 }

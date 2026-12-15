@@ -1,0 +1,249 @@
+{
+  "t": 10.0,
+  "scan": 11,
+  "target": "QNX 8.0.0 x86_64",
+  "source": "hangwatchd + pidin",
+  "ncpus": 2,
+  "trace_path": "",
+  "threads": [
+    {
+      "pid": 3469314,
+      "tid": 1,
+      "proc": "hangwatchd",
+      "thread": "hw_resmgr",
+      "prio": 10,
+      "policy": "r",
+      "state": "RECEIVE",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 3469314,
+      "tid": 2,
+      "proc": "hangwatchd",
+      "thread": "hw_scanner",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8843288,
+      "tid": 1,
+      "proc": "deadlock_demo",
+      "thread": "ipc_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "SEND",
+      "blocked_int": 8843289,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 1100,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8843289,
+      "tid": 1,
+      "proc": "deadlock_demo",
+      "thread": "ipc_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "SEND",
+      "blocked_int": 8843288,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 2102,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8843292,
+      "tid": 1,
+      "proc": "hog_demo",
+      "thread": "hog_main",
+      "prio": 10,
+      "policy": "r",
+      "state": "JOIN",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 4103,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8843292,
+      "tid": 2,
+      "proc": "hog_demo",
+      "thread": "sensor_loop",
+      "prio": 10,
+      "policy": "r",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8843292,
+      "tid": 3,
+      "proc": "hog_demo",
+      "thread": "telemetry_compress",
+      "prio": 60,
+      "policy": "f",
+      "state": "NANOSLEEP",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 1,
+      "tid": 4,
+      "proc": "procnto-smp-instr",
+      "thread": "ipi_cpu_1",
+      "prio": 255,
+      "policy": "i",
+      "state": "READY",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 1,
+      "tid": 11,
+      "proc": "procnto-smp-instr",
+      "thread": "proc_pool_thread",
+      "prio": 10,
+      "policy": "r",
+      "state": "RUNNING",
+      "blocked_int": null,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    },
+    {
+      "pid": 57351,
+      "tid": 1,
+      "proc": "ksh",
+      "thread": "tid:1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 49157,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 15900281,
+      "ready_scans": 0
+    },
+    {
+      "pid": 8994839,
+      "tid": 1,
+      "proc": "pidin",
+      "thread": "1",
+      "prio": 10,
+      "policy": "r",
+      "state": "REPLY",
+      "blocked_int": 1,
+      "mutex_owner_tid": null,
+      "mutex_name": "",
+      "blocked_ms": 0,
+      "ready_scans": 0
+    }
+  ],
+  "cycles": [
+    {
+      "kind": "ipc",
+      "members": [
+        [
+          8843288,
+          1
+        ],
+        [
+          8843289,
+          1
+        ]
+      ],
+      "seen": 2,
+      "source_ref": "hangwatch.json: cycles[0]"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "deadlock",
+      "severity": "critical",
+      "title": "IPC deadlock cycle: deadlock_demo(8843288) <-> deadlock_demo(8843289)",
+      "evidence": [
+        " 8843288   1 deadlock_demo                ipc_main              10r SEND           8843289",
+        " 8843289   1 deadlock_demo                ipc_main              10r SEND           8843288"
+      ],
+      "explanation": "Both sides called MsgSend() before MsgReceive(), creating a circular SEND/REPLY wait-for dependency where neither process can make progress; root blocker: mutual cycle (deadlock_demo(8843288) <-> deadlock_demo(8843289)).",
+      "fix": "Serve each IPC channel in a dedicated MsgReceive() worker thread, use non-blocking MsgSendPulse() or TimerTimeout() with _NTO_TIMEOUT_SEND|_NTO_TIMEOUT_REPLY, or enforce a strict client/server call hierarchy.",
+      "pids": [
+        8843288,
+        8843289
+      ],
+      "persistence": "",
+      "root_blocker": "mutual cycle (deadlock_demo(8843288) <-> deadlock_demo(8843289))",
+      "daemon_note": "Confirmed on target by hangwatchd: seen in 2 consecutive 1 s scans",
+      "source_refs": [
+        "hangwatch.json: cycles[0]",
+        "hangwatch.json: threads[2]",
+        "hangwatch.json: threads[3]"
+      ]
+    }
+  ],
+  "cpu": [
+    {
+      "pid": 1,
+      "name": "procnto-smp-instr",
+      "cpu_equiv": 0.06,
+      "sys_pct": 6.0
+    },
+    {
+      "pid": 16387,
+      "name": "slogger2",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 28676,
+      "name": "pci-server",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 49157,
+      "name": "devc-ser8250",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 61446,
+      "name": "fsevmgr",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    },
+    {
+      "pid": 57351,
+      "name": "ksh",
+      "cpu_equiv": 0.0,
+      "sys_pct": 0.0
+    }
+  ],
+  "gate": {
+    "status": "BLOCKED",
+    "critical": 1,
+    "high": 0
+  }
+}

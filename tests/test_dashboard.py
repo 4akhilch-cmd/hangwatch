@@ -112,8 +112,14 @@ def test_live_sse_server_with_fake_ssh() -> None:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
             html = resp.read().decode("utf-8")
-            assert "Hangwatch Live" in html
-            assert "Thread Swimlanes" in html
+            assert "HANGWATCH LIVE" in html
+            assert "FIG. 2" in html
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/static/theme.css", timeout=5) as resp:
+            css = resp.read().decode("utf-8")
+            assert "--paper" in css
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/static/app.js", timeout=5) as resp:
+            js = resp.read().decode("utf-8")
+            assert "HWGraph" in js
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/events", timeout=5) as resp:
             raw = resp.read().decode("utf-8")
             assert raw.startswith("data: ")

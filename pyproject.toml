@@ -35,7 +35,8 @@ hangwatch = "hangwatch.cli:app"
 include = ["hangwatch*"]
 
 [tool.setuptools.package-data]
-"hangwatch.dashboard" = ["static/*.html"]
+"hangwatch.dashboard" = ["static/*"]
+"hangwatch.report" = ["theme.css"]
 
 [tool.ruff]
 target-version = "py311"

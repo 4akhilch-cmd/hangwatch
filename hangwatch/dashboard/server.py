@@ -20,7 +20,10 @@ from hangwatch.watch import (
     _open_ssh,
 )
 
-_STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
+_STATIC_INDEX = _STATIC_DIR / "index.html"
+_THEME_CSS = Path(__file__).resolve().parent.parent / "report" / "theme.css"
+_ALLOWED_JS = {"graph.js", "timeline.js", "app.js"}
 
 
 @dataclass(frozen=True)
@@ -107,16 +110,30 @@ def make_handler(
         def log_message(self, format: str, *args: object) -> None:
             _ = (format, args)
 
+        def _send_bytes(self, body: bytes, content_type: str) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self) -> None:
-            if self.path in {"/", "/index.html"}:
-                body = _STATIC_INDEX.read_bytes()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+            path = self.path.split("?", 1)[0]
+            if path in {"/", "/index.html"}:
+                self._send_bytes(_STATIC_INDEX.read_bytes(), "text/html; charset=utf-8")
                 return
-            if self.path == "/events":
+            if path == "/static/theme.css":
+                self._send_bytes(_THEME_CSS.read_bytes(), "text/css; charset=utf-8")
+                return
+            if path.startswith("/static/"):
+                name = path.removeprefix("/static/")
+                if name in _ALLOWED_JS:
+                    self._send_bytes(
+                        (_STATIC_DIR / name).read_bytes(),
+                        "application/javascript; charset=utf-8",
+                    )
+                    return
+            if path == "/events":
                 _stream_sse(self, cfg, client, max_frames)
                 return
             self.send_error(404)

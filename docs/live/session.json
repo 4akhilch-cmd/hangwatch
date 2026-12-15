@@ -1,6 +1,6 @@
 {
-  "target": "QNX 8.0.0 X86_64",
-  "interval_s": 2.0,
-  "frame_count": 6,
-  "source": "samples/incident_bugs -> samples/incident_fixed"
+  "started_at": "2026-12-15T10:59:15Z",
+  "target": "root@192.168.122.50",
+  "interval_s": 1.0,
+  "frame_count": 60
 }
