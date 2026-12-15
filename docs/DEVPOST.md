@@ -3,9 +3,16 @@
 **Category:** Developer Tooling & Host Tools
 **Tagline:** Catches QNX 8.0 hangs live, explains them, and verifies the fix on a real QNX 8.0 target (QEMU x86_64, built with `mkqnximage`) — every critical/high finding of the bug capture is gone in the fixed capture and nothing new appears.
 **Scope:** Detects IPC and mutex cycles, orphaned mutexes, starvation, priority inversion and hostage servers. Out of scope: resource-manager-internal and kernel hangs.
-**Live demo & browser app:** https://4akhilch-cmd.github.io/hangwatch/ · https://4akhilch-cmd.github.io/hangwatch/app.html
 **Repository:** https://github.com/4akhilch-cmd/hangwatch (`python scripts/judge.py`)
 **Video:** VIDEO_URL
+
+![Hangwatch live dashboard replay (bug -> fixed on QNX 8.0)](img/hero.gif)
+
+| See it | Link | What you see in 30 s |
+|---|---|---|
+| **Live replay** | https://4akhilch-cmd.github.io/hangwatch/live.html | Animated wait-for graph (`stats_lock` / `cfg_lock`), thread swimlanes, and bug -> fixed transition |
+| **In-browser analyzer** | https://4akhilch-cmd.github.io/hangwatch/app.html | Python engine in Pyodide on real QNX 8.0 captures or your own pasted `pidin` (nothing uploaded) |
+| **Proof (45/45)** | [`evidence/MATRIX.md`](evidence/MATRIX.md) | 45 runs of our 5 demo programs on a full running QNX 8.0 system: 45/45 pass, 0 unexpected critical/high |
 
 ---
 

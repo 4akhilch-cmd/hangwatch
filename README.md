@@ -2,6 +2,14 @@
 
 **Catches QNX 8.0 hangs live, explains them, and verifies the fix on a real QNX 8.0 target (QEMU x86_64, built with `mkqnximage`)** — every critical/high finding of the bug capture is gone in the fixed capture and nothing new appears.
 
+![Hangwatch live dashboard replay (bug -> fixed on QNX 8.0)](docs/img/hero.gif)
+
+| See it | Link | What you see in 30 s |
+|---|---|---|
+| **Live replay** | [4akhilch-cmd.github.io/hangwatch/live.html](https://4akhilch-cmd.github.io/hangwatch/live.html) | Animated wait-for graph (`stats_lock` / `cfg_lock`), thread swimlanes, and bug -> fixed transition |
+| **In-browser analyzer** | [4akhilch-cmd.github.io/hangwatch/app.html](https://4akhilch-cmd.github.io/hangwatch/app.html) | Real Python engine in Pyodide on bundled QNX 8.0 captures or your own pasted `pidin` (nothing uploaded) |
+| **Proof (45/45)** | [`docs/evidence/MATRIX.md`](docs/evidence/MATRIX.md) | 45 runs of our 5 demo programs on a full running QNX 8.0 system: 45/45 pass, 0 unexpected critical/high |
+
 Detects IPC and mutex cycles, orphaned mutexes, starvation, priority inversion and hostage servers. Out of scope: resource-manager-internal and kernel hangs.
 
 [![CI](https://github.com/4akhilch-cmd/hangwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/4akhilch-cmd/hangwatch/actions/workflows/ci.yml)
@@ -48,7 +56,7 @@ hangwatch analyze samples/incident_bugs --offline --html reports/incident.html
 hangwatch verify  samples/incident_bugs samples/incident_fixed --html reports/verify.html
 ```
 
-No install at all: **[analyze your own capture in the browser](https://4akhilch-cmd.github.io/hangwatch/app.html)** (the real engine, nothing uploaded), or open the reports of the real captures: [deadlocks + starvation](https://4akhilch-cmd.github.io/hangwatch/) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify.html)), [priority inversion](https://4akhilch-cmd.github.io/hangwatch/inversion.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_inversion.html)), [orphaned mutex](https://4akhilch-cmd.github.io/hangwatch/orphan.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_orphan.html)), [hostage](https://4akhilch-cmd.github.io/hangwatch/hostage.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_hostage.html)), or click **Open in Codespaces** (the reports are generated on start).
+More real-capture reports: [deadlocks + starvation](https://4akhilch-cmd.github.io/hangwatch/) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify.html)) · [priority inversion](https://4akhilch-cmd.github.io/hangwatch/inversion.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_inversion.html)) · [orphaned mutex](https://4akhilch-cmd.github.io/hangwatch/orphan.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_orphan.html)) · [hostage](https://4akhilch-cmd.github.io/hangwatch/hostage.html) ([verify](https://4akhilch-cmd.github.io/hangwatch/verify_hostage.html)) · or click **Open in Codespaces**.
 
 ## What a real incident looks like
 
