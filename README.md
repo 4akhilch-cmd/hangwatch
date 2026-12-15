@@ -46,7 +46,7 @@ Hangwatch has two halves:
 
 Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` timestamps in [`samples/incident_bugs/slog2info.txt`](samples/incident_bugs/slog2info.txt), from the second `MsgSend()` for IPC or `mutex_demo running` + 200 ms for the second lock attempt to `hangwatchd`'s `HANG ... confirmed` line; best case on a 2-vCPU QEMU target, 1 s scans x 3 confirmations; not a field SLA): IPC **2.1 s and 2.4 s** (lines 7 -> 12, 51 -> 56) and mutex **2.9 s and 2.2 s** (lines 4 -> 9, 44 -> 50). Over 10 fresh runs ([`MATRIX.md`](docs/evidence/MATRIX.md)): IPC **2.2 / 2.5 / 3.0 s**, mutex **2.1 / 2.5 / 3.0 s** (min / median / max). Hangwatch measures only its own demo programs; no QNX performance evaluation is published.
 
-**Full-system noise (`python scripts/system_noise.py`):** Every scan reads the whole running QNX 8.0 system — **22–29 processes, 118–132 threads** (`procnto-smp-instr`, `slogger2`, `io-sock`, `devb-eide`, `pipe`, `random`, `dumper`, `sshd`). Across all 55 matrix runs and 8 published captures: **0 false alarms on any system thread**.
+**Full-system noise (`python scripts/system_noise.py`):** Every scan reads the whole running QNX 8.0 system — **22–29 processes, 118–132 threads** (`procnto-smp-instr`, `slogger2`, `io-sock`, `devb-eide`, `pipe`, `random`, `dumper`, `sshd`). Across all 55 matrix runs and 8 published captures: **0 false alarms across 118–132 threads per scan**. Hangwatch also catches a hang in a QNX system driver we did not write: stopping `devc-ser8250` with `SIGSTOP` flags `ksh` and `echo > /dev/ser1` as hostage clients ([`samples/incident_system_hostage`](samples/incident_system_hostage), [`docs/system_hostage.html`](docs/system_hostage.html)).
 
 | Capture | Processes | Threads | Critical/High | System false alarms |
 |---|---:|---:|---:|---:|
@@ -55,6 +55,13 @@ Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` 
 | `samples/incident_inversion` / `_fixed` | 22 / 22 | 118 / 119 | 1 / 0 | 0 |
 | `samples/incident_orphan` / `_fixed` | 22 / 22 | 119 / 119 | 1 / 0 | 0 |
 | `samples/incident_hostage` / `_fixed` | 23 / 23 | 120 / 121 | 1 / 0 | 0 |
+
+## Why it matters on QNX
+
+- **The failure mode in QNX markets is a stall, not a crash.** In a vehicle ECU, an infusion pump or a robot controller, a deadlocked service keeps its process alive and stops answering. A watchdog resets the board, the field log says "watchdog reset", and the evidence is gone. Hangwatch confirms the cycle on the target within seconds and freezes a hash-manifested bundle (and, with `-t`, a kernel trace) before anything resets.
+- **On a microkernel a hang usually spans processes.** Drivers, file systems and the network stack are separate processes reached with `MsgSend()`, so a hang is often a cycle across several of them that no single-process debugger shows. `hangwatchd` builds the system-wide wait-for graph from procfs and follows `SEND`/`REPLY` and mutex edges across process boundaries. The serial-driver capture (`samples/incident_system_hostage`) shows the console shell stuck on QNX's own stopped `devc-ser8250`.
+- **Real-time behaviour makes hangs deterministic, so they can be gated.** Fixed priorities, priority inheritance and synchronous message passing mean the same bug hangs the same way every run (55/55 in our matrix). That makes a release gate practical: `hangwatch verify` blocks the build until every critical/high finding of the incident is gone in the fixed build, and `hangwatch lint` flags the same patterns in C before the code runs.
+- **Who uses it:** QNX application and middleware teams in automotive, medical, industrial and robotics who debug "it froze once in the field" reports, and CI owners who want hang regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence (it is not a certified tool).
 
 ## Try it in 30 seconds (no QNX needed)
 
@@ -182,7 +189,7 @@ Tested on Windows 11 + WSL2 Ubuntu 24.04; a native Ubuntu host works the same wa
    ```bash
    ./target/rebuild_vm.sh     # target/build.sh (qcc: hangwatchd + 5 demos x {bug, fixed}), mkqnximage --build --run=-h
    ```
-6. **Watch the hang happen, then prove the fix:**
+6. **Watch the hang happen, then verify the fix:**
    ```bash
    hangwatch watch --host 192.168.122.50 &                  # live view, freezes incidents/<UTC>-deadlock/
    ssh root@192.168.122.50 /system/bin/lens_demo.sh bugs    # start the three bugs (+ hangwatchd)
