@@ -1,0 +1,6 @@
+{
+  "target": "QNX 8.0.0 X86_64",
+  "interval_s": 2.0,
+  "frame_count": 6,
+  "source": "samples/incident_bugs -> samples/incident_fixed"
+}

@@ -66,6 +66,15 @@ def capture_screenshots() -> list[Path]:
             page.screenshot(path=str(app_png), full_page=False)
             written.append(app_png)
             print(f"Wrote {app_png.relative_to(ROOT).as_posix()}")
+
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.goto(f"http://127.0.0.1:{port}/live.html", wait_until="domcontentloaded")
+            page.wait_for_selector(".swim-row", timeout=15000)
+            page.wait_for_timeout(400)
+            dash_png = out_dir / "dashboard.png"
+            page.screenshot(path=str(dash_png), full_page=False)
+            written.append(dash_png)
+            print(f"Wrote {dash_png.relative_to(ROOT).as_posix()}")
             browser.close()
     finally:
         server.shutdown()

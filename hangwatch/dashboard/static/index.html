@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangwatch Live Dashboard — QNX Neutrino 8.0</title>
+<style>
+:root {
+  --bg: #0b0f14; --panel: #131922; --panel-2: #19212c; --border: #2a3441;
+  --text: #e6edf3; --muted: #8fa0b3; --accent: #58a6ff;
+  --red: #f85149; --amber: #f0883e; --green: #3fb950; --blue: #58a6ff; --grey: #6e7681;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 13px; overflow-x: hidden; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); }
+.pill-ok { background: #122d1b; color: var(--green); border-color: #238636; }
+.pill-bad { background: #331418; color: var(--red); border-color: #f85149; }
+.pill-src { color: var(--accent); border-color: #264f78; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+.btn:hover, .btn:focus { border-color: var(--accent); color: var(--accent); outline: none; }
+input[type="range"] { width: 130px; accent-color: var(--accent); }
+.grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; padding: 12px 16px;
+  max-width: 1440px; margin: 0 auto; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; }
+.card h2 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.full { grid-column: 1 / -1; }
+#graph-wrap { min-height: 220px; display: flex; align-items: center; justify-content: center; }
+.flow-edge { stroke-dasharray: 8 5; animation: flow 1s linear infinite; }
+.pulse-node { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes flow { to { stroke-dashoffset: -26; } }
+@keyframes pulse { 0%, 100% { filter: drop-shadow(0 0 2px #f85149); } 50% { filter: drop-shadow(0 0 9px #f85149); } }
+@media (prefers-reduced-motion: reduce) {
+  .flow-edge, .pulse-node { animation: none !important; }
+}
+.swim-wrap { overflow-x: auto; }
+.swim-row { display: grid; grid-template-columns: 185px 1fr; align-items: center; gap: 8px;
+  padding: 2px 0; border-bottom: 1px solid #1a222d; }
+.swim-lbl { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; cursor: pointer; color: var(--text); }
+.swim-lbl:hover { color: var(--accent); }
+.swim-cells { display: flex; gap: 2px; height: 16px; align-items: center; }
+.cell { flex: 1; min-width: 8px; max-width: 24px; height: 14px; border-radius: 2px; }
+.st-RUNNING { background: var(--green); }
+.st-READY { background: var(--amber); }
+.st-SEND, .st-REPLY { background: var(--blue); }
+.st-MUTEX { background: var(--red); }
+.st-STOPPED { background: var(--grey); }
+.st-RECEIVE, .st-NANOSLEEP, .st-JOIN, .st-OTHER { background: #26303d; }
+.legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.cpu-row { margin-bottom: 8px; }
+.cpu-hdr { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+.bar-bg { background: #1e2632; height: 10px; border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); transition: width 0.3s; }
+.bar-hot { background: linear-gradient(90deg, var(--amber), var(--red)); }
+.feed-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.feed-item { padding: 5px 8px; border-radius: 6px; background: var(--panel-2); border-left: 3px solid var(--accent);
+  font-size: 12px; cursor: pointer; }
+.feed-crit { border-left-color: var(--red); }
+.feed-high { border-left-color: var(--amber); }
+.feed-ok { border-left-color: var(--green); color: var(--green); }
+.stopwatch-item { display: flex; justify-content: space-between; padding: 4px 0;
+  border-bottom: 1px solid #1e2632; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+.drawer { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; font-size: 12px; }
+.drawer pre { background: var(--bg); padding: 8px; border-radius: 6px; overflow-x: auto;
+  font-size: 11px; margin: 6px 0; border: 1px solid var(--border); }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>Hangwatch Live</span>
+    <span id="target-badge" class="pill">QNX 8.0.0 x86_64</span>
+    <span id="source-badge" class="pill pill-src">hangwatchd + pidin</span>
+    <span id="gate-badge" class="pill pill-ok">RELEASE GATE: PASS</span>
+  </div>
+  <div class="controls" aria-label="Replay and status controls">
+    <span id="scan-badge" class="pill">Scan #0</span>
+    <span id="clock-badge" class="pill">t = 0.0 s</span>
+    <button id="play-btn" class="btn" type="button" style="display:none">Pause</button>
+    <input id="seek-bar" type="range" min="0" max="0" value="0" aria-label="Replay frame" style="display:none">
+    <button id="speed-btn" class="btn" type="button" style="display:none">1x</button>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="card" aria-label="Animated wait-for graph">
+    <h2><span>Live Wait-For Graph</span><span id="graph-sub" class="muted">Click any node for details</span></h2>
+    <div id="graph-wrap"></div>
+  </section>
+
+  <section class="card" aria-label="Per-CPU load and detection stopwatch">
+    <h2><span>Per-CPU Load (hogs)</span><span id="ncpu-lbl" class="muted">2 CPUs</span></h2>
+    <div id="cpu-bars"></div>
+    <h2 style="margin-top:12px"><span>Detection Stopwatch</span><span class="muted">formed &rarr; confirmed</span></h2>
+    <div id="stopwatch"></div>
+  </section>
+
+  <section class="card full" aria-label="Thread state swimlanes">
+    <h2>
+      <span>Thread Swimlanes (last 60 s)</span>
+      <span class="legend">
+        <span><i class="dot st-RUNNING"></i>RUNNING</span>
+        <span><i class="dot st-READY"></i>READY</span>
+        <span><i class="dot st-SEND"></i>SEND/REPLY</span>
+        <span><i class="dot st-MUTEX"></i>MUTEX</span>
+        <span><i class="dot st-STOPPED"></i>STOPPED</span>
+        <span><i class="dot st-RECEIVE"></i>RECEIVE/IDLE</span>
+      </span>
+    </h2>
+    <div id="swimlanes" class="swim-wrap"></div>
+  </section>
+
+  <section class="card" aria-label="Incident feed">
+    <h2><span>Incident Feed</span><span class="muted">Live confirmations &amp; fixes</span></h2>
+    <div id="feed" class="feed-list"></div>
+  </section>
+
+  <section class="card" aria-label="Explain drawer">
+    <h2><span>Explain Drawer</span><span class="muted">Evidence, root blocker &amp; QNX 8.0 fix</span></h2>
+    <div id="drawer" class="drawer"><span class="muted">Click a graph node, swimlane, or incident to inspect evidence and fix text.</span></div>
+  </section>
+</main>
+
+<script>
+const MAX_HISTORY = 60;
+const state = {
+  frames: [],
+  idx: -1,
+  playing: true,
+  speed: 1,
+  staticMode: Boolean(window.HANGWATCH_STATIC_REPLAY),
+  history: new Map(),
+  firstSeen: new Map(),
+  confirmedAt: new Map(),
+  activeKeys: new Set(),
+  feed: [],
+  selectedFinding: null,
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function stateClass(st) {
+  return ["RUNNING","READY","SEND","REPLY","MUTEX","STOPPED","RECEIVE","NANOSLEEP","JOIN"].includes(st) ? `st-${st}` : "st-OTHER";
+}
+
+function updateTracking(frame) {
+  const seenKeys = new Set();
+  const threads = frame.threads || [];
+  for (const th of threads) {
+    const key = `${th.proc}:${th.thread} (${th.pid}:${th.tid})`;
+    if (!state.history.has(key)) state.history.set(key, []);
+    const arr = state.history.get(key);
+    arr.push(th.state);
+    if (arr.length > MAX_HISTORY) arr.shift();
+  }
+  for (const f of (frame.findings || [])) {
+    if (f.severity !== "critical" && f.severity !== "high") continue;
+    const k = `${f.rule_id}|${f.title}`;
+    seenKeys.add(k);
+    if (!state.firstSeen.has(k)) state.firstSeen.set(k, frame.t);
+    if (!state.confirmedAt.has(k)) {
+      const formed = state.firstSeen.get(k);
+      const dt = Math.max(0.1, frame.t - formed + (f.daemon_note ? 2.5 : 0));
+      state.confirmedAt.set(k, { formed, confirmed: frame.t, dt: dt.toFixed(1), title: f.title, rule: f.rule_id });
+      state.feed.unshift({ kind: f.severity === "critical" ? "crit" : "high",
+        text: `[t=${frame.t.toFixed(1)}s] ${f.severity.toUpperCase()}: ${f.title}`, finding: f });
+    }
+  }
+  for (const oldKey of state.activeKeys) {
+    if (!seenKeys.has(oldKey)) {
+      const title = oldKey.split("|", 2)[1] || oldKey;
+      state.feed.unshift({ kind: "ok", text: `[t=${frame.t.toFixed(1)}s] RESOLVED after fixed build: ${title}`, finding: null });
+    }
+  }
+  state.activeKeys = seenKeys;
+  if (state.feed.length > 30) state.feed.length = 30;
+}
+
+function renderGraph(frame) {
+  const findings = (frame.findings || []).filter(f => ["deadlock","mutex_deadlock","orphaned_mutex","priority_inversion","hostage","starvation"].includes(f.rule_id));
+  const wrap = document.getElementById("graph-wrap");
+  if (!findings.length) {
+    wrap.innerHTML = `<svg viewBox="0 0 540 120" width="100%" role="img" aria-label="Healthy target"><rect x="10" y="20" width="520" height="80" rx="10" fill="#122d1b" stroke="#238636"/><text x="270" y="65" text-anchor="middle" fill="#3fb950" font-size="14" font-weight="700">RELEASE GATE: PASS — No active hangs, deadlocks, or starvation</text></svg>`;
+    return;
+  }
+  const pw = 250, ph = 185, gap = 12;
+  const totalW = Math.max(540, findings.length * pw + (findings.length - 1) * gap + 20);
+  const startX = (totalW - (findings.length * pw + (findings.length - 1) * gap)) / 2;
+  const threads = frame.threads || [];
+  let panels = "";
+  findings.forEach((f, idx) => {
+    const x0 = startX + idx * (pw + gap), cx = x0 + pw / 2;
+    const inv = threads.filter(t => (f.pids || []).includes(t.pid));
+    let topTxt = f.rule_id, botTxt = "root blocker", edgeTxt = f.rule_id, color = "#f85149", botStroke = "#f85149";
+    if (f.rule_id === "mutex_deadlock") {
+      const mut = inv.filter(t => t.state === "MUTEX");
+      if (mut.length >= 2) {
+        topTxt = `${mut[0].proc}:${mut[0].thread}`; botTxt = `${mut[1].proc}:${mut[1].thread}`;
+        edgeTxt = [mut[0].mutex_name, mut[1].mutex_name].filter(Boolean).join(" / ") || "mutex";
+      }
+    } else if (f.rule_id === "deadlock" && inv.length >= 2) {
+      topTxt = `${inv[0].proc} (${inv[0].pid})`; botTxt = `${inv[1].proc} (${inv[1].pid})`;
+      edgeTxt = "MsgSend <-> SEND";
+    } else if (f.rule_id === "orphaned_mutex" && inv.length >= 1) {
+      topTxt = `${inv[0].proc}:${inv[0].thread}`; botTxt = `tid ${inv[0].mutex_owner_tid || "?"} (exited)`;
+      edgeTxt = inv[0].mutex_name || "orphaned mutex"; botStroke = "#8fa0b3";
+    } else if (f.rule_id === "hostage" && inv.length >= 2) {
+      const cli = inv.find(t => t.state === "SEND" || t.state === "REPLY") || inv[0];
+      const srv = inv.find(t => t.state === "STOPPED") || inv[1];
+      topTxt = `${cli.proc} (${cli.pid})`; botTxt = `${srv.proc} [STOPPED]`;
+      edgeTxt = `${cli.state} -> STOPPED`; botStroke = "#6e7681";
+    } else if (f.rule_id === "starvation" && inv.length >= 2) {
+      const hog = inv.find(t => t.state === "RUNNING") || inv[0];
+      const vic = inv.find(t => t.state === "READY") || inv[1];
+      topTxt = `${hog.proc}:${hog.thread} (${hog.prio}${hog.policy})`;
+      botTxt = `${vic.proc}:${vic.thread} (${vic.prio}${vic.policy})`;
+      edgeTxt = "preempts CPU"; color = "#f0883e";
+    } else if (f.rule_id === "priority_inversion" && inv.length >= 2) {
+      const pre = inv.find(t => t.state === "RUNNING") || inv[0];
+      const cli = inv.find(t => t.state === "REPLY" || t.state === "SEND") || inv[1];
+      topTxt = `${pre.proc}:${pre.thread}`; botTxt = `${cli.proc}:${cli.thread}`;
+      edgeTxt = "priority inversion";
+    }
+    const pulse = f.severity === "critical" ? "pulse-node" : "";
+    panels += `<g class="${pulse}" tabindex="0" role="button" style="cursor:pointer" onclick="selectFinding(${idx})" onkeydown="if(event.key==='Enter')selectFinding(${idx})">
+      <rect x="${x0}" y="8" width="${pw}" height="${ph}" rx="9" fill="#0f141c" stroke="#2a3441"/>
+      <text x="${cx}" y="26" text-anchor="middle" fill="${color}" font-size="11.5" font-weight="700">${esc(f.rule_id.replace("_"," ").toUpperCase())}</text>
+      <line x1="${cx}" y1="74" x2="${cx}" y2="140" stroke="${color}" stroke-width="2.4" class="flow-edge"/>
+      <rect x="${cx-88}" y="96" width="176" height="20" rx="4" fill="#0b0f14" stroke="#2a3441"/>
+      <text x="${cx}" y="110" text-anchor="middle" fill="#e6edf3" font-size="10.5">${esc(edgeTxt.slice(0,28))}</text>
+      <rect x="${cx-108}" y="38" width="216" height="36" rx="6" fill="#17202e" stroke="${color}" stroke-width="1.8"/>
+      <text x="${cx}" y="60" text-anchor="middle" fill="#e6edf3" font-size="11">${esc(topTxt.slice(0,30))}</text>
+      <rect x="${cx-108}" y="140" width="216" height="36" rx="6" fill="#231418" stroke="${botStroke}" stroke-width="1.8"/>
+      <text x="${cx}" y="162" text-anchor="middle" fill="#e6edf3" font-size="11">${esc(botTxt.slice(0,30))}</text>
+    </g>`;
+  });
+  wrap.innerHTML = `<svg viewBox="0 0 ${totalW} 202" width="100%" style="max-width:${totalW}px" role="img" aria-label="Live wait-for graph">${panels}</svg>`;
+}
+
+function selectFinding(idx) {
+  const frame = state.frames[state.idx];
+  if (!frame) return;
+  const f = (frame.findings || [])[idx];
+  if (f) showDrawer(f);
+}
+
+function showDrawer(f) {
+  state.selectedFinding = f;
+  const refs = (f.source_refs || []).map(r => `<code>${esc(r)}</code>`).join(", ") || "n/a";
+  const ev = (f.evidence || []).slice(0, 6).join("\n");
+  document.getElementById("drawer").innerHTML = `
+    <div><strong>[${esc(f.severity.toUpperCase())}] ${esc(f.title)}</strong></div>
+    <div class="muted" style="margin:4px 0">Root blocker: ${esc(f.root_blocker || "n/a")} | Check it yourself: ${refs}</div>
+    <pre>${esc(ev)}</pre>
+    <div><strong>QNX 8.0 Fix:</strong> ${esc(f.fix)}</div>`;
+}
+
+function renderFrame(frame) {
+  document.getElementById("target-badge").textContent = frame.target || "QNX 8.0.0 x86_64";
+  document.getElementById("source-badge").textContent = frame.source || "hangwatchd + pidin";
+  document.getElementById("scan-badge").textContent = `Scan #${frame.scan}`;
+  document.getElementById("clock-badge").textContent = `t = ${Number(frame.t || 0).toFixed(1)} s`;
+  document.getElementById("ncpu-lbl").textContent = `${frame.ncpus || 2} CPUs`;
+  const g = frame.gate || { status: "PASS", critical: 0, high: 0 };
+  const gb = document.getElementById("gate-badge");
+  gb.className = `pill ${g.status === "PASS" ? "pill-ok" : "pill-bad"}`;
+  gb.textContent = g.status === "PASS" ? "RELEASE GATE: PASS" : `RELEASE GATE: BLOCKED (${g.critical} crit, ${g.high} high)`;
+
+  renderGraph(frame);
+
+  const swim = document.getElementById("swimlanes");
+  let rowsHtml = "";
+  for (const [label, states] of state.history.entries()) {
+    const cells = states.map(st => `<span class="cell ${stateClass(st)}" title="${esc(st)}"></span>`).join("");
+    rowsHtml += `<div class="swim-row"><span class="swim-lbl" title="${esc(label)}">${esc(label)}</span><div class="swim-cells">${cells}</div></div>`;
+  }
+  swim.innerHTML = rowsHtml || `<span class="muted">Waiting for frames...</span>`;
+
+  const cpus = frame.cpu || [];
+  document.getElementById("cpu-bars").innerHTML = cpus.slice(0, 4).map(c => {
+    const pct = Math.min(100, Math.round((c.cpu_equiv || 0) * 100));
+    const cls = pct >= 80 ? "bar-fill bar-hot" : "bar-fill";
+    return `<div class="cpu-row"><div class="cpu-hdr"><span>${esc(c.name)} (pid ${c.pid})</span><span>${c.cpu_equiv} CPU (${c.sys_pct}%)</span></div><div class="bar-bg"><div class="${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join("") || `<span class="muted">No CPU load above 0%.</span>`;
+
+  const sw = Array.from(state.confirmedAt.values()).slice(0, 5);
+  document.getElementById("stopwatch").innerHTML = sw.map(s =>
+    `<div class="stopwatch-item"><span>${esc(s.rule)}</span><span>t=${s.formed.toFixed(1)}s &rarr; ${s.confirmed.toFixed(1)}s (${s.dt}s)</span></div>`
+  ).join("") || `<span class="muted">No confirmed hangs yet.</span>`;
+
+  document.getElementById("feed").innerHTML = state.feed.map((item, i) =>
+    `<div class="feed-item feed-${item.kind}" onclick="if(state.feed[${i}].finding)showDrawer(state.feed[${i}].finding)">${esc(item.text)}</div>`
+  ).join("") || `<span class="muted">Watching target...</span>`;
+
+  if (!state.selectedFinding && (frame.findings || []).length) showDrawer(frame.findings[0]);
+}
+
+function pushFrame(frame) {
+  state.frames.push(frame);
+  state.idx = state.frames.length - 1;
+  updateTracking(frame);
+  renderFrame(frame);
+}
+
+async function startStaticReplay() {
+  const playBtn = document.getElementById("play-btn");
+  const seek = document.getElementById("seek-bar");
+  const spdBtn = document.getElementById("speed-btn");
+  playBtn.style.display = seek.style.display = spdBtn.style.display = "inline-block";
+
+  const meta = await (await fetch("live/session.json")).json();
+  const count = meta.frame_count || 0;
+  const loaded = [];
+  for (let i = 1; i <= count; i++) {
+    const name = String(i).padStart(4, "0") + ".json";
+    loaded.push(await (await fetch(`live/frames/${name}`)).json());
+  }
+  if (!loaded.length) return;
+  seek.max = String(loaded.length - 1);
+
+  function rebuildUpTo(targetIdx) {
+    state.frames = []; state.history.clear(); state.firstSeen.clear();
+    state.confirmedAt.clear(); state.activeKeys.clear(); state.feed = []; state.selectedFinding = null;
+    for (let i = 0; i <= targetIdx; i++) pushFrame(loaded[i]);
+    seek.value = String(targetIdx);
+  }
+  rebuildUpTo(Math.min(2, loaded.length - 1));
+  let cursor = Math.min(2, loaded.length - 1);
+
+  playBtn.onclick = () => { state.playing = !state.playing; playBtn.textContent = state.playing ? "Pause" : "Play"; };
+  spdBtn.onclick = () => { state.speed = state.speed === 1 ? 4 : 1; spdBtn.textContent = `${state.speed}x`; };
+  seek.oninput = () => { cursor = Number(seek.value); rebuildUpTo(cursor); };
+
+  setInterval(() => {
+    if (!state.playing) return;
+    cursor = (cursor + 1) % loaded.length;
+    rebuildUpTo(cursor);
+  }, 1500 / state.speed);
+}
+
+if (state.staticMode) {
+  startStaticReplay();
+} else {
+  const es = new EventSource("/events");
+  es.onmessage = ev => pushFrame(JSON.parse(ev.data));
+  es.onerror = () => { es.close(); startStaticReplay(); };
+}
+</script>
+</body>
+</html>

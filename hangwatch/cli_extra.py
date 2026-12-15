@@ -7,6 +7,8 @@ from typing import Annotated
 
 import typer
 
+from hangwatch.collect import SshTarget
+from hangwatch.dashboard import DashboardConfig, RecordConfig, record_session, serve_dashboard
 from hangwatch.lint import LintOptions, run_lint_cli
 
 _EXTRA_CTX = {"allow_extra_args": True, "ignore_unknown_options": True}
@@ -63,6 +65,36 @@ def lint_cmd(
         raise typer.Exit(code=code)
 
 
+def dashboard_cmd(
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP for live SSE mode.")] = "",
+    replay: Annotated[Path | None, typer.Option("--replay", help="Replay session/capture.")] = None,
+    port: Annotated[int, typer.Option("--port", help="Local HTTP port.")] = 8765,
+    user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
+) -> None:
+    """Launch the Hangwatch live SSE dashboard (``--host`` or ``--replay``)."""
+    if not host and replay is None:
+        typer.echo("Error: pass either --host IP or --replay DIR.", err=True)
+        raise typer.Exit(code=1)
+    serve_dashboard(DashboardConfig(host=host, port=port, user=user, replay_dir=replay))
+
+
+def record_cmd(
+    host: Annotated[str, typer.Option("--host", help="Target QNX IP address.")],
+    seconds: Annotated[int, typer.Option("--seconds", help="Duration in seconds.")] = 60,
+    out: Annotated[Path, typer.Option("--out", help="Output session directory.")] = Path(
+        "samples/live_session"
+    ),
+    user: Annotated[str, typer.Option("--user", help="SSH username.")] = "root",
+) -> None:
+    """Record a live QNX session into ``DIR/frames/NNNN.json`` + ``session.json``."""
+    dest = record_session(
+        RecordConfig(target=SshTarget(host=host, user=user), seconds=seconds, out_dir=out)
+    )
+    typer.echo(f"Recorded {seconds}s session into {dest}")
+
+
 def register_extra_commands(app: typer.Typer) -> None:
     """Attach additional subcommands to ``app`` without inflating ``cli.py``."""
     app.command("lint", context_settings=_EXTRA_CTX)(lint_cmd)
+    app.command("dashboard")(dashboard_cmd)
+    app.command("record")(record_cmd)
