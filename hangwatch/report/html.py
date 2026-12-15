@@ -40,29 +40,26 @@ def _join_clauses(parts: list[str]) -> str:
     return f"{', '.join(parts[:-1])}, and {parts[-1]}."
 
 
+_VERDICT_RULES: tuple[tuple[str, str, str], ...] = (
+    ("priority_inversion", "priority inversion", "priority inversions"),
+    ("hostage", "hostage client", "hostage clients"),
+    ("starvation", "starved control thread", "starved control threads"),
+    ("server_saturation", "saturated server", "saturated servers"),
+    ("buildfile_missing_lib", "missing shared library", "missing shared libraries"),
+)
+
+
 def build_verdict(findings: list[Finding]) -> str:
     """Compose an exact one-sentence verdict from finding counts by rule."""
     ipc_count = sum(1 for f in findings if f.rule_id == "deadlock")
     mutex_count = sum(1 for f in findings if f.rule_id == "mutex_deadlock")
-    inv_count = sum(1 for f in findings if f.rule_id == "priority_inversion")
-    starved = sum(1 for f in findings if f.rule_id == "starvation")
-    saturated = sum(1 for f in findings if f.rule_id == "server_saturation")
-    missing_libs = sum(1 for f in findings if f.rule_id == "buildfile_missing_lib")
     parts: list[str] = []
     if ipc_count + mutex_count > 0:
         parts.append(_deadlock_phrase(ipc_count, mutex_count))
-    if inv_count:
-        noun = "priority inversion" if inv_count == 1 else "priority inversions"
-        parts.append(f"{inv_count} {noun}")
-    if starved:
-        noun = "starved control thread" if starved == 1 else "starved control threads"
-        parts.append(f"{starved} {noun}")
-    if saturated:
-        noun = "saturated server" if saturated == 1 else "saturated servers"
-        parts.append(f"{saturated} {noun}")
-    if missing_libs:
-        noun = "missing shared library" if missing_libs == 1 else "missing shared libraries"
-        parts.append(f"{missing_libs} {noun}")
+    for rule_id, singular, plural in _VERDICT_RULES:
+        count = sum(1 for f in findings if f.rule_id == rule_id)
+        if count:
+            parts.append(f"{count} {singular if count == 1 else plural}")
     return _join_clauses(parts)
 
 
@@ -81,8 +78,8 @@ def _render_kpis(snapshot: Snapshot, findings: list[Finding]) -> str:
         ("Slog2 Events", str(len(snapshot.logs))),
     ]
     cards = "".join(
-        f'<div class="kpi"><div class="kpi-val">{val}</div><div class="kpi-lbl">{lbl}</div></div>'
-        for lbl, val in items
+        f'<div class="kpi"><div class="kpi-val">{v}</div><div class="kpi-lbl">{k}</div></div>'
+        for k, v in items
     )
     return f'<section aria-label="Summary metrics"><div class="kpis">{cards}</div></section>'
 
@@ -190,25 +187,27 @@ def _gate_badge_html(findings: list[Finding]) -> str:
 
 def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> str:
     """Render semantic page header with target metadata and release gate badge."""
-    release = escape(snapshot.info.release or "unknown")
-    arch = escape(snapshot.info.cpu or "unknown")
-    freemem = escape(snapshot.info.freemem or "n/a")
-    captured = escape(snapshot.capture_time or "unknown")
-    capture_path = escape(snapshot.source.replace("\\", "/"))
-    source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
+    info = snapshot.info
+    src = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
+    meta_items = [
+        ("Capture", snapshot.source.replace("\\", "/")),
+        ("Source", src),
+        ("Target", f"QNX {info.release or 'unknown'} ({info.cpu or 'unknown'})"),
+        ("CPUs", str(snapshot.ncpus)),
+        ("FreeMem", info.freemem or "n/a"),
+        ("Captured", snapshot.capture_time or "unknown"),
+        ("Mode", mode),
+    ]
+    if snapshot.symbol_binaries:
+        meta_items.insert(
+            2, ("ELF Symbols", f"names the mutex ({len(snapshot.symbol_binaries)} binaries)")
+        )
+    spans = "".join(f"<span><strong>{k}:</strong> {escape(v)}</span>" for k, v in meta_items)
     return (
         '<header><div class="controls" style="justify-content:space-between">'
         f"<h1>Hangwatch Report {_gate_badge_html(findings)}</h1>"
         '<a href="app.html" class="btn">Try your own capture</a></div>'
-        '<div class="meta">'
-        f"<span><strong>Capture:</strong> {capture_path}</span>"
-        f"<span><strong>Source:</strong> {source_kind}</span>"
-        f"<span><strong>Target:</strong> QNX {release} ({arch})</span>"
-        f"<span><strong>CPUs:</strong> {snapshot.ncpus}</span>"
-        f"<span><strong>FreeMem:</strong> {freemem}</span>"
-        f"<span><strong>Captured:</strong> {captured}</span>"
-        f"<span><strong>Mode:</strong> {escape(mode)}</span>"
-        "</div></header>"
+        f'<div class="meta">{spans}</div></header>'
     )
 
 

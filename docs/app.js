@@ -14,7 +14,12 @@ async function fetchSampleFiles(name) {
   const entries = {};
   for (const fname of files) {
     const res = await fetch(`app/samples/${name}/${fname}`);
-    if (res.ok) entries[fname] = await res.text();
+    if (!res.ok) continue;
+    if (fname.startsWith("bin/")) {
+      entries[fname] = new Uint8Array(await res.arrayBuffer());
+    } else {
+      entries[fname] = await res.text();
+    }
   }
   return entries;
 }
@@ -30,7 +35,12 @@ if p.exists():
     shutil.rmtree(p)
 p.mkdir(parents=True, exist_ok=True)
 for k, v in _hw_files.items():
-    (p / k).write_text(v, encoding="utf-8")
+    dest = p / k
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(v, str):
+        dest.write_text(v, encoding="utf-8")
+    else:
+        dest.write_bytes(bytes(v))
 `);
 }
 

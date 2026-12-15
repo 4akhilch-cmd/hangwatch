@@ -50,6 +50,14 @@ def copy_samples() -> dict[str, list[str]]:
             if item.is_file() and item.suffix in ALLOWED_SUFFIXES:
                 shutil.copy2(item, dst / item.name)
                 files.append(item.name)
+        bin_src = src / "bin"
+        if bin_src.is_dir():
+            bin_dst = dst / "bin"
+            bin_dst.mkdir(parents=True, exist_ok=True)
+            for item in sorted(bin_src.iterdir()):
+                if item.is_file():
+                    shutil.copy2(item, bin_dst / item.name)
+                    files.append(f"bin/{item.name}")
         manifest[name] = files
     (samples_out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest

@@ -33,6 +33,8 @@ class Thread:
     blocked_tid: int | None = None
     mutex_owner_tid: int | None = None
     sync_addr: str = ""
+    sync_obj: str = ""
+    sync_off: str = ""
     blocked_ms: int = 0
     source_ref: str = ""
 
@@ -161,6 +163,7 @@ class Snapshot:
     interval_s: float = 2.0
     daemon_cycles: list[DaemonCycle] = field(default_factory=list)
     has_daemon: bool = False
+    symbol_binaries: dict[str, Path] = field(default_factory=dict)
 
     def process_name_for_pid(self, pid: int) -> str:
         """Return the process name for ``pid`` from ``pidin`` threads, or fallback."""

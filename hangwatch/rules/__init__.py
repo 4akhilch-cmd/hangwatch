@@ -31,7 +31,7 @@ def _frame_findings(snapshot: Snapshot, frame: list[Thread], cfg: RuleConfig) ->
     frame_snap = replace(snapshot, threads=frame)
     return [
         *check_deadlocks(frame_snap),
-        *check_mutex_deadlocks(frame_snap),
+        *check_mutex_deadlocks(frame_snap, cfg),
         *check_priority_inversion(frame_snap),
         *check_starvation(frame_snap, cfg),
         *check_server_saturation(frame_snap),
@@ -50,7 +50,7 @@ def _evaluate_persistence(snapshot: Snapshot, cfg: RuleConfig) -> list[Finding]:
     if total < _MIN_MULTI_FRAMES:
         return [
             *check_deadlocks(snapshot),
-            *check_mutex_deadlocks(snapshot),
+            *check_mutex_deadlocks(snapshot, cfg),
             *check_priority_inversion(snapshot),
             *check_starvation(snapshot, cfg),
             *check_server_saturation(snapshot),

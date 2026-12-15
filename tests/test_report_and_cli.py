@@ -36,7 +36,8 @@ def test_svg_shows_only_incident_nodes_mutex_and_legend() -> None:
     assert "CPU Starvation" in svg
     assert "mutex_demo:config_writer" in svg
     assert "mutex_demo:stats_reporter" in svg
-    assert "waits for mutex owned by" in svg
+    assert "stats_lock" in svg
+    assert "cfg_lock" in svg
     assert "MsgSend -&gt; (SEND)" in svg
     assert "Deadlock / Inversion" in svg
     for noise in ("procnto-smp-instr", "devc-ser8250", "ksh", "hangwatchd", "pidin"):

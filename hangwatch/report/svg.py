@@ -11,6 +11,7 @@ from hangwatch.report.assets import EMPTY_SVG, SVG_DEFS
 from hangwatch.report.svg_parts import NodeBox, render_box, render_legend
 from hangwatch.rules.blame import find_root_blockers
 from hangwatch.rules.deadlock import build_wait_for_graph
+from hangwatch.rules.mutex import resolve_mutex_symbol
 
 _PANEL_W = 340
 _PANEL_H = 236
@@ -84,7 +85,17 @@ def _mutex_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:
         return None
     n1 = _thread_box(snapshot, mutex_threads[0], "deadlock", "DEADLOCK")
     n2 = _thread_box(snapshot, mutex_threads[1], "deadlock", "DEADLOCK")
-    return _IncidentPanel("Mutex Deadlock", "#f85149", n1, n2, "waits for mutex owned by", True)
+    s1, l1 = resolve_mutex_symbol(mutex_threads[0], snapshot.symbol_binaries)
+    s2, l2 = resolve_mutex_symbol(mutex_threads[1], snapshot.symbol_binaries)
+    if s1 and s2:
+        label = f"{s1} <-> {s2}"
+    elif s1 or s2:
+        label = s1 or s2 or "waits for mutex"
+    elif l1 or l2:
+        label = l1 or l2
+    else:
+        label = "waits for mutex owned by"
+    return _IncidentPanel("Mutex Deadlock", "#f85149", n1, n2, _trim(label), True)
 
 
 def _starvation_panel(snapshot: Snapshot, finding: Finding) -> _IncidentPanel | None:

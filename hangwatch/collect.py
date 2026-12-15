@@ -150,6 +150,10 @@ def load_snapshot(folder: Path) -> Snapshot:
     build_entries, startup_scripts = _load_buildfiles(folder)
     ncpus = max(info.ncpus, hogs_ncpus, daemon_ncpus)
     last_ts = logs[-1].timestamp if logs else ""
+    bin_dir = folder / "bin"
+    symbol_binaries = (
+        {p.name: p for p in sorted(bin_dir.iterdir()) if p.is_file()} if bin_dir.is_dir() else {}
+    )
     return Snapshot(
         source=folder.as_posix(),
         threads=threads,
@@ -163,6 +167,7 @@ def load_snapshot(folder: Path) -> Snapshot:
         thread_snapshots=thread_snapshots,
         daemon_cycles=daemon_cycles,
         has_daemon=bool(daemon_frames),
+        symbol_binaries=symbol_binaries,
     )
 
 

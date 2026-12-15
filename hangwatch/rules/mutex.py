@@ -3,11 +3,28 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from pathlib import Path
 
-from hangwatch.model import Finding, Snapshot, Thread
+from hangwatch.model import Finding, RuleConfig, Snapshot, Thread
+from hangwatch.parsers.elf import symbol_at
 
 _MIN_CYCLE_LEN = 2
 ThreadKey = tuple[int, int]
+
+
+def resolve_mutex_symbol(thread: Thread, binaries: dict[str, Path]) -> tuple[str | None, str]:
+    """Resolve a thread's ``sync_obj`` + ``sync_off`` to ``(symbol_name, 'obj+off')``."""
+    if not thread.sync_obj or not thread.sync_off:
+        return None, ""
+    loc = f"{thread.sync_obj}+{thread.sync_off}"
+    binary = binaries.get(thread.sync_obj)
+    if binary is None:
+        return None, loc
+    try:
+        offset = int(thread.sync_off, 0)
+    except ValueError:
+        return None, loc
+    return symbol_at(binary, offset), loc
 
 
 def _build_mutex_graph(threads: list[Thread]) -> dict[ThreadKey, set[ThreadKey]]:
@@ -77,9 +94,34 @@ def _daemon_seen_for_cycle(snapshot: Snapshot, cycle: list[ThreadKey]) -> tuple[
     return "", ""
 
 
-def _mutex_evidence(by_key: dict[ThreadKey, Thread], cycle: list[ThreadKey]) -> list[str]:
-    """Collect thread lines plus mutex address (``sync``) and ``blocked for N s`` details."""
-    lines: list[str] = []
+def _describe_waits(
+    by_key: dict[ThreadKey, Thread], cycle: list[ThreadKey], binaries: dict[str, Path]
+) -> tuple[list[str], list[str]]:
+    """Build per-thread mutex wait descriptions and resolved ELF symbol names."""
+    waits: list[str] = []
+    names: list[str] = []
+    for key in cycle:
+        thread = by_key.get(key)
+        if thread is None or thread.mutex_owner_tid is None:
+            continue
+        owner_key = (thread.blocked_int or thread.pid, thread.mutex_owner_tid)
+        owner = by_key.get(owner_key)
+        tname = thread.thread_name or f"tid:{thread.tid}"
+        oname = (owner.thread_name if owner else "") or f"tid:{thread.mutex_owner_tid}"
+        sym, loc = resolve_mutex_symbol(thread, binaries)
+        if sym:
+            waits.append(f"{tname} waits for {sym} ({loc}), held by {oname}")
+            names.append(sym)
+        elif loc:
+            waits.append(f"{tname} waits for {loc}, held by {oname}")
+    return waits, names
+
+
+def _mutex_evidence(
+    by_key: dict[ThreadKey, Thread], cycle: list[ThreadKey], waits: list[str]
+) -> list[str]:
+    """Collect wait descriptions plus thread lines, mutex address, and ``blocked for N s``."""
+    lines = list(waits)
     for key in cycle:
         thread = by_key.get(key)
         if thread is None:
@@ -94,13 +136,31 @@ def _mutex_evidence(by_key: dict[ThreadKey, Thread], cycle: list[ThreadKey]) -> 
     return lines
 
 
-def check_mutex_deadlocks(snapshot: Snapshot) -> list[Finding]:
+def _mutex_fix(resolved_names: list[str]) -> str:
+    """Build lock-ordering fix text naming the exact mutexes when resolved."""
+    unique = sorted(set(resolved_names))
+    if len(unique) >= _MIN_CYCLE_LEN:
+        return (
+            f"Enforce a strict global lock acquisition order: take {unique[0]} before "
+            f"{unique[1]} in both threads (or use pthread_mutex_trylock() / "
+            "pthread_mutex_timedlock() with backoff)."
+        )
+    return (
+        "Enforce a strict global lock acquisition order across all threads, or "
+        "use pthread_mutex_trylock() / pthread_mutex_timedlock() with backoff "
+        "and release locks before acquiring secondary locks."
+    )
+
+
+def check_mutex_deadlocks(snapshot: Snapshot, config: RuleConfig | None = None) -> list[Finding]:
     """Detect circular pthread mutex ownership deadlocks across threads."""
-    graph = _build_mutex_graph(snapshot.threads)
-    cycles = _find_mutex_cycles(graph)
+    binaries = dict(snapshot.symbol_binaries)
+    if config:
+        binaries.update({path.name: path for path in config.binaries})
+        snapshot.symbol_binaries.update(binaries)
     by_key = {(t.pid, t.tid): t for t in snapshot.threads}
     findings: list[Finding] = []
-    for cycle in cycles:
+    for cycle in _find_mutex_cycles(_build_mutex_graph(snapshot.threads)):
         labels = [
             f"{snapshot.process_basename_for_pid(pid)}:{by_key[(pid, tid)].thread_name or tid}"
             f"({pid}:{tid})"
@@ -110,23 +170,20 @@ def check_mutex_deadlocks(snapshot: Snapshot) -> list[Finding]:
         ]
         chain = " <-> ".join(labels)
         persistence, daemon_note = _daemon_seen_for_cycle(snapshot, cycle)
-        pids = sorted({pid for pid, _ in cycle})
+        waits, resolved_names = _describe_waits(by_key, cycle, binaries)
+        wait_prefix = f"{'; '.join(waits)}. " if waits else ""
         findings.append(
             Finding(
                 rule_id="mutex_deadlock",
                 severity="critical",
                 title=f"Mutex deadlock: {chain}",
-                evidence=_mutex_evidence(by_key, cycle),
+                evidence=_mutex_evidence(by_key, cycle, waits),
                 explanation=(
-                    f"Threads {chain} form a circular pthread_mutex_lock() wait cycle "
-                    f"(lock-order inversion); root blocker: mutual mutex cycle ({chain})."
+                    f"{wait_prefix}Threads {chain} form a circular pthread_mutex_lock() wait "
+                    f"cycle (lock-order inversion); root blocker: mutual mutex cycle ({chain})."
                 ),
-                fix=(
-                    "Enforce a strict global lock acquisition order across all threads, or "
-                    "use pthread_mutex_trylock() / pthread_mutex_timedlock() with backoff "
-                    "and release locks before acquiring secondary locks."
-                ),
-                pids=pids,
+                fix=_mutex_fix(resolved_names),
+                pids=sorted({pid for pid, _ in cycle}),
                 persistence=persistence,
                 root_blocker=f"mutual mutex cycle ({chain})",
                 daemon_note=daemon_note,

@@ -25,7 +25,9 @@ from hangwatch.verify import (
 )
 from hangwatch.watch import WatchConfig, watch_target
 
-app = typer.Typer(help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer.")
+app = typer.Typer(
+    help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer (names the mutex via ELF)."
+)
 
 _CRITICAL_EXIT_CODE = 2
 _EXTRA_CONTEXT = {"allow_extra_args": True, "ignore_unknown_options": True}
