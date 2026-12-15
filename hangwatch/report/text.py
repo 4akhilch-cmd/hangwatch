@@ -18,14 +18,27 @@ _SEVERITY_STYLE: dict[Severity, str] = {
 __all__ = ["ReportOptions", "render_text_report"]
 
 
-def _render_header(console: Console, snapshot: Snapshot, mode: str) -> None:
-    """Render target metadata header panel."""
+def _render_header(
+    console: Console,
+    snapshot: Snapshot,
+    mode: str,
+    findings: list[Finding],
+) -> None:
+    """Render target metadata header panel with release gate status."""
     release = snapshot.info.release or "unknown"
     arch = snapshot.info.cpu or "unknown"
     freemem = snapshot.info.freemem or "n/a"
     capture_path = snapshot.source.replace("\\", "/")
     source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
+    crit = sum(1 for f in findings if f.severity == "critical")
+    high = sum(1 for f in findings if f.severity == "high")
+    if crit + high == 0:
+        gate = "[bold green]RELEASE GATE: PASS[/bold green]"
+    else:
+        parts = ([f"{crit} critical"] if crit else []) + ([f"{high} high"] if high else [])
+        gate = f"[bold red]RELEASE GATE: BLOCKED ({', '.join(parts)})[/bold red]"
     body = (
+        f"{gate}\n"
         f"[bold]Capture:[/bold] {capture_path} | [bold]Source:[/bold] {source_kind}\n"
         f"[bold]Target:[/bold] QNX {release} ({arch}) | "
         f"[bold]CPUs:[/bold] {snapshot.ncpus} | [bold]FreeMem:[/bold] {freemem}\n"
@@ -96,7 +109,7 @@ def render_text_report(
     """Render a full diagnostic report to the terminal using Rich."""
     opts = options or ReportOptions()
     out = console or Console()
-    _render_header(out, snapshot, opts.mode)
+    _render_header(out, snapshot, opts.mode, findings)
     visible = findings if opts.show_all else [f for f in findings if f.severity != "low"]
     hidden_low = 0 if opts.show_all else sum(1 for f in findings if f.severity == "low")
     if not visible:

@@ -38,6 +38,7 @@ h2 { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; border-bottom: 1px solid var(-
 .b-high { background: var(--high); }
 .b-medium { background: var(--med); }
 .b-low { background: var(--low); }
+.b-ok { background: var(--ok); }
 .b-involved { background: var(--high); }
 pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.7rem;
   overflow-x: auto; font-size: 0.83rem; color: #d2dae2; }

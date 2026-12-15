@@ -1,0 +1,49 @@
+name: Hangwatch QNX 8.0 Release Gate
+description: Run Hangwatch deadlock, priority-inversion, and starvation checks on a QNX 8.0 capture folder.
+inputs:
+  capture:
+    description: Path to the QNX 8.0 diagnostic capture folder
+    required: true
+  fail-on:
+    description: Severity threshold that blocks the release gate (critical, high, medium)
+    required: false
+    default: high
+  baseline:
+    description: Optional BEFORE capture folder to run hangwatch verify against
+    required: false
+    default: ""
+  sarif:
+    description: Output path for the SARIF 2.1.0 report
+    required: false
+    default: hangwatch.sarif
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Hangwatch
+      shell: bash
+      run: pip install -q "${{ github.action_path }}"
+
+    - name: Run Hangwatch release gate
+      shell: bash
+      run: |
+        set +e
+        hangwatch check "${{ inputs.capture }}" \
+          --fail-on "${{ inputs.fail-on }}" \
+          --sarif "${{ inputs.sarif }}" \
+          --markdown hangwatch_summary.md
+        rc=$?
+        if [ -f hangwatch_summary.md ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat hangwatch_summary.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [ -n "${{ inputs.baseline }}" ]; then
+          hangwatch verify "${{ inputs.baseline }}" "${{ inputs.capture }}"
+          vrc=$?
+          if [ "$rc" -eq 0 ]; then rc=$vrc; fi
+        fi
+        exit "$rc"

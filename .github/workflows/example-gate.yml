@@ -1,0 +1,25 @@
+name: Example Hangwatch Release Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qnx-release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Usage in any QNX 8.0 repository:
+      # - uses: akhil-chr/hangwatch@main
+      #   with:
+      #     capture: samples/incident_fixed
+      #     baseline: samples/incident_bugs
+      #     fail-on: high
+      - name: Gate QNX capture with Hangwatch
+        uses: ./
+        with:
+          capture: samples/incident_fixed
+          baseline: samples/incident_bugs
+          fail-on: high

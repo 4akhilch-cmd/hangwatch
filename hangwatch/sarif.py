@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from hangwatch import __version__
-from hangwatch.model import Finding, Severity, Snapshot
+from hangwatch.model import SEVERITY_ORDER, Finding, Severity, Snapshot
+from hangwatch.report.html import build_verdict
 
 _SARIF_SCHEMA = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/"
@@ -89,3 +90,50 @@ def render_sarif(snapshot: Snapshot, findings: list[Finding]) -> dict[str, Any]:
             }
         ],
     }
+
+
+def release_gate_status(findings: list[Finding], fail_on: Severity = "high") -> tuple[bool, str]:
+    """Return ``(passed, label)`` such as ``RELEASE GATE: BLOCKED (2 critical, 1 high)``."""
+    cutoff = SEVERITY_ORDER[fail_on]
+    blocking = [f for f in findings if SEVERITY_ORDER[f.severity] <= cutoff]
+    if not blocking:
+        return True, "RELEASE GATE: PASS"
+    counts: list[str] = []
+    for level in ("critical", "high", "medium"):
+        n = sum(1 for f in blocking if f.severity == level)
+        if n > 0:
+            counts.append(f"{n} {level}")
+    return False, f"RELEASE GATE: BLOCKED ({', '.join(counts)})"
+
+
+def render_markdown_summary(
+    snapshot: Snapshot,
+    findings: list[Finding],
+    fail_on: Severity = "high",
+) -> str:
+    """Render a compact Markdown summary suitable for PR comments or ``$GITHUB_STEP_SUMMARY``."""
+    _, gate_label = release_gate_status(findings, fail_on)
+    verdict = build_verdict(findings)
+    lines = [
+        f"## Hangwatch — {gate_label}",
+        "",
+        f"**Capture:** `{snapshot.source}` | **Verdict:** {verdict}",
+        "",
+    ]
+    visible = [f for f in findings if f.severity != "low"]
+    if not visible:
+        lines.append("No critical, high, or medium findings detected.")
+        return "\n".join(lines) + "\n"
+    lines.extend(
+        [
+            "| Severity | Rule | Title | Ref |",
+            "| --- | --- | --- | --- |",
+        ]
+    )
+    for finding in visible:
+        ref = f"`{finding.source_refs[0]}`" if finding.source_refs else "-"
+        lines.append(
+            f"| **{finding.severity.upper()}** | `{finding.rule_id}` | {finding.title} | {ref} |"
+        )
+    lines.extend(["", f"**Top recommended fix:** {visible[0].fix}", ""])
+    return "\n".join(lines)

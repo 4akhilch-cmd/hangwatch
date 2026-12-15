@@ -87,49 +87,44 @@ def _render_kpis(snapshot: Snapshot, findings: list[Finding]) -> str:
     return f'<section aria-label="Summary metrics"><div class="kpis">{cards}</div></section>'
 
 
+def _render_finding_card(finding: Finding) -> str:
+    """Render a single diagnostic finding card."""
+    sev = finding.severity
+    pids_str = ", ".join(str(p) for p in finding.pids) or "n/a"
+    persist = f" | {escape(finding.persistence)}" if finding.persistence else ""
+    daemon_html = (
+        f'<p class="meta"><strong>{escape(finding.daemon_note)}</strong></p>'
+        if finding.daemon_note
+        else ""
+    )
+    refs_html = (
+        '<p class="meta"><strong>Check it yourself:</strong> '
+        + ", ".join(f"<code>{escape(ref)}</code>" for ref in finding.source_refs)
+        + "</p>"
+        if finding.source_refs
+        else ""
+    )
+    return (
+        f'<article class="card card-{sev}"><div><span class="badge b-{sev}">{sev.upper()}</span>'
+        f"<strong>{escape(finding.title)}</strong> "
+        f'<span class="meta">({escape(finding.rule_id)} | PIDs: {escape(pids_str)}{persist})'
+        f"</span></div>{daemon_html}{refs_html}<p>{escape(finding.explanation)}</p>"
+        f"<pre>{escape(chr(10).join(finding.evidence))}</pre>"
+        f"<p><strong>Recommended fix:</strong> {escape(finding.fix)}</p></article>"
+    )
+
+
 def _render_findings(findings: list[Finding], show_all: bool) -> str:
     """Render diagnostic finding cards grouped in severity order."""
     visible = findings if show_all else [f for f in findings if f.severity != "low"]
     hidden_low = 0 if show_all else sum(1 for f in findings if f.severity == "low")
     note = (
-        f'<p class="meta">{hidden_low} low-severity log notes (use --all)</p>'
-        if hidden_low > 0
-        else ""
+        f'<p class="meta">{hidden_low} low-severity log notes (use --all)</p>' if hidden_low else ""
     )
     if not visible:
         return f"<section><h2>Findings</h2><p>No diagnostic issues detected.</p>{note}</section>"
-    cards: list[str] = []
-    for finding in visible:
-        sev = finding.severity
-        evidence_html = escape("\n".join(finding.evidence))
-        pids_str = ", ".join(str(p) for p in finding.pids) or "n/a"
-        persist = f" | {escape(finding.persistence)}" if finding.persistence else ""
-        daemon_html = (
-            f'<p class="meta"><strong>{escape(finding.daemon_note)}</strong></p>'
-            if finding.daemon_note
-            else ""
-        )
-        refs_html = (
-            '<p class="meta"><strong>Check it yourself:</strong> '
-            + ", ".join(f"<code>{escape(ref)}</code>" for ref in finding.source_refs)
-            + "</p>"
-            if finding.source_refs
-            else ""
-        )
-        cards.append(
-            f'<article class="card card-{sev}">'
-            f'<div><span class="badge b-{sev}">{sev.upper()}</span>'
-            f"<strong>{escape(finding.title)}</strong> "
-            f'<span class="meta">({escape(finding.rule_id)} | '
-            f"PIDs: {escape(pids_str)}{persist})</span></div>"
-            f"{daemon_html}"
-            f"{refs_html}"
-            f"<p>{escape(finding.explanation)}</p>"
-            f"<pre>{evidence_html}</pre>"
-            f"<p><strong>Recommended fix:</strong> {escape(finding.fix)}</p>"
-            "</article>"
-        )
-    return f"<section><h2>Findings ({len(visible)})</h2>{''.join(cards)}{note}</section>"
+    cards = "".join(_render_finding_card(f) for f in visible)
+    return f"<section><h2>Findings ({len(visible)})</h2>{cards}{note}</section>"
 
 
 def _render_threads(snapshot: Snapshot, involved_pids: set[int]) -> str:
@@ -183,8 +178,18 @@ def _render_timeline(snapshot: Snapshot, involved_pids: set[int]) -> str:
     )
 
 
-def _render_header(snapshot: Snapshot, mode: str) -> str:
-    """Render semantic page header with target metadata."""
+def _gate_badge_html(findings: list[Finding]) -> str:
+    """Render the release gate status badge for the report header."""
+    crit = sum(1 for f in findings if f.severity == "critical")
+    high = sum(1 for f in findings if f.severity == "high")
+    if crit + high == 0:
+        return '<span class="badge b-ok">RELEASE GATE: PASS</span>'
+    parts = ([f"{crit} critical"] if crit else []) + ([f"{high} high"] if high else [])
+    return f'<span class="badge b-critical">RELEASE GATE: BLOCKED ({", ".join(parts)})</span>'
+
+
+def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> str:
+    """Render semantic page header with target metadata and release gate badge."""
     release = escape(snapshot.info.release or "unknown")
     arch = escape(snapshot.info.cpu or "unknown")
     freemem = escape(snapshot.info.freemem or "n/a")
@@ -193,7 +198,7 @@ def _render_header(snapshot: Snapshot, mode: str) -> str:
     source_kind = "hangwatchd (on-target) + pidin" if snapshot.has_daemon else "pidin only"
     return (
         '<header><div class="controls" style="justify-content:space-between">'
-        "<h1>Hangwatch Report</h1>"
+        f"<h1>Hangwatch Report {_gate_badge_html(findings)}</h1>"
         '<a href="app.html" class="btn">Try your own capture</a></div>'
         '<div class="meta">'
         f"<span><strong>Capture:</strong> {capture_path}</span>"
@@ -232,7 +237,7 @@ def render_html_report(
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Hangwatch Report - {escape(snapshot.source.replace(chr(92), '/'))}</title>"
         f"<style>{REPORT_CSS}</style></head><body>"
-        f"{_render_header(snapshot, opts.mode)}<main>"
+        f"{_render_header(snapshot, opts.mode, findings)}<main>"
         f'<section aria-label="Verdict and wait-for graph">'
         f'<div class="{verdict_cls}">{escape(verdict)}</div>'
         f'{stepper_bar}<div id="svg-wrap" class="svg-wrap">{svg_html}</div></section>'

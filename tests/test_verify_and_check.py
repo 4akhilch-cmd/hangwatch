@@ -46,12 +46,25 @@ def test_verify_unfixed_or_regression_fails() -> None:
     assert regression.exit_code == FAIL_EXIT
 
 
-def test_check_ci_gate_thresholds() -> None:
-    """``hangwatch check`` enforces --fail-on thresholds and rejects invalid values."""
+def test_check_ci_gate_thresholds(tmp_path: Path) -> None:
+    """``hangwatch check`` enforces --fail-on thresholds, writes Markdown, and rejects bogus."""
     runner = CliRunner()
-    assert (
-        runner.invoke(app, ["check", str(DEMO_DIR), "--fail-on", "critical"]).exit_code == FAIL_EXIT
+    md_path = tmp_path / "summary.md"
+    res_crit = runner.invoke(
+        app,
+        ["check", str(DEMO_DIR), "--fail-on", "critical", "--markdown", str(md_path)],
     )
+    assert res_crit.exit_code == FAIL_EXIT
+    md_text = md_path.read_text(encoding="utf-8")
+    assert "RELEASE GATE: BLOCKED" in md_text
+    assert "Top recommended fix:" in md_text
+
     assert runner.invoke(app, ["check", str(DEMO_DIR), "--fail-on", "high"]).exit_code == FAIL_EXIT
-    assert runner.invoke(app, ["check", str(HEALTHY_DIR), "--fail-on", "medium"]).exit_code == 0
+    md_ok = tmp_path / "ok.md"
+    res_ok = runner.invoke(
+        app,
+        ["check", str(HEALTHY_DIR), "--fail-on", "medium", "--markdown", str(md_ok)],
+    )
+    assert res_ok.exit_code == 0
+    assert "RELEASE GATE: PASS" in md_ok.read_text(encoding="utf-8")
     assert runner.invoke(app, ["check", str(HEALTHY_DIR), "--fail-on", "bogus"]).exit_code == 1
