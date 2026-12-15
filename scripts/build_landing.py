@@ -365,6 +365,9 @@ def build_landing_html() -> str:
         f'<a href="{_RELEASE_URL}" class="hw-btn">Download v1.0.0</a>'
         '<a href="app.html" class="hw-btn">Try it in your browser</a>'
         "</div>"
+        f'<p style="margin:10px 0 0;font-size:13px;color:var(--muted)">'
+        f'<a href="{_REPO_URL}/blob/main/docs/JUDGES.md" '
+        'style="color:var(--accent);font-weight:500">Judges: verify in 5 minutes &rarr;</a></p>'
         f"{_build_isometric_hero()}</header></div>"
         '<main class="lp-main">'
         '<section class="lp-sec">'

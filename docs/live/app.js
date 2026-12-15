@@ -124,11 +124,18 @@
 
   function updateCaption(t) {
     const bar = $("present-caption");
-    if (qs.get("present") !== "1" || !state.captions.length) { bar.style.display = "none"; return; }
+    if (qs.get("present") !== "1" || !state.captions.length) {
+      bar.style.display = "none";
+      document.body.classList.remove("hw-present");
+      document.body.style.paddingBottom = "";
+      return;
+    }
     let active = state.captions[0];
     for (const c of state.captions) if (t >= c.t) active = c;
+    document.body.classList.add("hw-present");
     bar.style.display = "block";
     bar.textContent = active ? active.text : "";
+    document.body.style.paddingBottom = `${Math.ceil(bar.offsetHeight) + 24}px`;
   }
 
   function sessionDetectDelta() {

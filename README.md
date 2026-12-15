@@ -39,6 +39,7 @@ Hangwatch has two halves:
 
 | Criterion | Where to look |
 |---|---|
+| **Verify in 5 minutes** | **[`docs/JUDGES.md`](docs/JUDGES.md)** — 5 numbered checks (live replay, `qcc` + target transcript, raw `pidin` vs. Hangwatch lines, `devc-ser8250` hostage, 55/55 matrix) |
 | Technological implementation | On-target resource manager [`hangwatchd.c`](target/hangwatchd/hangwatchd.c) (`resmgr_attach`, iofunc, dispatch); procfs scan with `DCMD_PROC_TIDSTATUS`, mutex owner read from `/proc/<pid>/as`, and `/proc/<pid>/pmap` mutex naming in [`hw_scan.c`](target/hangwatchd/hw_scan.c); orphaned-mutex `owner_alive` check in [`hw_json.c`](target/hangwatchd/hw_json.c); cycle detection in [`hw_graph.c`](target/hangwatchd/hw_graph.c); 5 failure demos, each with a fixed build, in [`target/src/`](target/src/); build & live target transcript (`qcc -Werror` x86_64 + aarch64le, `slog2`, `.kev` trace, recovery, `doctor`, `dashboard`) in [`docs/evidence/BUILD.md`](docs/evidence/BUILD.md) |
 | Design | `watch` -> incident bundle -> `analyze` -> `verify` -> `check`, one CLI; [live report](https://4akhilch-cmd.github.io/hangwatch/) with the graph first; `python scripts/judge.py` runs every gate in one command |
 | Potential impact | Works on any QNX 8.0 target over SSH (fallback best-effort `pidin`-only mode without the daemon); CI gate exit codes; hash-manifested (SHA-256) bundles for bug reports; MCP server for coding agents |

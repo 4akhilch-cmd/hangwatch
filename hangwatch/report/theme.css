@@ -397,6 +397,11 @@ code, pre, .hw-mono {
   text-align: center;
   z-index: 40;
 }
+body.hw-present .hw-sheet { padding-top: 10px; }
+body.hw-present .hw-header { padding: 8px 16px; margin-bottom: 10px; }
+body.hw-present .hw-fig { padding: 12px 18px; }
+body.hw-present .hw-fig-head { margin-bottom: 8px; }
+body.hw-present .hw-caption-bar { bottom: 14px; padding: 10px 24px; font-size: 26px; }
 
 /* One-shot cycle path animation */
 @keyframes hw-draw {

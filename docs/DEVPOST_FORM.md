@@ -88,9 +88,9 @@ Hangwatch closes **Predict (`hangwatch lint`) -> Catch (`hangwatchd`) -> Verify 
 
 | # | Image Path | Caption |
 | ---: | --- | --- |
-| 1 | [`docs/img/gallery/01_live_dashboard.png`](img/gallery/01_live_dashboard.png) | Live 60 s QNX 8.0 replay: FIG. 1 named-mutex cycle drawing, instrument readouts, and FIG. 2 Saleae-style logic-analyzer timeline with A/B cursors. |
-| 2 | [`docs/img/gallery/02_incident_report.png`](img/gallery/02_incident_report.png) | Single-file offline HTML incident datasheet showing IPC deadlock, ELF-resolved `stats_lock <-> cfg_lock` mutex cycle, and FIFO CPU starvation. |
+| 1 | [`docs/img/gallery/01_live_dashboard.png`](img/gallery/01_live_dashboard.png) | Live QNX 8.0 dashboard bug phase: red IPC/mutex cycles with ELF-resolved `stats_lock` / `cfg_lock` and FIFO starvation pair. |
+| 2 | [`docs/img/gallery/02_landing_hero.png`](img/gallery/02_landing_hero.png) | Real 24-process isometric QNX 8.0 capture (`samples/incident_bugs/pidin_1.txt`) zooming onto the confirmed mutex and `MsgSend` cycles. |
 | 3 | [`docs/img/gallery/03_verify_diff.png`](img/gallery/03_verify_diff.png) | Before/after `hangwatch verify` CI release gate proving all critical/high hangs are FIXED with zero regressions. |
-| 4 | [`docs/img/gallery/04_landing_datasheet.png`](img/gallery/04_landing_datasheet.png) | Hangwatch engineering datasheet: 55/55 real QNX 8.0 matrix proof, raw `pidin` vs. ELF symbol callout, and Predict -> Catch -> Prove lifecycle. |
-| 5 | [`docs/img/gallery/05_orphan_mutex.png`](img/gallery/05_orphan_mutex.png) | Orphaned mutex detection: dashed box identifies exited owner TID holding `calib_lock` after an early-return leak. |
-| 6 | [`docs/img/gallery/06_browser_analyzer.png`](img/gallery/06_browser_analyzer.png) | 100% local in-browser QNX 8.0 analyzer powered by Pyodide WebAssembly — paste `pidin` or drop capture files with zero server uploads. |
+| 4 | [`docs/img/gallery/04_system_hostage.png`](img/gallery/04_system_hostage.png) | Beyond demo code: catching QNX's own `devc-ser8250` serial driver under `SIGSTOP` holding `ksh` and `sh` hostage. |
+| 5 | [`docs/img/gallery/05_lint_lifecycle.png`](img/gallery/05_lint_lifecycle.png) | Full Predict → Catch → Verify lifecycle: real `hangwatch lint target/src` output, `/dev/hangwatch` confirmation, and `verify` PASS gate. |
+| 6 | [`docs/img/gallery/06_matrix_build_proof.png`](img/gallery/06_matrix_build_proof.png) | 55/55 real QNX 8.0 matrix pass across 9 scenarios (0 false alarms, 2.5 s median detection) plus `qcc -Werror` x86_64/aarch64le build proof. |
