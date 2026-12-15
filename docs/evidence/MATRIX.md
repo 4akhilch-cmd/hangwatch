@@ -1,20 +1,24 @@
-# Hangwatch Live Detection Matrix (QNX Neutrino 8.0)
+# Live detection matrix (QNX 8.0, QEMU x86_64)
 
-Executed against the live QNX 8.0 x86_64 QEMU target (`192.168.122.50`) via `scripts/matrix.sh`.
-Only measurements of our own demo programs (`deadlock_demo`, `hog_demo`, `mutex_demo`, `inversion_demo`, `hangwatchd`) are recorded.
+Every run is a fresh start of the scenario on the real target (`target/run_demo.sh`),
+three `pidin` + `/dev/hangwatch` snapshots 2 s apart, then `hangwatch analyze --json`.
+Only our own demo programs are measured. A run passes when every expected rule is
+found and no other critical/high finding is reported.
 
-| Scenario | Runs | Expected | Caught / Clean | False Alarms | Detection Latency (min / median / max) |
-| --- | ---: | --- | ---: | ---: | --- |
-| `bugs` | 10 | IPC + mutex deadlock + starvation | 9/10 | 0 | 2.09 / 2.38 / 3.03 s |
-| `fixed` | 10 | 0 critical/high | 10/10 | 0 | n/a |
-| `healthy` | 5 | 0 critical/high | 5/5 | 0 | n/a |
-| `inversion` | 5 | Priority inversion | 5/5 | 0 | n/a |
-| `inversion_fixed` | 5 | 0 critical/high | 4/5 | 1 | n/a |
+| Scenario | Expected | Runs | Passed | Unexpected critical/high | IPC detect (min/median/max) | Mutex detect |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `bugs` | IPC + mutex deadlock + starvation | 10 | 10/10 | 0 | 2.2 / 2.5 / 3.0 s | 2.1 / 2.5 / 3.0 s |
+| `fixed` | no critical/high finding | 10 | 10/10 | 0 | - | - |
+| `healthy` | no critical/high finding | 5 | 5/5 | 0 | - | - |
+| `inversion` | priority inversion | 5 | 5/5 | 0 | - | - |
+| `inversion_fixed` | no critical/high finding | 5 | 5/5 | 0 | - | - |
+| `orphan` | orphaned mutex | 5 | 5/5 | 0 | - | - |
+| `orphan_fixed` | no critical/high finding | 5 | 5/5 | 0 | - | - |
 
-## Reproduction
+Detection time: from the second `MsgSend()` (IPC) or the second lock attempt (mutex) to
+`hangwatchd`'s `HANG ... confirmed` slog2 line, with 1 s scans and 3 confirmations,
+using only that run's own processes.
 
-```bash
-bash scripts/matrix.sh
-```
-
-Raw per-run results: [`matrix.csv`](matrix.csv).
+Reproduce from WSL: `bash scripts/matrix.sh` (captures + report) or
+`SKIP_CAPTURE=1 bash scripts/matrix.sh` (re-score existing runs). Per-run data:
+[`matrix.csv`](matrix.csv).

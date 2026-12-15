@@ -1,36 +1,46 @@
-scenario,run,expected,passed,false_alarm,rules_found,detect_s
-bugs,1,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.12
-bugs,2,IPC + mutex deadlock + starvation,0,0,log_anomaly,2.12
-bugs,3,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.12
-bugs,4,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.12
-bugs,5,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.12
-bugs,6,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.12
-bugs,7,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.09
-bugs,8,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.09
-bugs,9,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.09
-bugs,10,IPC + mutex deadlock + starvation,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.09
-fixed,1,0 critical/high,1,0,log_anomaly,
-fixed,2,0 critical/high,1,0,log_anomaly,
-fixed,3,0 critical/high,1,0,log_anomaly,
-fixed,4,0 critical/high,1,0,log_anomaly,
-fixed,5,0 critical/high,1,0,log_anomaly,
-fixed,6,0 critical/high,1,0,log_anomaly,
-fixed,7,0 critical/high,1,0,log_anomaly,
-fixed,8,0 critical/high,1,0,log_anomaly,
-fixed,9,0 critical/high,1,0,log_anomaly,
-fixed,10,0 critical/high,1,0,log_anomaly,
-healthy,1,0 critical/high,1,0,log_anomaly,
-healthy,2,0 critical/high,1,0,log_anomaly,
-healthy,3,0 critical/high,1,0,log_anomaly,
-healthy,4,0 critical/high,1,0,log_anomaly,
-healthy,5,0 critical/high,1,0,log_anomaly,
-inversion,1,Priority inversion,1,0,cpu_hog;log_anomaly;priority_inversion;starvation,
-inversion,2,Priority inversion,1,0,cpu_hog;log_anomaly;priority_inversion;starvation,
-inversion,3,Priority inversion,1,0,cpu_hog;log_anomaly;priority_inversion;starvation,
-inversion,4,Priority inversion,1,0,cpu_hog;log_anomaly;priority_inversion;starvation,
-inversion,5,Priority inversion,1,0,cpu_hog;log_anomaly;priority_inversion;starvation,
-inversion_fixed,1,0 critical/high,1,0,cpu_hog;log_anomaly,
-inversion_fixed,2,0 critical/high,1,0,,
-inversion_fixed,3,0 critical/high,1,0,cpu_hog;log_anomaly;starvation,
-inversion_fixed,4,0 critical/high,0,1,cpu_hog;log_anomaly;starvation,
-inversion_fixed,5,0 critical/high,1,0,cpu_hog;log_anomaly;starvation,
+scenario,run,passed,unexpected_high,rules_found,ipc_detect_s,mutex_detect_s
+bugs,1,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.39,2.16
+bugs,2,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.83,2.56
+bugs,3,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.56,2.33
+bugs,4,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,3.03,2.79
+bugs,5,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.38,2.14
+bugs,6,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.16,2.94
+bugs,7,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.33,2.09
+bugs,8,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.88,2.64
+bugs,9,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.58,2.35
+bugs,10,1,0,cpu_hog;deadlock;log_anomaly;mutex_deadlock;starvation,2.25,3.03
+fixed,1,1,0,log_anomaly,,
+fixed,2,1,0,log_anomaly,,
+fixed,3,1,0,log_anomaly,,
+fixed,4,1,0,log_anomaly,,
+fixed,5,1,0,log_anomaly,,
+fixed,6,1,0,log_anomaly,,
+fixed,7,1,0,log_anomaly,,
+fixed,8,1,0,log_anomaly,,
+fixed,9,1,0,log_anomaly,,
+fixed,10,1,0,log_anomaly,,
+healthy,1,1,0,log_anomaly,,
+healthy,2,1,0,log_anomaly,,
+healthy,3,1,0,log_anomaly,,
+healthy,4,1,0,log_anomaly,,
+healthy,5,1,0,log_anomaly,,
+inversion,1,1,0,cpu_hog;log_anomaly;priority_inversion,,
+inversion,2,1,0,cpu_hog;log_anomaly;priority_inversion,,
+inversion,3,1,0,cpu_hog;log_anomaly;priority_inversion,,
+inversion,4,1,0,cpu_hog;log_anomaly;priority_inversion,,
+inversion,5,1,0,cpu_hog;log_anomaly;priority_inversion,,
+inversion_fixed,1,1,0,cpu_hog;log_anomaly,,
+inversion_fixed,2,1,0,,,
+inversion_fixed,3,1,0,cpu_hog;log_anomaly,,
+inversion_fixed,4,1,0,cpu_hog;log_anomaly,,
+inversion_fixed,5,1,0,cpu_hog;log_anomaly,,
+orphan,1,1,0,log_anomaly;orphaned_mutex,,
+orphan,2,1,0,log_anomaly;orphaned_mutex,,
+orphan,3,1,0,log_anomaly;orphaned_mutex,,
+orphan,4,1,0,log_anomaly;orphaned_mutex,,
+orphan,5,1,0,log_anomaly;orphaned_mutex,,
+orphan_fixed,1,1,0,log_anomaly,,
+orphan_fixed,2,1,0,log_anomaly,,
+orphan_fixed,3,1,0,log_anomaly,,
+orphan_fixed,4,1,0,log_anomaly,,
+orphan_fixed,5,1,0,log_anomaly,,
