@@ -71,7 +71,11 @@ def summarize_capture(folder: Path) -> CaptureNoise:
 def summarize_all(samples_dir: Path | None = None) -> list[CaptureNoise]:
     """Summarize every ``samples/incident_*`` folder (and ``samples/matrix/*`` if present)."""
     base = samples_dir or (ROOT / "samples")
-    targets = sorted(p for p in base.glob("incident_*") if p.is_dir())
+    targets = sorted(
+        p
+        for p in base.glob("incident_*")
+        if p.is_dir() and not p.name.startswith("incident_system")
+    )  # incident_system_*: hangs injected into QNX system servers on purpose
     matrix_dir = base / "matrix"
     if matrix_dir.is_dir():
         targets.extend(sorted(p for p in matrix_dir.iterdir() if p.is_dir()))
