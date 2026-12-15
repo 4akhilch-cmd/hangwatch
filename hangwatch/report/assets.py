@@ -17,6 +17,8 @@ header { border-bottom: 1px solid var(--border); }
 h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
 h2 { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; border-bottom: 1px solid var(--border);
   padding-bottom: 0.35rem; }
+.tagline { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0.6rem; }
+.tagline a { color: inherit; }
 .meta { color: var(--muted); font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 1rem; }
 .verdict { background: var(--surface); border: 1px solid var(--border);
   border-left: 4px solid var(--ok); border-radius: 8px; padding: 0.85rem 1rem;

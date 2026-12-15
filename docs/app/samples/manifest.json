@@ -82,6 +82,32 @@
     "slog2info.txt",
     "system.build"
   ],
+  "incident_hostage": [
+    "hangwatch_1.json",
+    "hangwatch_2.json",
+    "hangwatch_3.json",
+    "hogs.txt",
+    "ifs.build",
+    "pidin_1.txt",
+    "pidin_2.txt",
+    "pidin_3.txt",
+    "pidin_info.txt",
+    "slog2info.txt",
+    "system.build"
+  ],
+  "incident_hostage_fixed": [
+    "hangwatch_1.json",
+    "hangwatch_2.json",
+    "hangwatch_3.json",
+    "hogs.txt",
+    "ifs.build",
+    "pidin_1.txt",
+    "pidin_2.txt",
+    "pidin_3.txt",
+    "pidin_info.txt",
+    "slog2info.txt",
+    "system.build"
+  ],
   "demo_live": [
     "hogs.txt",
     "ifs.build",

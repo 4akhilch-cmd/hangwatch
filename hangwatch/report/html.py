@@ -14,6 +14,18 @@ _HIGHLIGHT_LOG_RE = re.compile(r"deadline|miss|error|fail|fatal|segv|abort", re.
 _MAX_TIMELINE_EVENTS = 60
 
 
+_PAGES = "https://4akhilch-cmd.github.io/hangwatch/"
+_TAGLINE = (
+    'Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: '
+    "on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. "
+    f'Real-capture examples: <a href="{_PAGES}">deadlocks</a> · '
+    f'<a href="{_PAGES}inversion.html">priority inversion</a> · '
+    f'<a href="{_PAGES}orphan.html">orphaned mutex</a> · '
+    f'<a href="{_PAGES}hostage.html">hostage</a> · '
+    f'<a href="{_PAGES}verify.html">fix verification</a>'
+)
+
+
 def _deadlock_phrase(ipc_count: int, mutex_count: int) -> str:
     """Format the deadlock portion of the verdict from IPC and mutex finding counts."""
     total = ipc_count + mutex_count
@@ -208,6 +220,7 @@ def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> st
         '<header><div class="controls" style="justify-content:space-between">'
         f"<h1>Hangwatch Report {_gate_badge_html(findings)}</h1>"
         '<a href="app.html" class="btn">Try your own capture</a></div>'
+        f'<p class="tagline">{_TAGLINE}</p>'
         f'<div class="meta">{spans}</div>{trace_html}</header>'
     )
 
