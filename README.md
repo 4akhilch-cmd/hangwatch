@@ -103,7 +103,7 @@ FIXED  MEDIUM    cpu_hog         hog_demo
 | `hangwatch verify BEFORE AFTER` | Diffs findings by rule, program and thread: fixed / still present / new. Exit 0 only if every critical/high is fixed and nothing new at high+. |
 | `hangwatch check DIR --fail-on high` | CI gate for a hardware-in-the-loop or QEMU test job. |
 | `hangwatch collect --host IP --out DIR` | Save a capture for later or for a bug report. |
-| `hangwatch mcp` | MCP server (stdio): `snapshot`, `analyze`, `explain`, `verify`, so a coding agent on a QNX dev desktop can ask "why is my target stuck?". Agent skill in [`skills/hangwatch`](skills/hangwatch/SKILL.md). |
+| `hangwatch mcp` | MCP server (stdio): `snapshot`, `analyze`, `explain`, `verify`, `lint`, `doctor`, so a coding agent can diagnose, locate, and verify fixes ([real agent transcript](docs/AGENT_DEMO.md), skill in [`skills/hangwatch`](skills/hangwatch/SKILL.md)). |
 
 ## What it detects
 

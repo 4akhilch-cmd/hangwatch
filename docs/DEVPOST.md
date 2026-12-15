@@ -29,7 +29,7 @@ Hangwatch has two halves:
   - `analyze`: detects 6 hang classes with bug+fix captures — IPC deadlocks, mutex deadlocks, orphaned mutexes, priority inversions, hostage clients (blocked on `STOPPED` servers), and CPU starvation — plus server saturation, buildfile boot races (`waitfor`), and missing ELF `DT_NEEDED` libraries. Resolves mutex names (`stats_lock`, `cfg_lock`, `calib_lock`) from ELF symbols, cites exact `file:line` evidence, and outputs deterministic QNX 8.0 fixes (Hangwatch does not depend on adaptive partitioning) plus optional Gemini/OpenAI explanations with the same report structure offline (templates, no network).
   - `verify BEFORE AFTER`: verifies the fix by diffing incident vs. fixed captures.
   - `check --fail-on high --sarif --markdown`: CI release gate and reusable GitHub Action.
-  - `mcp`: stdio MCP server for coding agents, plus an offline-after-load Pyodide web app (`docs/app.html`).
+  - `mcp`: stdio MCP server (`snapshot`, `analyze`, `explain`, `verify`, `lint`, `doctor`) for coding agents — see the real end-to-end agent transcript in [`AGENT_DEMO.md`](AGENT_DEMO.md) — plus an offline-after-load Pyodide web app (`docs/app.html`).
 
 ## How we built it
 - **Target (C, QNX SDP 8.0, `qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror`):** `hangwatchd` uses `resmgr_attach("/dev/hangwatch")`, `iofunc`, a dispatch loop, and a scanner thread walking `/proc/<pid>/ctl`, `/proc/<pid>/as`, and `/proc/<pid>/pmap`. Five demo programs (`deadlock_demo`, `mutex_demo`, `hog_demo`, `inversion_demo`, `orphan_demo`) plus fixed builds under `/system/bin/fixed/` are packaged into a `mkqnximage` QEMU x86_64 image.
