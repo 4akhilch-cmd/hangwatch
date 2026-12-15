@@ -34,4 +34,4 @@ say "$HW verify samples/video_bugs samples/video_fixed --html reports/video_veri
 say "$HW check samples/video_fixed --fail-on high && echo CI GATE: PASS"; pause
 say "./target/run_demo.sh orphan video_orphan >/dev/null && grep orphan samples/video_orphan/pidin_3.txt"
 say "$HW analyze samples/video_orphan --binary ~/qnxvm/local/lens/orphan_demo --offline | grep -m1 -A4 'Orphaned mutex'"; pause
-say "column -t -s'|' docs/evidence/MATRIX.md | sed -n 8,16p"
+say "sed -n 10,16p docs/evidence/MATRIX.md | cut -d'|' -f2,3,5,6 | column -t -s'|'"
