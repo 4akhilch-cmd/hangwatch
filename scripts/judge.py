@@ -124,6 +124,11 @@ def main() -> int:
             ],
             expected_codes={0},
         )
+    _run([hangwatch_bin, "lint", "target/src"], expected_codes={CRITICAL_EXIT})
+    _run(
+        [hangwatch_bin, "lint", "target/src", "--define", "HANGWATCH_FIXED"],
+        expected_codes={0},
+    )
     print("=" * 56)
     print("HANGWATCH JUDGE CHECK: PASS")
     print("Reports: reports/demo.html, reports/verify.html")

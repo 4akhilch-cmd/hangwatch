@@ -11,6 +11,7 @@ from typing import Annotated
 import typer
 
 from hangwatch import __version__
+from hangwatch.cli_extra import register_extra_commands
 from hangwatch.collect import SshTarget, collect_ssh, load_snapshot
 from hangwatch.explain import explain_findings
 from hangwatch.mcp import serve_stdio
@@ -29,6 +30,7 @@ from hangwatch.watch import WatchConfig, watch_target
 app = typer.Typer(
     help="Hangwatch: QNX Neutrino 8.0 live hang and starvation analyzer (names the mutex via ELF)."
 )
+register_extra_commands(app)
 
 _CRITICAL_EXIT_CODE = 2
 _EXTRA_CONTEXT = {"allow_extra_args": True, "ignore_unknown_options": True}

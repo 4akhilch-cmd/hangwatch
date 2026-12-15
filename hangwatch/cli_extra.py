@@ -1,0 +1,68 @@
+"""Additional Hangwatch CLI commands registered onto the root Typer app."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from hangwatch.lint import LintOptions, run_lint_cli
+
+_EXTRA_CTX = {"allow_extra_args": True, "ignore_unknown_options": True}
+_LINT_VALUE_OPTS = frozenset({"--sarif", "--json", "--capture", "--fixed"})
+
+
+def _parse_lint_args(args: list[str]) -> tuple[list[Path], dict[str, str]]:
+    """Parse positional paths and ``--sarif/--json/--capture/--fixed`` options."""
+    paths: list[Path] = []
+    values: dict[str, str] = {}
+    idx = 0
+    while idx < len(args):
+        tok = args[idx]
+        if "=" in tok and tok.startswith("--"):
+            opt, val = tok.split("=", 1)
+            values[opt] = val
+            idx += 1
+        elif tok in _LINT_VALUE_OPTS and idx + 1 < len(args):
+            values[tok] = args[idx + 1]
+            idx += 2
+        elif not tok.startswith("-"):
+            paths.append(Path(tok))
+            idx += 1
+        else:
+            idx += 1
+    return paths, values
+
+
+def lint_cmd(
+    ctx: typer.Context,
+    define: Annotated[
+        list[str] | None, typer.Option("--define", "-D", help="Preprocessor macro to define.")
+    ] = None,
+) -> None:
+    """Predict QNX 8.0 deadlocks, orphaned mutexes, and priority inversions in C code.
+
+    Usage: hangwatch lint PATH... [--define NAME] [--sarif PATH] [--json PATH]
+                          [--capture DIR] [--fixed DIR]
+    """
+    paths, vals = _parse_lint_args(list(ctx.args))
+    if not paths:
+        typer.echo("Error: provide at least one C file or directory to lint.", err=True)
+        raise typer.Exit(code=1)
+    opts = LintOptions(
+        paths=paths,
+        defines=define or [],
+        sarif_out=Path(vals["--sarif"]) if "--sarif" in vals else None,
+        json_out=Path(vals["--json"]) if "--json" in vals else None,
+        capture=Path(vals["--capture"]) if "--capture" in vals else None,
+        fixed=Path(vals["--fixed"]) if "--fixed" in vals else None,
+    )
+    code = run_lint_cli(opts)
+    if code != 0:
+        raise typer.Exit(code=code)
+
+
+def register_extra_commands(app: typer.Typer) -> None:
+    """Attach additional subcommands to ``app`` without inflating ``cli.py``."""
+    app.command("lint", context_settings=_EXTRA_CTX)(lint_cmd)
