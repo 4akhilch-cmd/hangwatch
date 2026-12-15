@@ -1,12 +1,15 @@
 /*
  * hangwatchd - on-target hang detector for QNX 8.0.
  *
- *   hangwatchd [-i interval_ms] [-n confirm_scans]
+ *   hangwatchd [-i interval_ms] [-n confirm_scans] [-t trace_seconds]
  *
  * A scanner thread reads every thread's state through procfs once per
  * interval, builds the IPC and mutex wait-for graphs and finds cycles.
  * A cycle seen for `confirm_scans` consecutive scans is a confirmed hang:
  * it is logged once to slog2 (buffer set "hangwatchd") with the members.
+ *
+ * With -t, a confirmed hang also starts `tracelogger` for that many seconds,
+ * so a kernel trace of the hung system is ready for the System Profiler.
  *
  * The daemon is a QNX resource manager: `cat /dev/hangwatch` returns the
  * latest snapshot as JSON, which the Hangwatch host tool collects over SSH.
@@ -20,6 +23,7 @@
 #include <sys/iofunc.h>
 #include <sys/dispatch.h>
 #include <sys/neutrino.h>
+#include <spawn.h>
 #include <sys/slog2.h>
 
 #include "hw.h"
@@ -32,6 +36,10 @@ static size_t             json_len;
 static pthread_mutex_t    json_lock = PTHREAD_MUTEX_INITIALIZER;
 static unsigned           interval_ms = 1000;
 static unsigned           confirm_scans = 3;
+static unsigned           trace_s;            /* 0 = no automatic kernel trace */
+static char               trace_path[64];
+static uint64_t           trace_at_ms;
+extern char             **environ;
 static slog2_buffer_t     log_buf;
 
 static resmgr_connect_funcs_t connect_funcs;
@@ -51,6 +59,27 @@ static void log_cycle(const struct hw_cycle *c)
            c->kind == HW_KIND_IPC ? "ipc" : "mutex", c->seen, members);
 }
 
+/* Start tracelogger once per minute at most, while the hang is still present. */
+static void start_trace(const struct hw_snapshot *s, const struct hw_cycle *c)
+{
+    if (trace_s == 0 || (trace_at_ms != 0 && s->uptime_ms - trace_at_ms < 60000u)) {
+        return;
+    }
+    char secs[16];
+    snprintf(secs, sizeof secs, "%u", trace_s);
+    snprintf(trace_path, sizeof trace_path, "/tmp/hangwatch-%s-%llu.kev",
+             c->kind == HW_KIND_IPC ? "ipc" : "mutex", (unsigned long long)s->uptime_ms);
+    char *argv[] = { "tracelogger", "-s", secs, "-f", trace_path, NULL };
+    pid_t pid;
+    if (posix_spawnp(&pid, "tracelogger", NULL, NULL, argv, environ) == 0) {
+        trace_at_ms = s->uptime_ms;
+        slog2f(log_buf, 0, SLOG2_WARNING, "kernel trace of the hang (%u s) for System Profiler: %s",
+               trace_s, trace_path);
+    } else {
+        trace_path[0] = '\0';
+    }
+}
+
 static void *scanner(void *arg)
 {
     (void)arg;
@@ -64,10 +93,11 @@ static void *scanner(void *arg)
             for (int k = 0; k < s->ncycles; k++) {
                 if (s->c[k].seen == confirm_scans) {
                     log_cycle(&s->c[k]);
+                    start_trace(s, &s->c[k]);
                 }
             }
             pthread_mutex_lock(&json_lock);
-            json_len = hw_to_json(s, json, sizeof json);
+            json_len = hw_to_json(s, json, sizeof json, trace_path);
             pthread_mutex_unlock(&json_lock);
             prev = s;
             cur ^= 1;
@@ -119,11 +149,13 @@ static int setup_log(void)
 static void parse_args(int argc, char **argv)
 {
     int opt;
-    while ((opt = getopt(argc, argv, "i:n:")) != -1) {
+    while ((opt = getopt(argc, argv, "i:n:t:")) != -1) {
         if (opt == 'i') {
             interval_ms = (unsigned)strtoul(optarg, NULL, 10);
         } else if (opt == 'n') {
             confirm_scans = (unsigned)strtoul(optarg, NULL, 10);
+        } else if (opt == 't') {
+            trace_s = (unsigned)strtoul(optarg, NULL, 10);
         }
     }
     if (interval_ms < 100) {

@@ -87,7 +87,7 @@ static void put_cycle(struct out *o, const struct hw_cycle *c, int first)
     put(o, "]}");
 }
 
-size_t hw_to_json(const struct hw_snapshot *s, char *buf, size_t cap)
+size_t hw_to_json(const struct hw_snapshot *s, char *buf, size_t cap, const char *trace)
 {
     struct out o = { buf, cap > 0 ? cap - 1 : 0, 0 };
     put(&o, "{\"hangwatchd\": 1, \"uptime_ms\": %llu, \"ncpus\": %d, \"nthreads\": %d,\n"
@@ -103,7 +103,7 @@ size_t hw_to_json(const struct hw_snapshot *s, char *buf, size_t cap)
     for (int k = 0; k < s->ncycles; k++) {
         put_cycle(&o, &s->c[k], k == 0);
     }
-    put(&o, "]}\n");
+    put(&o, "],\n\"trace\": \"%s\"}\n", trace ? trace : "");
     if (cap > 0) {
         buf[o.len] = '\0';
     }

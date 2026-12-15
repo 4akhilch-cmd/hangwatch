@@ -58,6 +58,6 @@ int  hw_scan(struct hw_snapshot *snap, const struct hw_snapshot *prev, unsigned 
 void hw_find_cycles(struct hw_snapshot *snap, const struct hw_snapshot *prev);
 
 /* hw_json.c */
-size_t hw_to_json(const struct hw_snapshot *snap, char *buf, size_t cap);
+size_t hw_to_json(const struct hw_snapshot *snap, char *buf, size_t cap, const char *trace);
 
 #endif

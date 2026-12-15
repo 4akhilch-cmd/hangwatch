@@ -9,7 +9,7 @@ MODE=${1:-bugs}
 slay -f deadlock_demo hog_demo mutex_demo inversion_demo >/dev/null 2>&1
 rm -f /tmp/lens_a.chan /tmp/lens_b.chan
 [ "$MODE" = "stop" ] && exit 0
-[ -e /dev/hangwatch ] || { "$D/hangwatchd" & sleep 1; }
+[ -e /dev/hangwatch ] || { "$D/hangwatchd" -t 2 & sleep 1; }
 if [ "$MODE" = "inversion" ] || [ "$MODE" = "inversion_fixed" ]; then
     B=$D; [ "$MODE" = "inversion_fixed" ] && B=$D/fixed
     "$B/inversion_demo" &
