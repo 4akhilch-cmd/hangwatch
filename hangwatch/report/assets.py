@@ -62,6 +62,11 @@ input[type="search"] { background: var(--bg); color: var(--text); border: 1px so
 svg a, svg a[role="button"] { cursor: pointer; outline: none; text-decoration: none; }
 svg a[role="button"]:focus rect { stroke: var(--accent); stroke-width: 2.5; }
 @media (max-width: 760px) { .verify-cols { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .badge { white-space: normal; }
+  .card, .card h3, .card p, .card code, .verdict, .hw-fig { overflow-wrap: anywhere; }
+  input[type="search"] { min-width: 0; width: 100%; }
+}
 """
 
 REPORT_CSS = _THEME_CSS + _REPORT_EXTRA_CSS

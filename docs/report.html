@@ -197,6 +197,7 @@ code, pre, .hw-mono {
 }
 
 .hw-seg {
+  position: relative;
   display: inline-flex;
   align-items: center;
   background: var(--bg);
@@ -206,7 +207,21 @@ code, pre, .hw-mono {
   gap: 2px;
 }
 
+.hw-seg-ind {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), width 180ms ease;
+}
+
 .hw-btn {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -221,9 +236,12 @@ code, pre, .hw-mono {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  transition: transform 120ms ease, background-color 140ms ease,
+    border-color 140ms ease, filter 120ms ease;
 }
 .hw-seg .hw-btn { border: 0; background: transparent; border-radius: 6px; padding: 4px 10px; }
 .hw-btn:hover { background: var(--surface); border-color: var(--muted); text-decoration: none; }
+.hw-btn:active { transform: translateY(1px); filter: brightness(0.94); }
 .hw-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hw-btn-active, .hw-seg .hw-btn-active {
   background: var(--accent);
@@ -390,8 +408,22 @@ code, pre, .hw-mono {
   animation: hw-draw 0.55s ease-out forwards;
 }
 
+/* Directional timeline slide (Bug -> Fixed left, Fixed -> Bug right, <= 180ms) */
+@keyframes hw-slide-l {
+  from { opacity: 0.7; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes hw-slide-r {
+  from { opacity: 0.7; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.hw-slide-left { animation: hw-slide-l 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hw-slide-right { animation: hw-slide-r 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
 @media (prefers-reduced-motion: reduce) {
-  .hw-cycle-draw { animation: none; stroke-dasharray: none; }
+  .hw-cycle-draw, .hw-slide-left, .hw-slide-right { animation: none; stroke-dasharray: none; }
+  .hw-btn, .hw-seg-ind { transition: none; }
+  .hw-btn:active { transform: none; }
 }
 
 @media (prefers-color-scheme: light) {
@@ -404,25 +436,44 @@ code, pre, .hw-mono {
   .hw-fig, .hw-header { break-inside: avoid; box-shadow: none; }
 }
 
-/* Site-wide footer */
+/* Site-wide footer (13-14px, >= 4.5:1 AA contrast) */
 .hw-footer {
   max-width: 1440px;
   margin: 28px auto 0;
-  padding: 18px 24px 28px;
+  padding: 20px 24px 32px;
   border-top: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .hw-footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 8px 16px;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .hw-footer-links a { color: var(--text); font-weight: 500; }
 .hw-footer-links a:hover { color: var(--accent); }
-.hw-footer-tm { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.hw-footer-tm { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+@media (max-width: 640px) {
+  .hw-sheet { padding: 12px 12px 28px; }
+  .hw-header { padding: 10px 12px; gap: 8px; }
+  .hw-brand { flex-wrap: wrap; min-width: 0; }
+  .hw-controls { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
+  .hw-chip { white-space: normal; }
+  .hw-kv { border-left: 0; padding-left: 0; white-space: normal; }
+  .hw-gate { white-space: normal; font-size: 12px; }
+  .hw-readouts { grid-template-columns: 1fr; }
+  .hw-meter { grid-template-columns: 110px 1fr 44px; }
+  .hw-fig { padding: 14px 12px; min-width: 0; max-width: 100%; }
+  .hw-fig-head { flex-wrap: wrap; }
+  pre { max-width: 100%; overflow-x: auto; }
+  code, .finding, .finding h3, .finding p, .card { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  input[type="search"] { min-width: 0; width: 100%; }
+}
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
 .tagline { font-size: 13.5px; color: var(--muted); margin: 6px 0 10px; max-width: 72ch; }
@@ -479,6 +530,11 @@ input[type="search"] { background: var(--bg); color: var(--text); border: 1px so
 svg a, svg a[role="button"] { cursor: pointer; outline: none; text-decoration: none; }
 svg a[role="button"]:focus rect { stroke: var(--accent); stroke-width: 2.5; }
 @media (max-width: 760px) { .verify-cols { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .badge { white-space: normal; }
+  .card, .card h3, .card p, .card code, .verdict, .hw-fig { overflow-wrap: anywhere; }
+  input[type="search"] { min-width: 0; width: 100%; }
+}
 </style></head><body><div class="hw-sheet"><header class="hw-header" style="display:block"><div class="controls" style="justify-content:space-between;margin-bottom:4px"><div class="hw-brand"><h1 class="hw-title" style="font-size:26px">Hangwatch Report</h1><span class="hw-gate hw-gate-blocked">Release gate: Blocked — 2 critical, 1 high</span></div><div class="hw-controls"><a href="app.html" class="hw-btn">Try your own capture</a><button id="hw-theme-btn" class="hw-btn" type="button" onclick="toggleHwTheme()">Dark</button></div></div><p class="tagline">Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. Real-capture examples: <a href="https://4akhilch-cmd.github.io/hangwatch/live.html">live replay</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/report.html">deadlocks</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/inversion.html">priority inversion</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/orphan.html">orphaned mutex</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/hostage.html">hostage</a> · <a href="https://4akhilch-cmd.github.io/hangwatch/verify.html">fix verification</a></p><div class="meta"><span><strong>Capture:</strong> samples/incident_bugs</span><span><strong>Source:</strong> hangwatchd (on-target) + pidin</span><span><strong>ELF Symbols:</strong> names the mutex (4 binaries)</span><span><strong>Target:</strong> QNX 8.0.0 (X86_64)</span><span><strong>CPUs:</strong> 2</span><span><strong>FreeMem:</strong> 854MB/1023MB</span><span><strong>Captured:</strong> Dec 15 05:02:38.443</span><span><strong>Mode:</strong> offline</span></div><div class="meta"><span><strong>Kernel trace captured on target:</strong> /tmp/hangwatch-mutex-11846.kev (open in Momentics System Profiler)</span></div></header><main><section class="hw-fig" aria-label="Verdict and wait-for graph"><div class="hw-fig-head"><h2 class="hw-fig-title"><span class="hw-fig-num">Fig. 1</span>Wait-for &amp; lock ownership graph</h2><span class="hw-fig-sub">Click a node to filter tables</span></div><div class="verdict verdict-alert">2 deadlocks (1 IPC, 1 mutex) and 1 starved control thread.</div><div class="stepper" role="group" aria-label="Snapshot replay"><button class="btn step-btn" aria-pressed="false" onclick="selectFrame(0)">Snapshot 1/3</button><button class="btn step-btn" aria-pressed="false" onclick="selectFrame(1)">Snapshot 2/3</button><button class="btn step-btn btn-active" aria-pressed="true" onclick="selectFrame(2)">Snapshot 3/3</button></div><div id="svg-wrap" class="svg-wrap"><svg viewBox="0 0 1084 302" width="100%" style="max-width:1084px;display:block;margin:0 auto" role="img" aria-label="Incident wait-for and starvation graph"><title>Incident Wait-For Graph</title><desc>Active IPC deadlock, mutex deadlock, priority inversion, and starvation.</desc><defs><marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--crit, #DC2626)"/></marker><marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--crit, #DC2626)"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent, #4F46E5)"/></marker><pattern id="hw-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--stopped, #64748B)" stroke-width="1.2" opacity="0.35"/></pattern></defs><g><rect x="16.0" y="12.0" width="340" height="236" rx="12" fill="var(--surface, #F7F8FA)" stroke="var(--border, #E4E7EC)" stroke-width="1.2"/><text x="186.0" y="36.0" text-anchor="middle" fill="var(--crit, #DC2626)" font-family="var(--font-sans, sans-serif)" font-size="14" font-weight="700">IPC Deadlock</text><path d="M 128.0 102.0 Q 94.0 142.0 128.0 182.0" fill="none" stroke="var(--crit, #DC2626)" stroke-width="2.4" marker-end="url(#arr-red)"/><path d="M 244.0 182.0 Q 278.0 142.0 244.0 102.0" fill="none" stroke="var(--crit, #DC2626)" stroke-width="2.4" marker-end="url(#arr-red)"/><rect x="82.0" y="130.0" width="208" height="24" rx="6" fill="var(--bg, #FFFFFF)" stroke="var(--border, #E4E7EC)" stroke-width="1"/><text x="186.0" y="146.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-mono, monospace)" font-size="12" font-weight="700">MsgSend -&gt; (SEND)</text><a href="#thread-table" tabindex="0" role="button" data-pid="729103" aria-label="Filter tables to PID 729103" onclick="filterByPid('729103');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729103');event.preventDefault();}"><rect x="44.0" y="54.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--crit, #DC2626)" stroke-width="1.8"/><text x="186.0" y="74.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">deadlock_demo:ipc_main</text><text x="186.0" y="92.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729103:1 10r SEND [DEADLOCK]</text></a><a href="#thread-table" tabindex="0" role="button" data-pid="729104" aria-label="Filter tables to PID 729104" onclick="filterByPid('729104');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729104');event.preventDefault();}"><rect x="44.0" y="182.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--crit, #DC2626)" stroke-width="1.8"/><text x="186.0" y="202.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">deadlock_demo:ipc_main</text><text x="186.0" y="220.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729104:1 10r SEND [DEADLOCK]</text></a></g><g><rect x="372.0" y="12.0" width="340" height="236" rx="12" fill="var(--surface, #F7F8FA)" stroke="var(--border, #E4E7EC)" stroke-width="1.2"/><text x="542.0" y="36.0" text-anchor="middle" fill="var(--crit, #DC2626)" font-family="var(--font-sans, sans-serif)" font-size="14" font-weight="700">Mutex Deadlock</text><path d="M 484.0 102.0 Q 450.0 142.0 484.0 182.0" fill="none" stroke="var(--crit, #DC2626)" stroke-width="2.4" marker-end="url(#arr-red)"/><path d="M 600.0 182.0 Q 634.0 142.0 600.0 102.0" fill="none" stroke="var(--crit, #DC2626)" stroke-width="2.4" marker-end="url(#arr-red)"/><rect x="438.0" y="130.0" width="208" height="24" rx="6" fill="var(--bg, #FFFFFF)" stroke="var(--border, #E4E7EC)" stroke-width="1"/><text x="542.0" y="146.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-mono, monospace)" font-size="12" font-weight="700">stats_lock &lt;-&gt; cfg_lock</text><a href="#thread-table" tabindex="0" role="button" data-pid="729109" aria-label="Filter tables to PID 729109" onclick="filterByPid('729109');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729109');event.preventDefault();}"><rect x="400.0" y="54.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--crit, #DC2626)" stroke-width="1.8"/><text x="542.0" y="74.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">mutex_demo:config_writer</text><text x="542.0" y="92.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729109:2 10r MUTEX [DEADLOCK]</text></a><a href="#thread-table" tabindex="0" role="button" data-pid="729109" aria-label="Filter tables to PID 729109" onclick="filterByPid('729109');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729109');event.preventDefault();}"><rect x="400.0" y="182.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--crit, #DC2626)" stroke-width="1.8"/><text x="542.0" y="202.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">mutex_demo:stats_reporter</text><text x="542.0" y="220.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729109:3 10r MUTEX [DEADLOCK]</text></a></g><g><rect x="728.0" y="12.0" width="340" height="236" rx="12" fill="var(--surface, #F7F8FA)" stroke="var(--border, #E4E7EC)" stroke-width="1.2"/><text x="898.0" y="36.0" text-anchor="middle" fill="var(--crit, #DC2626)" font-family="var(--font-sans, sans-serif)" font-size="14" font-weight="700">CPU Starvation</text><line x1="898.0" y1="102.0" x2="898.0" y2="180.0" stroke="var(--crit, #DC2626)" stroke-width="2.4" marker-end="url(#arr-amber)"/><rect x="794.0" y="130.0" width="208" height="24" rx="6" fill="var(--bg, #FFFFFF)" stroke="var(--border, #E4E7EC)" stroke-width="1"/><text x="898.0" y="146.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-mono, monospace)" font-size="12" font-weight="700">preempts (60f &gt; 10r)</text><a href="#thread-table" tabindex="0" role="button" data-pid="729110" aria-label="Filter tables to PID 729110" onclick="filterByPid('729110');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729110');event.preventDefault();}"><rect x="756.0" y="54.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--crit, #DC2626)" stroke-width="1.8"/><text x="898.0" y="74.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">hog_demo:telemetry_compress</text><text x="898.0" y="92.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729110:3 60f RUNNING [ROOT]</text></a><a href="#thread-table" tabindex="0" role="button" data-pid="729110" aria-label="Filter tables to PID 729110" onclick="filterByPid('729110');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){filterByPid('729110');event.preventDefault();}"><rect x="756.0" y="182.0" width="284" height="48" rx="10" fill="var(--bg, #FFFFFF)" stroke="var(--border, #E4E7EC)" stroke-width="1.8"/><text x="898.0" y="202.0" text-anchor="middle" fill="var(--text, #0F172A)" font-family="var(--font-sans, sans-serif)" font-size="13" font-weight="600">hog_demo:sensor_loop</text><text x="898.0" y="220.0" text-anchor="middle" fill="var(--muted, #475569)" font-family="var(--font-mono, monospace)" font-size="10.5">PID 729110:2 10r READY [STARVED]</text></a></g><g transform="translate(0,256.0)"><circle cx="29.0" cy="13" r="4.5" fill="var(--crit, #DC2626)"/><text x="40.0" y="17" fill="var(--muted, #475569)" font-family="var(--font-sans, sans-serif)" font-size="12">Deadlock / Inversion / Orphan</text><circle cx="390.3" cy="13" r="4.5" fill="var(--warn, #B45309)"/><text x="401.3" y="17" fill="var(--muted, #475569)" font-family="var(--font-sans, sans-serif)" font-size="12">Waiting / Starved / Blocked</text><circle cx="751.7" cy="13" r="4.5" fill="var(--ok, #15803D)"/><text x="762.7" y="17" fill="var(--muted, #475569)" font-family="var(--font-sans, sans-serif)" font-size="12">Running / Nominal</text></g></svg></div></section><section aria-label="Summary metrics"><div class="kpis"><div class="kpi"><div class="kpi-val">2</div><div class="kpi-lbl">Critical</div></div><div class="kpi"><div class="kpi-val">1</div><div class="kpi-lbl">High</div></div><div class="kpi"><div class="kpi-val">2</div><div class="kpi-lbl">Medium</div></div><div class="kpi"><div class="kpi-val">1</div><div class="kpi-lbl">Low</div></div><div class="kpi"><div class="kpi-val">130</div><div class="kpi-lbl">Threads</div></div><div class="kpi"><div class="kpi-val">91</div><div class="kpi-lbl">Slog2 Events</div></div></div></section><section><h2>Findings (5)</h2><article class="card card-critical"><div><span class="badge b-critical">CRITICAL</span><strong>IPC deadlock cycle: deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)</strong> <span class="meta">(deadlock | PIDs: 729103, 729104 | 3/3 snapshots over 4 s)</span></div><p class="meta"><strong>Confirmed on target by hangwatchd: seen in 17 consecutive 1 s scans</strong></p><p class="meta"><strong>Check it yourself:</strong> <code>samples/incident_bugs/hangwatch_3.json: cycles[0]</code>, <code>samples/incident_bugs/hangwatch_3.json: threads[2]</code>, <code>samples/incident_bugs/hangwatch_3.json: threads[3]</code></p><p>Both sides called MsgSend() before MsgReceive(), creating a circular SEND/REPLY wait-for dependency where neither process can make progress; root blocker: mutual cycle (deadlock_demo(729103) &lt;-&gt; deadlock_demo(729104)).</p><pre>  729103   1 deadlock_demo                ipc_main              10r SEND           729104
   729104   1 deadlock_demo                ipc_main              10r SEND           729103</pre><p><strong>Recommended fix:</strong> Serve each IPC channel in a dedicated MsgReceive() worker thread, use non-blocking MsgSendPulse() or TimerTimeout() with _NTO_TIMEOUT_SEND|_NTO_TIMEOUT_REPLY, or enforce a strict client/server call hierarchy.</p></article><article class="card card-critical"><div><span class="badge b-critical">CRITICAL</span><strong>Mutex deadlock: mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)</strong> <span class="meta">(mutex_deadlock | PIDs: 729109 | 3/3 snapshots over 4 s)</span></div><p class="meta"><strong>Confirmed on target by hangwatchd: seen in 20 consecutive 1 s scans</strong></p><p class="meta"><strong>Check it yourself:</strong> <code>samples/incident_bugs/hangwatch_3.json: cycles[1]</code>, <code>samples/incident_bugs/pidin_3.txt:118</code>, <code>samples/incident_bugs/hangwatch_3.json: threads[4]</code>, <code>samples/incident_bugs/hangwatch_3.json: threads[5]</code></p><p>config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter; stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer. Threads mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3) form a circular pthread_mutex_lock() wait cycle (lock-order inversion); root blocker: mutual mutex cycle (mutex_demo:config_writer(729109:2) &lt;-&gt; mutex_demo:stats_reporter(729109:3)).</p><pre>config_writer waits for stats_lock (mutex_demo+0x2008), held by stats_reporter
 stats_reporter waits for cfg_lock (mutex_demo+0x2010), held by config_writer

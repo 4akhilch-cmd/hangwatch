@@ -79,7 +79,7 @@ Hangwatch closes **Predict (`hangwatch lint`) -> Catch (`hangwatchd`) -> Verify 
 
 ### What's next
 - Upstream the hands-on lab (`qnx/codelabs` PR #163).
-- Add arm64 (Raspberry Pi 4) prebuilt target binaries alongside x86_64.
+- Run the `aarch64le` release on Raspberry Pi 4/5 hardware.
 - Integrate `hangwatch verify` into standard QNX Momentics and GitHub Actions release gates.
 
 ---

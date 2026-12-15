@@ -82,7 +82,7 @@ def load_real_blocks(pidin_path: Path = PIDIN_PATH) -> list[IsoBlock]:
         else:
             gx, gy = free_slots[free_idx]
             free_idx += 1
-        blocks.append(IsoBlock(pid, name, count, gx, gy, pid in {729103, 729104, 729109}))
+        blocks.append(IsoBlock(pid, name, count, gx, gy, pid in {729103, 729104, 729109, 729110}))
     # Painter's algorithm sort: back-to-front by (gx + gy)
     blocks.sort(key=lambda b: (b.gx + b.gy, b.gx))
     return blocks
@@ -208,14 +208,20 @@ def build_isometric_hero_html() -> str:
         '<circle class="iso-dot iso-dot-hang" data-path="e-mut" data-phase="0.3" r="3.6"/>'
         "</g>"
         '<g id="iso-callouts" class="iso-callouts">'
-        f'<g transform="translate({ipc_x + 28:.1f},{ipc_y - 26:.1f})">'
-        '<rect x="-64" y="-13" width="128" height="23" rx="6" class="iso-co-box"/>'
+        f'<line class="iso-co-line" x1="{ipc_x:.1f}" y1="{ipc_y - 12:.1f}" '
+        f'x2="{ipc_x + 56:.1f}" y2="{ipc_y - 42:.1f}"/>'
+        f'<g transform="translate({ipc_x + 92:.1f},{ipc_y - 48:.1f})">'
+        '<rect x="-66" y="-13" width="132" height="23" rx="6" class="iso-co-box"/>'
         '<text y="2" text-anchor="middle" class="iso-co-t">MsgSend cycle</text></g>'
-        f'<g transform="translate({mx_x - 102:.1f},{mx_y - 34:.1f})">'
-        '<rect x="-86" y="-13" width="172" height="23" rx="6" class="iso-co-box"/>'
+        f'<line class="iso-co-line" x1="{mx_x - 14:.1f}" y1="{mx_y - 18:.1f}" '
+        f'x2="{mx_x - 62:.1f}" y2="{mx_y - 46:.1f}"/>'
+        f'<g transform="translate({mx_x - 124:.1f},{mx_y - 52:.1f})">'
+        '<rect x="-88" y="-13" width="176" height="23" rx="6" class="iso-co-box"/>'
         '<text y="2" text-anchor="middle" class="iso-co-t">stats_lock (owner tid 3)</text></g>'
-        f'<g transform="translate({mx_x + 92:.1f},{mx_y + 28:.1f})">'
-        '<rect x="-82" y="-13" width="164" height="23" rx="6" class="iso-co-box"/>'
+        f'<line class="iso-co-line" x1="{mx_x - 8:.1f}" y1="{mx_y + 12:.1f}" '
+        f'x2="{mx_x - 56:.1f}" y2="{mx_y + 34:.1f}"/>'
+        f'<g transform="translate({mx_x - 118:.1f},{mx_y + 42:.1f})">'
+        '<rect x="-84" y="-13" width="168" height="23" rx="6" class="iso-co-box"/>'
         '<text y="2" text-anchor="middle" class="iso-co-t">cfg_lock (owner tid 2)</text></g>'
         "</g></svg>"
         '<p class="iso-cap">Every block is a real process and every moving dot a real wait '

@@ -35,7 +35,16 @@
     main { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border);
       border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: var(--card-shadow); }
     iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .layout { grid-template-columns: 1fr; }
+      main { min-height: 520px; }
+    }
+    @media (max-width: 640px) {
+      .app-hdr { margin: 8px 10px 0; }
+      .layout { margin: 10px; gap: 10px; }
+      aside { padding: 12px; }
+    }
   </style>
 </head>
 <body>

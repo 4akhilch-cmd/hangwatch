@@ -1,22 +1,26 @@
 [
   {
     "t": 0.0,
-    "text": "QNX 8.0 target healthy. hangwatchd scanning /proc every second."
+    "text": "QNX 8.0 target healthy. hangwatchd scans every thread each second."
   },
   {
-    "t": 12.0,
-    "text": "Mutex deadlock caught live: stats_lock and cfg_lock inverted."
+    "t": 13.43,
+    "text": "Mutex deadlock confirmed: stats_lock held by tid 3, cfg_lock by tid 2."
   },
   {
-    "t": 16.0,
-    "text": "IPC cycle and FIFO hog active; release gate Blocked."
+    "t": 15.66,
+    "text": "MsgSend cycle confirmed between two deadlock_demo threads."
   },
   {
-    "t": 40.0,
-    "text": "Fixed builds deployed on target; hangwatchd verifies recovery."
+    "t": 21.15,
+    "text": "sensor_loop starved by a FIFO priority 60 hog. Release gate: Blocked."
   },
   {
-    "t": 43.0,
-    "text": "All critical/high hangs cleared. Release gate: Pass."
+    "t": 40.91,
+    "text": "Fixed builds running on the target."
+  },
+  {
+    "t": 42.04,
+    "text": "All critical and high hangs cleared. Release gate: Pass."
   }
 ]

@@ -20,18 +20,71 @@ ASSETS_DIR = ROOT / "docs" / "assets"
 DEFAULT_BINARIES = ROOT / "samples" / "incident_bugs" / "bin"
 MATRIX_MD = ROOT / "docs" / "evidence" / "MATRIX.md"
 
-_CAPTIONS: list[dict[str, Any]] = [
-    {"t": 0.0, "text": "QNX 8.0 target healthy. hangwatchd scanning /proc every second."},
-    {"t": 12.0, "text": "Mutex deadlock caught live: stats_lock and cfg_lock inverted."},
-    {"t": 16.0, "text": "IPC cycle and FIFO hog active; release gate Blocked."},
-    {"t": 40.0, "text": "Fixed builds deployed on target; hangwatchd verifies recovery."},
-    {"t": 43.0, "text": "All critical/high hangs cleared. Release gate: Pass."},
-]
-
-
 _MIN_PASS_COL = 3
 _MIN_DETECT_COL = 6
 _TRIPLE_LEN = 3
+_MIN_MUTEX_PAIR = 2
+_FIXED_HOG_PRIO = 20
+
+
+def _mutex_caption(frame: dict[str, Any]) -> str:
+    """Build the <= 12-word mutex confirmation caption from the frame's own locks/tids."""
+    muts = [th for th in frame.get("threads", []) if th.get("state") == "MUTEX"]
+    if len(muts) >= _MIN_MUTEX_PAIR:
+        l1 = muts[0].get("mutex_symbol") or muts[0].get("mutex_name") or "mutex_1"
+        o1 = muts[0].get("mutex_owner_tid", "?")
+        l2 = muts[1].get("mutex_symbol") or muts[1].get("mutex_name") or "mutex_2"
+        o2 = muts[1].get("mutex_owner_tid", "?")
+        return f"Mutex deadlock confirmed: {l1} held by tid {o1}, {l2} by tid {o2}."
+    return "Mutex deadlock confirmed on target."
+
+
+def _has_fixed_hog(frame: dict[str, Any]) -> bool:
+    """Return True once ``telemetry_compress`` drops below FIFO hog priority."""
+    return any(
+        th.get("thread") == "telemetry_compress" and int(th.get("prio", 60)) < _FIXED_HOG_PRIO
+        for th in frame.get("threads", [])
+    )
+
+
+def _derive_captions(frames: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Derive timed present-mode captions (each <= 12 words) from actual debounced frames."""
+    caps: list[dict[str, Any]] = [
+        {"t": 0.0, "text": "QNX 8.0 target healthy. hangwatchd scans every thread each second."}
+    ]
+    seen: set[str] = set()
+    was_blocked = False
+    for frame in frames:
+        t = float(frame.get("t", 0.0))
+        rules = {str(f.get("rule_id", "")) for f in frame.get("findings", [])}
+        gate = str(frame.get("gate", {}).get("status", "PASS"))
+        was_blocked = was_blocked or gate == "BLOCKED"
+        if "mutex_deadlock" in rules and "mut" not in seen:
+            seen.add("mut")
+            caps.append({"t": t, "text": _mutex_caption(frame)})
+        if "deadlock" in rules and "ipc" not in seen:
+            seen.add("ipc")
+            caps.append(
+                {"t": t, "text": "MsgSend cycle confirmed between two deadlock_demo threads."}
+            )
+        if "starvation" in rules and "starv" not in seen:
+            seen.add("starv")
+            caps.append(
+                {
+                    "t": t,
+                    "text": "sensor_loop starved by a FIFO priority 60 hog. Release gate: Blocked.",
+                }
+            )
+        if was_blocked and "fixed" not in seen and _has_fixed_hog(frame):
+            seen.add("fixed")
+            caps.append({"t": t, "text": "Fixed builds running on the target."})
+        if was_blocked and "pass" not in seen and gate == "PASS":
+            seen.add("pass")
+            caps.append(
+                {"t": t, "text": "All critical and high hangs cleared. Release gate: Pass."}
+            )
+    caps.sort(key=lambda item: float(item["t"]))
+    return caps
 
 
 def _parse_matrix_detect() -> dict[str, Any]:
@@ -62,7 +115,7 @@ def _parse_matrix_detect() -> dict[str, Any]:
     }
 
 
-def _copy_and_enrich_frames(frames_dir: Path, binaries_dir: Path | None) -> None:
+def _copy_and_enrich_frames(frames_dir: Path, binaries_dir: Path | None) -> list[dict[str, Any]]:
     """Copy ``samples/live_session`` if present, resolve ELF mutex names, and debounce."""
     live_src = ROOT / "samples" / "live_session"
     if (live_src / "session.json").is_file() and (live_src / "frames").is_dir():
@@ -91,6 +144,7 @@ def _copy_and_enrich_frames(frames_dir: Path, binaries_dir: Path | None) -> None
     (LIVE_DIR / "session.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     for idx, frame in enumerate(enriched, start=1):
         (frames_dir / f"{idx:04d}.json").write_text(json.dumps(frame, indent=2), encoding="utf-8")
+    return enriched
 
 
 def _write_compare_bundle(binaries_dir: Path | None) -> None:
@@ -121,9 +175,10 @@ def build_live_bundle(binaries_dir: Path | None = DEFAULT_BINARIES) -> Path:
     for js_name in ("graph.js", "timeline.js", "app.js"):
         shutil.copy2(STATIC_DIR / js_name, LIVE_DIR / js_name)
 
-    _copy_and_enrich_frames(frames_dir, binaries_dir)
+    enriched = _copy_and_enrich_frames(frames_dir, binaries_dir)
     _write_compare_bundle(binaries_dir)
-    (LIVE_DIR / "captions.json").write_text(json.dumps(_CAPTIONS, indent=2), encoding="utf-8")
+    captions = _derive_captions(enriched)
+    (LIVE_DIR / "captions.json").write_text(json.dumps(captions, indent=2), encoding="utf-8")
 
     html = (
         (STATIC_DIR / "index.html")

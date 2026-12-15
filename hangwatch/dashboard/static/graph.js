@@ -51,7 +51,7 @@
         inCyc ||
         t.state === "MUTEX" || t.state === "SEND" || t.state === "STOPPED" ||
         (t.state === "READY" && (t.ready_scans || 0) >= 2) ||
-        (findPids.has(t.pid) && t.state === "RUNNING" && t.prio >= 50);
+        (t.state === "RUNNING" && t.prio >= 50 && t.proc !== "procnto-smp-instr");
       if (activeBlocker && t.proc !== "pidin" && t.proc !== "ksh") {
         if (!byKey.has(k)) {
           const node = { key: k, t, inCyc, ghost: false };
@@ -202,24 +202,22 @@
       }
     }
 
-    if (hasHog) {
-      const hog = list.find(n => n.t.state === "RUNNING" && n.t.prio >= 50);
-      const starved = list.find(n => n.t.state === "READY" && (n.t.ready_scans || 0) >= 2);
-      if (hog && starved && pos.has(hog.key) && pos.has(starved.key)) {
-        const a = pos.get(hog.key), b = pos.get(starved.key);
-        const horiz = Math.abs(a.y - b.y) < 20;
-        const x1 = horiz ? (a.x < b.x ? a.x + a.w : a.x) : a.x + a.w / 2;
-        const y1 = horiz ? a.y + a.h / 2 : a.y + a.h;
-        const x2 = horiz ? (a.x < b.x ? b.x : b.x + b.w) : b.x + b.w / 2;
-        const y2 = horiz ? b.y + b.h / 2 : b.y;
-        svg.appendChild(el("line", {
-          x1, y1, x2, y2, stroke: "var(--crit)", "stroke-width": 2.4,
-          "stroke-dasharray": "6 4", "marker-end": "url(#hw-arr-crit)"
-        }));
-        drawCallout(svg, (x1 + x2) / 2, (y1 + y2) / 2, horiz ? -20 : 0,
-          "Preempts (" + hog.t.prio + hog.t.policy + " > " + starved.t.prio + starved.t.policy + ")",
-          "starved " + starved.t.ready_scans + " scans", true);
-      }
+    const hog = list.find(n => n.t.state === "RUNNING" && n.t.prio >= 50);
+    const starved = list.find(n => n.t.state === "READY" && (n.t.ready_scans || 0) >= 2);
+    if ((hasHog || (hog && starved)) && hog && starved && pos.has(hog.key) && pos.has(starved.key)) {
+      const a = pos.get(hog.key), b = pos.get(starved.key);
+      const horiz = Math.abs(a.y - b.y) < 20;
+      const x1 = horiz ? (a.x < b.x ? a.x + a.w : a.x) : a.x + a.w / 2;
+      const y1 = horiz ? a.y + a.h / 2 : a.y + a.h;
+      const x2 = horiz ? (a.x < b.x ? b.x : b.x + b.w) : b.x + b.w / 2;
+      const y2 = horiz ? b.y + b.h / 2 : b.y;
+      svg.appendChild(el("line", {
+        x1, y1, x2, y2, stroke: "var(--crit)", "stroke-width": 2.4,
+        "stroke-dasharray": "6 4", "marker-end": "url(#hw-arr-crit)"
+      }));
+      drawCallout(svg, (x1 + x2) / 2, (y1 + y2) / 2, horiz ? -20 : 0,
+        "preempts (prio " + hog.t.prio + " > " + starved.t.prio + ")",
+        "starved " + starved.t.ready_scans + " scans", true);
     }
   }
 
@@ -267,20 +265,24 @@
       if (node.ghost) rect.setAttribute("stroke-dasharray", "6 4");
       g.appendChild(rect);
 
-      // Thread name (sans 15px semibold)
-      g.appendChild(el("text", {
-        x: box.x + 14, y: box.y + 26, fill: "var(--text)",
-        "font-family": "var(--font-sans)", "font-size": 15, "font-weight": 600
-      }, trunc(t.thread || t.proc, 22)));
+      g.appendChild(el("title", null,
+        (t.proc || "") + ":" + (t.thread || "") + " (" + t.pid + ":" + t.tid + ") " +
+        t.prio + (t.policy || "") + " " + t.state));
 
-      // pid:tid (mono 12px muted)
+      // Thread name (sans 14.5px semibold)
+      g.appendChild(el("text", {
+        x: box.x + 12, y: box.y + 25, fill: "var(--text)",
+        "font-family": "var(--font-sans)", "font-size": 14.5, "font-weight": 600
+      }, trunc(t.thread || t.proc, 19)));
+
+      // pid:tid (mono 10.5px muted, safely clipped inside 196px box)
       const sub = node.ghost
         ? t.proc + " · " + t.pid + ":" + t.tid
         : t.proc + " · " + t.pid + ":" + t.tid + " · " + t.prio + (t.policy || "");
       g.appendChild(el("text", {
-        x: box.x + 14, y: box.y + 45, fill: "var(--muted)",
-        "font-family": "var(--font-mono)", "font-size": 11.5
-      }, trunc(sub, 28)));
+        x: box.x + 12, y: box.y + 43, fill: "var(--muted)",
+        "font-family": "var(--font-mono)", "font-size": 10.5
+      }, trunc(sub, 24)));
 
       // State chip pill
       const chip = chipMeta(t, crit, node.ghost);

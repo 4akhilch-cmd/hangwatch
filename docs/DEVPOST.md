@@ -58,7 +58,7 @@ For development and test targets (not production as is): `hangwatchd` is strictl
 ## What's next for Hangwatch
 - Run `hangwatchd` under a least-privilege QNX `secpol` security policy.
 - Detect condvar and `pthread_join` wait cycles.
-- Test and ship prebuilt images for Raspberry Pi 4/5 targets.
+- Run the `aarch64le` release on Raspberry Pi 4/5 hardware.
 
 ## Built with
 QNX SDP 8.0, qcc, mkqnximage, QEMU, C (QNX resource manager, procfs, slog2, tracelogger), Python, paramiko, pyelftools, Typer, Rich, Pyodide (WebAssembly), SARIF, MCP, GitHub Actions, Gemini API (optional).

@@ -75,14 +75,25 @@ Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` 
 
 - **Who uses it:** QNX application and middleware teams in automotive, medical, industrial and robotics who debug "it froze once in the field" reports, and CI owners who want hang regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence (it is not a certified tool).
 
-## Try it in 30 seconds (Quick start — 5 commands)
+## Try it in 30 seconds
+
+### No target (30 s)
 
 ```bash
-pip install git+https://github.com/4akhilch-cmd/hangwatch.git          # installs the hangwatch CLI + MCP server (Python 3.11+)
+git clone https://github.com/4akhilch-cmd/hangwatch && cd hangwatch && pip install .
+hangwatch dashboard --replay samples/live_session
+# -> Hangwatch dashboard (replay samples/live_session) listening at http://127.0.0.1:8765/
+hangwatch verify samples/incident_bugs samples/incident_fixed
+# -> PASS: all critical/high issues fixed and no new high+ regressions.
+```
+
+### With a QNX 8.0 target
+
+Download `hangwatchd` (`x86_64` or `aarch64le`) from [Release v1.0.0](https://github.com/4akhilch-cmd/hangwatch/releases/tag/v1.0.0), copy it to the target (`scp hangwatchd-x86_64 root@<target>:/tmp/hangwatchd && ssh root@<target> /tmp/hangwatchd &`), then run:
+
+```bash
 hangwatch doctor --host 192.168.122.50                                 # checks SSH, pidin, /dev/hangwatch, slog2info, and hogs -> OK
 hangwatch watch --host 192.168.122.50 --interval 1 --out incidents     # polls live and freezes a SHA-256 incident bundle on confirmed hangs
-hangwatch dashboard --replay samples/live_session                      # opens the live wait-for graph (stats_lock/cfg_lock) and timeline on :8765
-hangwatch verify samples/incident_bugs samples/incident_fixed          # diffs before vs after -> PASS (every critical/high finding fixed)
 ```
 
 Offline judge check (runs all gates + 4 verify pairs with no QNX target): `python scripts/judge.py`.
@@ -267,7 +278,7 @@ scripts/     judge.py (one-command check), sanitize_samples.py
 
 - Snapshot-based: detection time is bounded by the scan interval (1 s on target, 2 s from the host). Sub-millisecond timing problems need a kernel trace (`tracelogger` + System Profiler); Hangwatch starts `tracelogger` when a hang confirms so both tools complement each other.
 - Condvar waits and `pthread_join` chains are shown but not yet turned into cycle findings.
-- Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and a Raspberry Pi 4/5 target.
+- Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and run the `aarch64le` release on Raspberry Pi 4/5 hardware.
 
 ## Codelab
 
