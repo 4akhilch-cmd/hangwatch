@@ -11,7 +11,7 @@ VM_DIR="${1:-$HOME/qnxvm}"
 OUT="$HERE/build"
 CFLAGS=(-Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2)
 mkdir -p "$OUT"
-for prog in deadlock_demo hog_demo mutex_demo; do
+for prog in deadlock_demo hog_demo mutex_demo inversion_demo; do
     qcc "${CFLAGS[@]}" -o "$OUT/$prog" "$HERE/src/$prog.c" -lslog2
     qcc "${CFLAGS[@]}" -DHANGWATCH_FIXED -o "$OUT/${prog}_fixed" "$HERE/src/$prog.c" -lslog2
 done

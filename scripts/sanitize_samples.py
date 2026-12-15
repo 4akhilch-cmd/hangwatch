@@ -22,7 +22,7 @@ from pathlib import Path
 
 from hangwatch.parsers.pidin import parse_pidin
 
-ALLOWED_PROCS = frozenset({"deadlock_demo", "hog_demo", "mutex_demo", "hangwatchd"})
+ALLOWED_PROCS = frozenset({"deadlock_demo", "hog_demo", "mutex_demo", "inversion_demo", "hangwatchd"})
 ALLOWED_BUFSET_PREFIXES = ("lens_", "hangwatch")
 
 _HOGS_PID_RE = re.compile(r"^\s*(\d+)\s+(\S+)")

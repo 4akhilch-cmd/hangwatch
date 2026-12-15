@@ -4,6 +4,7 @@
 #   ./target/run_demo.sh [bugs|fixed|healthy] [sample_name] [target_ip]
 #   bugs     start the buggy demos + hangwatchd, wait, capture
 #   fixed    start the corrected demos (*_fixed) + hangwatchd, wait, capture
+#   inversion | inversion_fixed   priority-inversion scenario (bug / fix)
 #   healthy  stop every demo, capture a clean baseline
 # Captures N=3 snapshots 2 s apart (pidin_K.txt, hangwatch_K.json), then
 # hogs, slog2info (demo buffers only), pidin info and the image buildfiles.
