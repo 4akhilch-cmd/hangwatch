@@ -1,6 +1,6 @@
 # MCP Agent Loop: Diagnose, Locate, Patch, and Verify a QNX 8.0 Hang
 
-Any MCP-compatible coding agent (Claude Code, GitHub Copilot, Cursor, Gemini CLI) can attach to `hangwatch mcp` over stdio and run the full hang-debugging loop on a QNX 8.0 project. Rather than stopping at build commands, Hangwatch's MCP server explains live hangs with ELF-resolved mutex names, pinpoints the exact C source line via `lint`, and verifies the fix with `verify`.
+Any MCP-compatible coding agent (GitHub Copilot, Cursor, Gemini CLI, and others) can attach to `hangwatch mcp` over stdio and run the full hang-debugging loop on a QNX 8.0 project. Rather than stopping at build commands, Hangwatch's MCP server explains live hangs with ELF-resolved mutex names, pinpoints the exact C source line via `lint`, and verifies the fix with `verify`.
 
 ## Real Transcript (`python scripts/mcp_demo.py`)
 
