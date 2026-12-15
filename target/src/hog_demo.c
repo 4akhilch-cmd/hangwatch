@@ -28,11 +28,18 @@
 #define HOG_BUSY_NS    950000000LL
 #define HOG_IDLE_US    50000
 
-/* -DHANGWATCH_FIXED: the background job runs BELOW the control loop. */
+/* -DHANGWATCH_FIXED applies Hangwatch's fix plan: the background job runs BELOW
+ * the control loop, on the other CPU, and compresses in batches with a pause. */
 #ifdef HANGWATCH_FIXED
 #define HOG_PRIO       5
+#define HOG_CPU_MASK   0x1u
+#define HOG_BATCH_NS   300000000LL
+#define HOG_PAUSE_US   700000
 #else
 #define HOG_PRIO       60
+#define HOG_CPU_MASK   CPU1_MASK
+#define HOG_BATCH_NS   HOG_BUSY_NS
+#define HOG_PAUSE_US   HOG_IDLE_US
 #endif
 
 static slog2_buffer_t log_buf;
@@ -59,9 +66,9 @@ static int64_t now_ns(void)
     return (int64_t)ts.tv_sec * 1000000000LL + ts.tv_nsec;
 }
 
-static void pin_to_cpu1(void)
+static void pin_to(unsigned mask)
 {
-    if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)CPU1_MASK) == -1) {
+    if (ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)mask) == -1) {
         slog2f(log_buf, 0, SLOG2_WARNING, "runmask failed: %s", strerror(errno));
     }
 }
@@ -69,7 +76,7 @@ static void pin_to_cpu1(void)
 static void *sensor_loop(void *arg)
 {
     (void)arg;
-    pin_to_cpu1();
+    pin_to(CPU1_MASK);
     int64_t next = now_ns() + PERIOD_NS;
     int64_t last_report = now_ns();
     unsigned misses = 0;
@@ -101,16 +108,16 @@ static void *sensor_loop(void *arg)
 static void *telemetry_compress(void *arg)
 {
     (void)arg;
-    pin_to_cpu1();
+    pin_to(HOG_CPU_MASK);
     sleep((unsigned)hog_delay_s);
-    slog2f(log_buf, 0, SLOG2_WARNING, "telemetry_compress started at FIFO prio %d on CPU 1", HOG_PRIO);
+    slog2f(log_buf, 0, SLOG2_WARNING, "telemetry_compress started at FIFO prio %d, runmask %#x", HOG_PRIO, HOG_CPU_MASK);
     volatile uint64_t acc = 0;
     for (;;) {
-        int64_t until = now_ns() + HOG_BUSY_NS;
+        int64_t until = now_ns() + HOG_BATCH_NS;
         while (now_ns() < until) {
             acc = acc * 6364136223846793005ULL + 1442695040888963407ULL; /* "compression" */
         }
-        usleep(HOG_IDLE_US);
+        usleep(HOG_PAUSE_US);
     }
     return NULL;
 }

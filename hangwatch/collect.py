@@ -109,12 +109,28 @@ def _load_thread_snapshots(folder: Path) -> list[list[Thread]]:
     return [single] if single else []
 
 
+def _overlay(base: list[Thread], daemon: list[Thread]) -> list[Thread]:
+    """Replace pidin rows with the richer daemon rows (mutex owner, exact blocking) by pid/tid."""
+    by_key = {(t.pid, t.tid): t for t in daemon}
+    merged = [by_key.pop((t.pid, t.tid), t) for t in base]
+    return merged + list(by_key.values())
+
+
+def _merge_frames(pidin: list[list[Thread]], daemon: list[list[Thread]]) -> list[list[Thread]]:
+    """Daemon JSON lists only blocked/starved threads, so lay it over the full pidin table."""
+    if not daemon:
+        return pidin
+    if not pidin:
+        return daemon
+    return [_overlay(frame, daemon[min(i, len(daemon) - 1)]) for i, frame in enumerate(pidin)]
+
+
 def load_snapshot(folder: Path) -> Snapshot:
     """Load and parse a QNX diagnostic capture folder into a :class:`Snapshot`."""
     info_text = _read_optional(folder / "pidin_info.txt")
     info = parse_pidin_info(info_text) if info_text else SystemInfo()
     daemon_frames, daemon_cycles, daemon_ncpus = _load_daemon_snapshots(folder)
-    thread_snapshots = daemon_frames if daemon_frames else _load_thread_snapshots(folder)
+    thread_snapshots = _merge_frames(_load_thread_snapshots(folder), daemon_frames)
     threads = thread_snapshots[-1] if thread_snapshots else []
     cpu, hogs_ncpus = parse_hogs(
         _read_optional(folder / "hogs.txt"),

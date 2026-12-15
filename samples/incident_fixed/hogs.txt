@@ -1,85 +1,25 @@
       PID           NAME  MSEC PIDS  SYS       MEMORY
-    16387       slogger2     1   0%   0%    696k   0%
-    28676     pci-server     1   0%   0%   1920k   0%
-    49157   devc-ser8250     1   0%   0%    684k   0%
-    61446        fsevmgr     1   0%   0%    800k   0%
-    57351            ksh     1   0%   0%    680k   0%
-    65544      devb-eide     1   0%   0%   3920k   0%
-   131081         random     1   0%   0%   2212k   0%
-   143370           pipe     1   0%   0%    988k   0%
-   155659       devc-pty     1   0%   0%    684k   0%
-   159756         dumper     1   0%   0%    444k   0%
    925710  /system/bin/f     1   0%   0%    876k   0%
    925711  /system/bin/f     1   0%   0%    876k   0%
-   274448          qconn     1   0%   0%   1008k   0%
-   270353  /system/bin/s     1   0%   0%   1520k   0%
-   278546         mqueue     1   0%   0%    204k   0%
-  1167382  /system/bin/s     1   0%   0%   1588k   0%
-  1179671  /system/bin/s     1   0%   0%   1848k   0%
-  1179672             sh     1   0%   0%    680k   0%
-  1183769           hogs     1   0%   0%    668k   0%
    925715  /system/bin/f     2   0%   0%   1132k   0%
-   303124     io-usb-otg     2   0%   0%   1736k   0%
    421890  /system/bin/h     4   0%   0%   2420k   0%
-   163853        io-sock    10   0%   0%  25596k   2%
-        1  procnto-smp-i   124   3%   6%     N/A  N/A
-   925717  /system/bin/f  1834  45%  91%   1132k   0%
-        0         [idle]  1952  48%  97%      0k   0%
-        1         [idle]    81   2%   4%      0k   0%
+   925717  /system/bin/f   597  14%  29%   1132k   0%
+        0         [idle]  1397  34%  69%      0k   0%
+        1         [idle]  1911  47%  95%      0k   0%
 
-    16387       slogger2     1   0%   0%    696k   0%
-    28676     pci-server     1   0%   0%   1920k   0%
-    49157   devc-ser8250     1   0%   0%    684k   0%
-    61446        fsevmgr     1   0%   0%    800k   0%
-    57351            ksh     1   0%   0%    680k   0%
-    65544      devb-eide     1   0%   0%   3920k   0%
-   131081         random     1   0%   0%   2212k   0%
-   143370           pipe     1   0%   0%    988k   0%
-   155659       devc-pty     1   0%   0%    684k   0%
-   159756         dumper     1   0%   0%    444k   0%
    925710  /system/bin/f     1   0%   0%    876k   0%
    925711  /system/bin/f     1   0%   0%    876k   0%
-   274448          qconn     1   0%   0%   1008k   0%
-   270353  /system/bin/s     1   0%   0%   1520k   0%
-   278546         mqueue     1   0%   0%    204k   0%
-   925715  /system/bin/f     1   0%   0%   1132k   0%
-  1167382  /system/bin/s     1   0%   0%   1588k   0%
-  1179671  /system/bin/s     1   0%   0%   1848k   0%
-  1179672             sh     1   0%   0%    680k   0%
-  1183769           hogs     1   0%   0%    668k   0%
-   303124     io-usb-otg     2   0%   0%   1736k   0%
+   925715  /system/bin/f     2   0%   0%   1132k   0%
    421890  /system/bin/h     4   0%   0%   2420k   0%
-   163853        io-sock     8   0%   0%  25596k   2%
-        1  procnto-smp-i    91   2%   4%     N/A  N/A
-   925717  /system/bin/f  1856  46%  92%   1132k   0%
-        0         [idle]  1971  49%  98%      0k   0%
-        1         [idle]    87   2%   4%      0k   0%
+   925717  /system/bin/f   592  14%  29%   1132k   0%
+        0         [idle]  1396  34%  69%      0k   0%
+        1         [idle]  1909  47%  95%      0k   0%
 
-    16387       slogger2     1   0%   0%    696k   0%
-    28676     pci-server     1   0%   0%   1920k   0%
-    49157   devc-ser8250     1   0%   0%    684k   0%
-    61446        fsevmgr     1   0%   0%    800k   0%
-    57351            ksh     1   0%   0%    680k   0%
-   131081         random     1   0%   0%   2212k   0%
-   143370           pipe     1   0%   0%    988k   0%
-   155659       devc-pty     1   0%   0%    684k   0%
-   159756         dumper     1   0%   0%    444k   0%
    925710  /system/bin/f     1   0%   0%    876k   0%
    925711  /system/bin/f     1   0%   0%    876k   0%
-   274448          qconn     1   0%   0%   1008k   0%
-   270353  /system/bin/s     1   0%   0%   1520k   0%
-   278546         mqueue     1   0%   0%    204k   0%
-   925715  /system/bin/f     1   0%   0%   1132k   0%
-   303124     io-usb-otg     1   0%   0%   1736k   0%
-  1167382  /system/bin/s     1   0%   0%   1588k   0%
-  1179671  /system/bin/s     1   0%   0%   1848k   0%
-  1179672             sh     1   0%   0%    680k   0%
-  1183769           hogs     1   0%   0%    668k   0%
+   925715  /system/bin/f     2   0%   0%   1132k   0%
    421890  /system/bin/h     3   0%   0%   2420k   0%
-    65544      devb-eide     3   0%   0%   3916k   0%
-   163853        io-sock     8   0%   0%  25596k   2%
-        1  procnto-smp-i    91   2%   4%     N/A  N/A
-   925717  /system/bin/f  1843  45%  92%   1132k   0%
-        0         [idle]  1971  49%  98%      0k   0%
-        1         [idle]    98   2%   4%      0k   0%
+   925717  /system/bin/f   595  14%  29%   1132k   0%
+        0         [idle]  1384  34%  69%      0k   0%
+        1         [idle]  1904  47%  95%      0k   0%
 

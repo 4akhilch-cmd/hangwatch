@@ -1,4 +1,4 @@
-"""Parser for on-target ``hangwatchd`` JSON snapshots (``/dev/hangwatch/snapshot``)."""
+"""Parser for on-target ``hangwatchd`` JSON snapshots (``cat /dev/hangwatch``)."""
 
 from __future__ import annotations
 

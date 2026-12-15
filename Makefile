@@ -11,12 +11,12 @@ judge:
 	$(VENV)/bin/mypy --strict hangwatch
 	$(VENV)/bin/pytest --cov=hangwatch --cov-fail-under=90
 	mkdir -p reports
-	$(VENV)/bin/hangwatch analyze samples/demo_live \
-		--binary samples/demo_live/bin/hog_demo \
-		--binary samples/demo_live/bin/deadlock_demo \
+	$(VENV)/bin/hangwatch analyze samples/incident_bugs \
+		--binary samples/incident_bugs/bin/hangwatchd \
+		--binary samples/incident_bugs/bin/mutex_demo \
 		--html reports/demo.html --offline ; test $$? -eq 2
-	$(VENV)/bin/hangwatch analyze samples/healthy --offline
-	$(VENV)/bin/hangwatch verify samples/demo_live samples/healthy --html reports/verify.html
+	$(VENV)/bin/hangwatch analyze samples/incident_fixed --offline
+	$(VENV)/bin/hangwatch verify samples/incident_bugs samples/incident_fixed --html reports/verify.html
 	@echo "========================================"
 	@echo "HANGWATCH JUDGE CHECK: PASS"
 	@echo "Reports written to reports/demo.html and reports/verify.html"

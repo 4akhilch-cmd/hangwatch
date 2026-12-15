@@ -20,7 +20,7 @@ from hangwatch.parsers.pidin import parse_pidin
 from hangwatch.report import ReportOptions, render_html_report
 from hangwatch.rules import run_all
 
-_DAEMON_CMD = "cat /dev/hangwatch/snapshot 2>/dev/null || true"
+_DAEMON_CMD = "cat /dev/hangwatch 2>/dev/null || true"
 
 
 @dataclass(frozen=True)

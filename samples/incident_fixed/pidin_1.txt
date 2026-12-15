@@ -7,10 +7,10 @@
        1   6 /proc/boot/procnto-smp-instr clock_cpu_1          254i INTR                                       
        1   7 /proc/boot/procnto-smp-instr sched_sporadic         1f NANOSLEEP                                  
        1   8 /proc/boot/procnto-smp-instr proc_pool_manager     10r ???                                        
-       1   9 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
+       1   9 /proc/boot/procnto-smp-instr proc_pool_thread      10r RUNNING                                    
        1  10 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
        1  11 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
-       1  12 /proc/boot/procnto-smp-instr proc_pool_thread      10r RUNNING                                    
+       1  12 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
        1  13 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
        1  14 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
        1  15 /proc/boot/procnto-smp-instr proc_pool_thread      10r RECEIVE        1                           
@@ -19,8 +19,8 @@
    16387   1 proc/boot/slogger2           1                     10r RECEIVE        1                           
    28676   1 proc/boot/pci-server         1                     10r RECEIVE        1                           
    28676   2 proc/boot/pci-server         2                     10r RECEIVE        1                           
-   28676   3 proc/boot/pci-server         3                     10r RECEIVE        1                           
-   28676   4 proc/boot/pci-server         4                     21r RECEIVE        1                           
+   28676   3 proc/boot/pci-server         3                     21r RECEIVE        1                           
+   28676   4 proc/boot/pci-server         4                     10r RECEIVE        1                           
    49157   1 proc/boot/devc-ser8250       1                     10r RECEIVE        1                           
    49157   2 proc/boot/devc-ser8250       2                    254i INTR                                       
    49157   3 proc/boot/devc-ser8250       3                    254i INTR                                       
@@ -53,33 +53,33 @@
   143370   2 system/bin/pipe              2                     10r RECEIVE        1                           
   143370   3 system/bin/pipe              3                     10r RECEIVE        1                           
   143370   4 system/bin/pipe              4                     10r RECEIVE        1                           
-  143370   5 system/bin/pipe              5                     10r RECEIVE        1                           
+  143370   6 system/bin/pipe              6                     10r RECEIVE        1                           
   155659   1 system/bin/devc-pty          1                     10r RECEIVE        1                           
   159756   1 system/bin/dumper            1                     10r RECEIVE        1                           
   159756   2 system/bin/dumper            2                     10r RECEIVE        2                           
   163853   1 system/bin/io-sock           io-sock main          21r SIGWAITINFO                                
   163853   2 system/bin/io-sock           qnx_kthread_context   21r SIGWAITINFO                                
-  163853   3 system/bin/io-sock           softirq_0             21r SEM            431544b1d8                  
-  163853   4 system/bin/io-sock           softirq_1             21r SEM            431544b0d8                  
-  163853   5 system/bin/io-sock           in6m_free taskq       21r SEM            431544aed8                  
-  163853   6 system/bin/io-sock           inm_free taskq        21r SEM            431544add8                  
-  163853   7 system/bin/io-sock           kqueue_ctx taskq      21r SEM            431544acd8                  
-  163853   8 system/bin/io-sock           jail_remove taskq     21r SEM            431544abd8                  
-  163853   9 system/bin/io-sock           bus taskq             21r SEM            431544aad8                  
-  163853  10 system/bin/io-sock           fast_taskqueue        21r SEM            431544a9d8                  
-  163853  11 system/bin/io-sock           thread taskq          21r SEM            431544a8d8                  
+  163853   3 system/bin/io-sock           softirq_0             21r SEM            21f206f1d8                  
+  163853   4 system/bin/io-sock           softirq_1             21r SEM            21f206f0d8                  
+  163853   5 system/bin/io-sock           in6m_free taskq       21r SEM            21f206eed8                  
+  163853   6 system/bin/io-sock           inm_free taskq        21r SEM            21f206edd8                  
+  163853   7 system/bin/io-sock           kqueue_ctx taskq      21r SEM            21f206ecd8                  
+  163853   8 system/bin/io-sock           jail_remove taskq     21r SEM            21f206ebd8                  
+  163853   9 system/bin/io-sock           bus taskq             21r SEM            21f206ead8                  
+  163853  10 system/bin/io-sock           fast_taskqueue        21r SEM            21f206e9d8                  
+  163853  11 system/bin/io-sock           thread taskq          21r SEM            21f206e8d8                  
   163853  12 system/bin/io-sock           Giant taskq           21r RECEIVE        3                           
   163853  13 system/bin/io-sock           task queue            21r RECEIVE        4                           
   163853  14 system/bin/io-sock           netisr 0              21r RECEIVE        5                           
-  163853  15 system/bin/io-sock           clock (0)             21r RECEIVE        6                           
-  163853  16 system/bin/io-sock           clock (1)             21r RECEIVE        7                           
-  163853  17 system/bin/io-sock           epair_task            21r SEM            43154498d8                  
-  163853  18 system/bin/io-sock           ip_mroute_tskq task   21r SEM            4315448ad8                  
-  163853  19 system/bin/io-sock           sctp_iterator         21r CONDVAR        (0x43154532cc)              
-  163853  20 system/bin/io-sock           pf purge              21r CONDVAR        (0x431545334c)              
+  163853  15 system/bin/io-sock           clock (0)             21r RECEIVE        7                           
+  163853  16 system/bin/io-sock           clock (1)             21r RECEIVE        6                           
+  163853  17 system/bin/io-sock           epair_task            21r SEM            21f209cad8                  
+  163853  18 system/bin/io-sock           ip_mroute_tskq task   21r SEM            21f209bcd8                  
+  163853  19 system/bin/io-sock           sctp_iterator         21r CONDVAR        (0x21f20cfd4c)              
+  163853  20 system/bin/io-sock           pf purge              21r CONDVAR        (0x21f20cfdcc)              
   163853  21 system/bin/io-sock           pf send               21r RECEIVE        8                           
   163853  22 system/bin/io-sock           pfsync                21r RECEIVE        9                           
-  163853  23 system/bin/io-sock           uma                   21r CONDVAR        (0x43152ddc4c)              
+  163853  23 system/bin/io-sock           uma                   21r CONDVAR        (0x21f1f12a4c)              
   163853  24 system/bin/io-sock           proc death listener   21r RECEIVE        10                          
   163853  25 system/bin/io-sock           resmgr chan 2         21r RECEIVE        2                           
   163853  26 system/bin/io-sock           resmgr chan 1         21r RECEIVE        1                           
@@ -87,28 +87,28 @@
   163853  28 system/bin/io-sock           resmgr chan 2         21r RECEIVE        2                           
   163853  29 system/bin/io-sock           unblock chan 2        21r RECEIVE        2                           
   163853  30 system/bin/io-sock           resmgr chan 1         21r RECEIVE        1                           
-  163853  31 system/bin/io-sock           if_io_tqg_0           21r SEM            431544bdd8                  
-  163853  32 system/bin/io-sock           if_io_tqg_1           21r SEM            43154484d8                  
-  163853  33 system/bin/io-sock           if_config_tqg_0       21r SEM            43154483d8                  
-  163853  34 system/bin/io-sock           iousb_poll_tq         21r SEM            4315447ed8                  
+  163853  31 system/bin/io-sock           if_io_tqg_0           21r SEM            21f209b6d8                  
+  163853  32 system/bin/io-sock           if_io_tqg_1           21r SEM            21f209b5d8                  
+  163853  33 system/bin/io-sock           if_config_tqg_0       21r SEM            21f209b4d8                  
+  163853  34 system/bin/io-sock           iousb_poll_tq         21r SEM            21f209b0d8                  
   163853  35 system/bin/io-sock           virtio_pci0 irq 256   21r INTR                                       
   163853  36 system/bin/io-sock           virtio_pci0 irq 257   21r INTR                                       
   163853  37 system/bin/io-sock           virtio_pci0 irq 258   21r INTR                                       
-  163853  38 system/bin/io-sock           vtnet0 rxq 0          21r SEM            43154478d8                  
-  163853  39 system/bin/io-sock           vtnet0 txq 0          21r SEM            43154477d8                  
+  163853  38 system/bin/io-sock           vtnet0 rxq 0          21r SEM            21f209a9d8                  
+  163853  39 system/bin/io-sock           vtnet0 txq 0          21r SEM            21f209a8d8                  
   163853  40 system/bin/io-sock           resmgr chan 2         21r RECEIVE        2                           
   270353   1 system/bin/sshd              1                     10r SIGWAITINFO                                
   274448   1 system/bin/qconn             1                     10r SIGWAITINFO                                
   274448   2 system/bin/qconn             2                     10r RECEIVE        1                           
   278546   1 system/bin/mqueue            1                     10r RECEIVE        1                           
   303124   1 system/bin/io-usb-otg        signal_handler        10r SIGWAITINFO                                
-  303124   2 system/bin/io-usb-otg        usbmgr 0              10r CONDVAR        (0x1aba9a08e0)              
-  303124   3 system/bin/io-usb-otg        hub 1                 10r CONDVAR        (0x1aba9a1400)              
-  303124   4 system/bin/io-usb-otg        enumerator 2          10r CONDVAR        (0x1aba9a1f20)              
+  303124   2 system/bin/io-usb-otg        usbmgr 0              10r CONDVAR        (0x32118ec8e0)              
+  303124   3 system/bin/io-usb-otg        hub 1                 10r CONDVAR        (0x32118ed400)              
+  303124   4 system/bin/io-usb-otg        enumerator 2          10r CONDVAR        (0x32118edf20)              
   303124   5 system/bin/io-usb-otg        usbdi_resmgr          21r RECEIVE        1                           
   303124   6 system/bin/io-usb-otg        usbdi_resmgr          10r RECEIVE        2                           
   303124   7 system/bin/io-usb-otg        usbdi_resmgr          21r RECEIVE        1                           
-  303124   8 system/bin/io-usb-otg        usbdi_resmgr          21r RECEIVE        1                           
+  303124   9 system/bin/io-usb-otg        usbdi_resmgr          21r RECEIVE        1                           
   421890   1 system/bin/hangwatchd        hw_resmgr             10r RECEIVE        1                           
   421890   2 system/bin/hangwatchd        hw_scanner            10r NANOSLEEP                                  
   925710   1 stem/bin/fixed/deadlock_demo ipc_main              10r NANOSLEEP                                  
@@ -116,8 +116,8 @@
   925711   1 stem/bin/fixed/deadlock_demo ipc_main              10r NANOSLEEP                                  
   925711   2 stem/bin/fixed/deadlock_demo ipc_server            10r RECEIVE        1                           
   925715   1 system/bin/fixed/mutex_demo  mutex_main            10r NANOSLEEP                                  
-  925715   2 system/bin/fixed/mutex_demo  config_writer         10r NANOSLEEP                                  
-  925715   3 system/bin/fixed/mutex_demo  stats_reporter        10r MUTEX          (0x37bde21010) 925715-02 #0 
+  925715   2 system/bin/fixed/mutex_demo  config_writer         10r MUTEX          (0x4d99c43010) 925715-03 #0 
+  925715   3 system/bin/fixed/mutex_demo  stats_reporter        10r NANOSLEEP                                  
   925717   1 system/bin/fixed/hog_demo    hog_main              10r JOIN           2                           
   925717   2 system/bin/fixed/hog_demo    sensor_loop           10r NANOSLEEP                                  
   925717   3 system/bin/fixed/hog_demo    telemetry_compress     5f RUNNING                                    

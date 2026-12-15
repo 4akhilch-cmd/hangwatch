@@ -79,7 +79,9 @@ def sanitize_slog2(slog_path: Path) -> int:
 
 def sanitize_folder(folder: Path) -> tuple[int, int]:
     """Sanitize ``hogs.txt`` and ``slog2info.txt`` in ``folder``."""
-    allowed_pids = _allowed_pids_from_pidin(folder / "pidin.txt")
+    allowed_pids: set[int] = set()
+    for pidin_path in sorted(folder.glob("pidin*.txt")):
+        allowed_pids |= _allowed_pids_from_pidin(pidin_path)
     hogs_kept = sanitize_hogs(folder / "hogs.txt", allowed_pids)
     slog_kept = sanitize_slog2(folder / "slog2info.txt")
     return hogs_kept, slog_kept

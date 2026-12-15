@@ -1,6 +1,7 @@
-{"hangwatchd": 1, "uptime_ms": 57180, "ncpus": 2, "nthreads": 122,
+{"hangwatchd": 1, "uptime_ms": 53923, "ncpus": 2, "nthreads": 122,
 "threads": [
   {"pid": 421890, "tid": 2, "proc": "hangwatchd", "thread": "hw_scanner", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 1, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 0, "ready_scans": 0},
-  {"pid": 57351, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 49157, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 55850, "ready_scans": 0},
-  {"pid": 925717, "tid": 1, "proc": "hog_demo", "thread": "hog_main", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 16930, "ready_scans": 0}],
+  {"pid": 57351, "tid": 1, "proc": "ksh", "thread": "", "prio": 10, "policy": "r", "state": "REPLY", "blocked_pid": 49157, "blocked_tid": 0, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 52611, "ready_scans": 0},
+  {"pid": 925715, "tid": 2, "proc": "mutex_demo", "thread": "config_writer", "prio": 10, "policy": "r", "state": "MUTEX", "blocked_pid": 0, "blocked_tid": 3, "mutex_owner_tid": 3, "sync": "0x4d99c43010", "blocked_ms": 26, "ready_scans": 0},
+  {"pid": 925717, "tid": 1, "proc": "hog_demo", "thread": "hog_main", "prio": 10, "policy": "r", "state": "JOIN", "blocked_pid": 0, "blocked_tid": 2, "mutex_owner_tid": 0, "sync": "0", "blocked_ms": 17215, "ready_scans": 0}],
 "cycles": []}

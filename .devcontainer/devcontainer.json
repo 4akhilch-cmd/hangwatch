@@ -1,7 +1,7 @@
 {
   "name": "Hangwatch (QNX 8.0 Diagnostic Analyzer)",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
-  "postCreateCommand": "pip install -e .[dev] && (hangwatch analyze samples/demo_live --binary samples/demo_live/bin/hog_demo --binary samples/demo_live/bin/deadlock_demo --offline --html docs/index.html || true)",
+  "postCreateCommand": "pip install -e .[dev] && (hangwatch analyze samples/incident_bugs --offline --html reports/demo.html && hangwatch verify samples/incident_bugs samples/incident_fixed --html reports/verify.html || true)",
   "customizations": {
     "vscode": {
       "extensions": [

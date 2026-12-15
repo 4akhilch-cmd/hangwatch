@@ -44,24 +44,24 @@ def main() -> int:
         [
             hangwatch_bin,
             "analyze",
-            "samples/demo_live",
+            "samples/incident_bugs",
             "--binary",
-            "samples/demo_live/bin/hog_demo",
+            "samples/incident_bugs/bin/hangwatchd",
             "--binary",
-            "samples/demo_live/bin/deadlock_demo",
+            "samples/incident_bugs/bin/mutex_demo",
             "--html",
             "reports/demo.html",
             "--offline",
         ],
         expected_codes={CRITICAL_EXIT},
     )
-    _run([hangwatch_bin, "analyze", "samples/healthy", "--offline"], expected_codes={0})
+    _run([hangwatch_bin, "analyze", "samples/incident_fixed", "--offline"], expected_codes={0})
     _run(
         [
             hangwatch_bin,
             "verify",
-            "samples/demo_live",
-            "samples/healthy",
+            "samples/incident_bugs",
+            "samples/incident_fixed",
             "--html",
             "reports/verify.html",
         ],
