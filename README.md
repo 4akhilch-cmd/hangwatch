@@ -78,6 +78,23 @@ Measured on our own demo programs on a 2-vCPU QNX 8.0 QEMU target (from `slog2` 
 
 - **Who uses it:** QNX application and middleware teams in automotive, medical, industrial and robotics who debug "it froze once in the field" reports, and CI owners who want hang regressions to fail a build. Safety processes such as ISO 26262 and IEC 62304 expect evidence that a defect was fixed and verified; Hangwatch produces that kind of before/after evidence (it is not a certified tool).
 
+## Cost to adopt
+
+| What a team pays | Measured |
+|---|---|
+| CPU on the target | **0.2-0.4 % of one core** on QNX 8.0 x86_64 scanning ~127 threads every second (4-8 ms per 2 s `hogs` sample); 3-4 % on fully emulated aarch64le ([`docs/evidence/OVERHEAD.md`](docs/evidence/OVERHEAD.md)) |
+| Memory and size | 2868 KB resident, a 29 KB binary (`qcc -O2`) |
+| Integration | One line in the image buildfile, started from a startup script; no kernel patches, no instrumented kernel; unused abilities dropped with `procmgr_ability()` |
+| CI | `hangwatch check` / `hangwatch verify` exit codes, SARIF 2.1.0, and a reusable GitHub Action ([`action.yml`](action.yml)) |
+
+## What is new here
+
+1. **One loop from source line to verified fix.** `hangwatch lint` flags the lock-order inversion at `mutex_demo.c:67`, `hangwatchd` confirms that same hang live on the target, and `hangwatch verify` shows it gone in the fixed build, all linked by source line in one report (`PREDICTED by lint at mutex_demo.c:67 -> CONFIRMED live by hangwatchd -> FIXED`).
+2. **Lock names, not addresses.** The owner of a contended mutex is read from the blocked process's own memory (`sync_t.__owner` via `/proc/<pid>/as`), and the address is mapped through `/proc/<pid>/pmap` to an ELF symbol, so the report says `stats_lock` held by `stats_reporter` instead of `0x362c41c008`. The name is resolved per binary: `stats_lock` sits at `+0x2008` on x86_64 and `+0x2010` on aarch64le.
+3. **Confirmed, not guessed.** `hangwatchd` reports a cycle only after 3 consecutive scans, and owners it confirmed override `pidin`'s one-thread-at-a-time reads; that took false alarms from 2 in our first matrix to 0 in 55 runs.
+4. **Works for QNX's own services.** Stopping QNX's `devc-ser8250` driver is caught as a hostage server holding the shell, with no change to that driver.
+5. **AI that works from measured state.** A 6-tool MCP server lets a coding agent analyze a capture, get the source line from `lint`, and run `verify` ([`docs/AGENT_DEMO.md`](docs/AGENT_DEMO.md)); `hangwatch explain` can add an LLM write-up grounded in the finding's evidence lines (Gemini, any OpenAI-compatible endpoint including a local model, or offline templates).
+
 ## Try it in 30 seconds
 
 ### No target (30 s)
