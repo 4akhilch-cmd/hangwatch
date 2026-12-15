@@ -1,146 +1,194 @@
-# QNX Lens
+# Hangwatch
 
-**Point it at a QNX 8.0 target and it tells you, in plain English, which threads are deadlocked or starved, who is hogging the CPU, and the exact fix.**
+**Catches QNX 8.0 hangs live, explains them, and proves the fix on the real target.**
 
-QNX Lens is a host-side diagnostics tool for QNX 8.0 developers. It collects `pidin`, `hogs`, `slog2info` and your image buildfiles from a running target over SSH (or reads saved captures), parses them, runs QNX-aware rule checks, and produces a terminal report and a single-file HTML dashboard. An optional LLM writes a root-cause summary; without an API key it still gives a complete report.
+[![CI](https://github.com/4akhilch-cmd/hangwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/4akhilch-cmd/hangwatch/actions/workflows/ci.yml)
+[![Live report](https://img.shields.io/badge/live%20report-GitHub%20Pages-2ea44f)](https://4akhilch-cmd.github.io/hangwatch/)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4akhilch-cmd/hangwatch)
+![QNX 8.0](https://img.shields.io/badge/QNX-SDP%208.0-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+On a real-time system the worst bugs don't crash. Two services `MsgSend()` to each other and wait forever. Two threads take the same two mutexes in opposite order. A high-priority job quietly starves a 10 ms control loop. The system looks alive; nothing moves.
+
+Hangwatch has two halves:
+
+- **`hangwatchd`**, a QNX resource manager that runs **on the target**. Once a second it reads every thread's state through procfs (`devctl(DCMD_PROC_TIDSTATUS)`), reads the **owner of every contended pthread mutex from the blocked process's memory**, builds the IPC and mutex wait-for graphs and finds cycles. A cycle that persists for 3 scans is a confirmed hang: logged to `slog2`, and served as JSON at `/dev/hangwatch`.
+- **`hangwatch`**, a host CLI. It watches a target over SSH, freezes a tamper-evident incident bundle the moment a hang persists, explains it (rules + optional LLM), and **verifies the fix** by comparing a capture of the fixed build against the incident: critical to clean, or the CI gate fails.
 
 | | |
 |---|---|
-| QNX version | **QNX SDP 8.0** (QNX OS 8.0.0, non-commercial licence via QNX Everywhere) |
-| Target | **QEMU x86_64** virtual machine built with `mkqnximage` (2 vCPUs, 1 GB, KVM) |
-| Toolchain | **`qcc` from SDP 8.0** (`-Vgcc_ntox86_64`), `mkqnximage`, QNX Software Center 2.0.4 |
-| Host OS tested | Windows 11 + **WSL2 Ubuntu 24.04** (QEMU 8.2.2, KVM); the Python tool also runs on native Windows |
+| QNX version | **QNX SDP 8.0** (QNX OS 8.0.0, free non-commercial licence via QNX Everywhere) |
+| Target | **QEMU x86_64** built with `mkqnximage` (2 vCPUs, 1 GB, KVM) |
+| Toolchain | **`qcc` from SDP 8.0** (`-Vgcc_ntox86_64 -Werror`), `mkqnximage`, QNX Software Center 2.0.4 |
+| Host tested | Windows 11 + **WSL2 Ubuntu 24.04** (QEMU 8.2.2, KVM); the Python CLI also runs on native Windows/macOS/Linux |
 | Licence | MIT |
 
-![QNX Lens HTML report](docs/img/report.png)
+![Hangwatch report of a real QNX 8.0 incident](docs/img/report.png)
 
-## Why
+## Try it in 30 seconds (no QNX needed)
 
-On a real-time system the scariest bugs are not crashes. They are threads that silently stop making progress: two services that `MsgSend()` to each other and wait forever, or a high-priority thread that starves a control loop so it misses every deadline. QNX already exposes everything you need to see this (`pidin` states and blocked-on pids, `hogs`, `slog2`), but reading it under pressure takes expertise. QNX Lens does that reading for you, in seconds, and shows the evidence.
+The repo ships **real captures from QNX 8.0** (the incident and the fixed build), so every command below runs offline:
 
-**First responder, not a trace lab.** Kernel-trace tools (tracelogger + Momentics System Profiler) give the deepest view, but they need an instrumented kernel, a capture plan and an expert. QNX Lens needs only what every QNX 8.0 image already has (`pidin`, `hogs`, `slog2info`) plus SSH, so it works on a test rig or a field unit in the first minute of an incident, and tells you whether a trace is even needed.
+```bash
+python scripts/judge.py          # or: make judge   (venv, 4 quality gates, analyze, verify -> PASS)
+```
+
+Or step by step:
+
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -e .
+hangwatch analyze samples/incident_bugs --offline --html reports/incident.html
+hangwatch verify  samples/incident_bugs samples/incident_fixed --html reports/verify.html
+```
+
+No install at all: open the **[live report](https://4akhilch-cmd.github.io/hangwatch/)** and the **[fix verification](https://4akhilch-cmd.github.io/hangwatch/verify.html)**, or click **Open in Codespaces** (the reports are generated on start).
+
+## What a real incident looks like
+
+Captured from QNX 8.0 in QEMU with `target/run_demo.sh bugs` ([`samples/incident_bugs`](samples/incident_bugs)):
+
+| Finding | Severity | Evidence | Confirmed by |
+|---|---|---|---|
+| IPC deadlock `deadlock_demo` <-> `deadlock_demo` | critical | both `ipc_main` threads `SEND`-blocked on each other | `hangwatchd`: 18 consecutive scans, 3/3 snapshots |
+| Mutex deadlock `config_writer` <-> `stats_reporter` | critical | both `MUTEX`-blocked; owner of each mutex read from the process: the other thread | `hangwatchd`: 19 consecutive scans |
+| Starvation of `sensor_loop` (RR 10) by `telemetry_compress` (FIFO 60) | high | `sensor_loop` `READY` with no CPU progress across scans while the hog is `RUNNING`; deadline-miss lines in `slog2` | `hangwatchd` `ready_scans` + `pidin` |
+
+Then `target/run_demo.sh fixed` runs the corrected builds (same program names, from `/system/bin/fixed/`), and:
+
+```
+$ hangwatch verify samples/incident_bugs samples/incident_fixed
+PASS: all critical/high issues fixed and no new high+ regressions.
+FIXED  CRITICAL  deadlock        deadlock_demo
+FIXED  CRITICAL  mutex_deadlock  mutex_demo
+FIXED  HIGH      starvation      hog_demo
+FIXED  MEDIUM    cpu_hog         hog_demo
+...
+```
+
+![Before/after verification on QNX 8.0](docs/img/verify.png)
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `hangwatch watch --host IP` | Polls the target every 2 s (`pidin` + `cat /dev/hangwatch`), shows a live table, and when a critical/high finding persists for 3 polls freezes `incidents/<UTC>-<rule>/` with all snapshots, logs, buildfiles, `findings.json`, `report.html` and a `MANIFEST.sha256`. |
+| `hangwatch analyze DIR \| --host IP` | One-shot report: terminal and `--html`. Exit 2 on critical/high. |
+| `hangwatch verify BEFORE AFTER` | Diffs findings by rule, program and thread: fixed / still present / new. Exit 0 only if every critical/high is fixed and nothing new at high+. |
+| `hangwatch check DIR --fail-on high` | CI gate for a hardware-in-the-loop or QEMU test job. |
+| `hangwatch collect --host IP --out DIR` | Save a capture for later or for a bug report. |
+| `hangwatch mcp` | MCP server (stdio): `snapshot`, `analyze`, `explain`, `verify`, so a coding agent on a QNX dev desktop can ask "why is my target stuck?". Agent skill in [`skills/hangwatch`](skills/hangwatch/SKILL.md). |
 
 ## What it detects
 
 | Rule | Severity | How |
 |---|---|---|
-| **Message-passing deadlock** | critical | Builds a wait-for graph from threads in `SEND`/`REPLY` state and the pid they are blocked on; reports every cycle. Ordinary clientâ†’server `REPLY` chains are not flagged. |
-| **Priority starvation** | high | A thread sits `READY` at priority *p* while a higher-priority thread of a process using about a full CPU is `RUNNING`; confirmed with deadline/overrun lines from `slog2`. |
-| **CPU hog** | medium | `hogs` usage converted to CPU-equivalents (uses the CPU count from `pidin info`). |
-| **Log storms and errors** | low/medium | Repeated `slog2` messages (numbers normalised) and error-like messages. |
-| **Buildfile gaps** | high | Reads `DT_NEEDED` from your QNX ELF binaries and checks every library is in the image buildfiles; checks permissions on `bin/` entries. |
+| **IPC deadlock** | critical | Wait-for graph from `SEND`/`REPLY` threads and the pid they are blocked on (procfs `blocked.connect.pid`); every cycle. Ordinary client->server `REPLY` chains are not flagged. |
+| **Mutex deadlock** | critical | Thread graph from `MUTEX`-blocked threads to the owner of the mutex. `hangwatchd` reads the `sync_t` owner from `/proc/<pid>/as`; without the daemon, the owner from `pidin`'s blocked column. |
+| **Starvation** | high | A thread stays `READY` with no CPU time across scans while a higher-priority thread is `RUNNING`; SMP-aware (runmask), confirmed with `slog2` deadline lines. |
+| **Server saturation** | high | Clients `SEND`-blocked on a server with no thread waiting in `MsgReceive`. |
+| **Blame chain** | - | Every blocked thread is followed to its root blocker, shown on the graph. |
+| **CPU hog**, **log storms**, **buildfile gaps** | medium/low | `hogs` CPU-equivalents; repeated `slog2` patterns; `DT_NEEDED` of your ELF binaries vs the image buildfiles. |
 
-Every finding comes with the evidence lines, a plain-English explanation and a concrete fix (QNX API, scheduling change, or buildfile line).
+Persistence matters: a finding seen once is marked *transient* and downgraded; one seen in 3/3 snapshots (or N daemon scans) is reported as is. Every finding carries evidence lines, an explanation and a concrete QNX 8.0 fix (no adaptive partitioning: it was discontinued in 8.0; Hangwatch suggests priority changes, `SCHED_SPORADIC`, runmasks, lock order, `MsgReceive` worker threads, `_NTO_TIMEOUT_SEND/REPLY`).
+
+**AI incident report.** With `GEMINI_API_KEY` (or `HANGWATCH_LLM=openai` + `OPENAI_BASE_URL`/`OPENAI_API_KEY`), the model gets all findings, blame chains and persistence plus QNX 8.0 facts, and writes: a summary for a manager, the single root cause, an ordered fix plan with exact API lines, and what to capture next. `--offline` produces the same four sections from templates, so the report is never empty.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph T["QNX 8.0 target (QEMU x86_64)"]
-        D1["deadlock_demo a/b<br/>MsgSend cycle"]
-        D2["hog_demo<br/>FIFO 60 vs RR 10"]
-        CMD["pidin Â· hogs Â· slog2info Â· pidin info"]
+        HWD["hangwatchd (resource manager)<br/>procfs DCMD_PROC_TIDSTATUS<br/>mutex owner from /proc/pid/as<br/>IPC + mutex cycle detection"]
+        DEV["/dev/hangwatch (JSON)"]
+        SLOG["slog2: HANG ... confirmed"]
+        APPS["your services<br/>(demos: MsgSend cycle, ABBA mutex, FIFO hog)"]
+        PIDIN["pidin · hogs · slog2info"]
+        APPS -.-> HWD
+        HWD --> DEV
+        HWD --> SLOG
     end
-    subgraph H["Host: QNX Lens (Python)"]
-        C["collect.py<br/>SSH (paramiko) or folder"]
-        P["parsers<br/>pidin Â· hogs Â· slog2 Â· buildfile Â· ELF"]
-        R["rules<br/>deadlock Â· starvation Â· cpu Â· logs Â· buildfile"]
-        E["explain.py<br/>LLM or offline"]
-        O["reports<br/>terminal Â· HTML Â· JSON"]
+    subgraph H["Host: hangwatch (Python)"]
+        W["watch / collect<br/>SSH (paramiko)"]
+        P["parsers + merge<br/>daemon rows over pidin"]
+        R["rules + blame chain<br/>persistence"]
+        X["explain<br/>LLM or offline"]
+        O["incident bundle + SHA-256<br/>HTML · JSON · terminal"]
+        V["verify / check<br/>before vs after, CI gate"]
+        M["MCP server"]
     end
-    B["*.build files +<br/>qcc binaries"]
-    CMD -- SSH --> C
-    B --> P
-    C --> P --> R --> E --> O
+    DEV -- SSH --> W
+    PIDIN -- SSH --> W
+    W --> P --> R --> X --> O
+    R --> V
+    R --> M
 ```
 
-## Quick start (no QNX needed)
+## Run it on QNX 8.0 (QEMU)
 
-The repo ships real captures from a QNX 8.0 QEMU target, so you can try it in a minute:
+Tested on Windows 11 + WSL2 Ubuntu 24.04; a native Ubuntu host works the same way.
 
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e .
-qnx-lens analyze samples/demo_live \
-    --binary samples/demo_live/bin/hog_demo --binary samples/demo_live/bin/deadlock_demo \
-    --html reports/demo.html --offline
-qnx-lens analyze samples/healthy --offline               # baseline: no critical/high findings
-```
-
-For an AI explanation, `pip install -e .[ai]`, set `GEMINI_API_KEY` (or `QNX_LENS_LLM=openai` with `OPENAI_BASE_URL`/`OPENAI_API_KEY`) and drop `--offline`.
-
-## Full build and run on QNX 8.0 (QEMU)
-
-Tested on Windows 11 + WSL2 Ubuntu 24.04. A native Ubuntu host works the same way.
-
-1. **Get QNX SDP 8.0.** Create a myQNX account, request the free non-commercial licence at <https://www.qnx.com/products/everywhere/>, accept and deploy it to yourself in the myQNX License Manager.
-2. **Install host packages** (Ubuntu):
-   ```bash
-   sudo apt install qemu-system-x86 qemu-utils bridge-utils net-tools libvirt-daemon-system libvirt-clients build-essential python3-venv
-   ```
-   `libvirt` provides the `virbr0` bridge with DHCP that `mkqnximage` uses for QEMU networking.
-3. **Install SDP 8.0** with the QNX Software Center (Linux host installer `qnx-setup-2.0.4-â€¦-linux.run`), into `~/qnx800`. Command-line form:
-   ```bash
-   qnxsoftwarecenter_clt -myqnx.user <email> -myqnx.password <pw> -syncLicenseKeys
-   qnxsoftwarecenter_clt -myqnx.user <email> -myqnx.password <pw> -activateAll
-   qnxsoftwarecenter_clt -myqnx.user <email> -myqnx.password <pw> \
-       -mirrorBaseline qnx800 -installBaseline com.qnx.qnx800 -destination ~/qnx800
-   ```
-4. **Create the QEMU image once** (with an SSH key so the tool can log in):
+1. **Get QNX SDP 8.0.** Create a myQNX account, request the free non-commercial licence at <https://www.qnx.com/products/everywhere/>, and deploy it to yourself in the myQNX License Manager.
+2. **Host packages** (Ubuntu): `sudo apt install qemu-system-x86 qemu-utils bridge-utils net-tools libvirt-daemon-system libvirt-clients build-essential python3-venv` (`libvirt` provides the `virbr0` bridge that `mkqnximage` uses).
+3. **Install SDP 8.0** into `~/qnx800` with the QNX Software Center (`qnxsoftwarecenter_clt ... -syncLicenseKeys`, `-activateAll`, then `-mirrorBaseline qnx800 -installBaseline com.qnx.qnx800 -destination ~/qnx800`).
+4. **Create the QEMU image once:**
    ```bash
    source ~/qnx800/qnxsdp-env.sh
    ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
    mkdir -p ~/qnxvm && cd ~/qnxvm
-   mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub --hostname=qnxlens --cpu=2 --ram=1G
+   mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub --hostname=hangwatch --cpu=2 --ram=1G
    ```
-5. **Build the demos with `qcc`, add them to the image and boot it** (static IP 192.168.122.50):
+5. **Build with `qcc` and boot** (static IP 192.168.122.50):
    ```bash
-   ./target/rebuild_vm.sh          # runs target/build.sh, mkqnximage --build --run=-h, waits for SSH
+   ./target/rebuild_vm.sh     # target/build.sh (qcc: hangwatchd + 3 demos x {bug, fixed}), mkqnximage --build --run=-h
    ```
-6. **Trigger the bugs and analyze the live target:**
+6. **Watch the hang happen, then prove the fix:**
    ```bash
-   ./target/run_demo.sh bugs live_now               # starts both bugs, captures into samples/live_now
-   qnx-lens analyze --host 192.168.122.50 --html reports/live.html
+   hangwatch watch --host 192.168.122.50 &                  # live view, freezes incidents/<UTC>-deadlock/
+   ssh root@192.168.122.50 /system/bin/lens_demo.sh bugs    # start the three bugs (+ hangwatchd)
+   ./target/run_demo.sh bugs  my_bugs                       # capture 3 snapshots + daemon JSON
+   ./target/run_demo.sh fixed my_fixed                      # same programs, fixed builds
+   hangwatch verify samples/my_bugs samples/my_fixed
    ```
+   On the target itself: `cat /dev/hangwatch` and `slog2info -b hangwatchd`.
 
 ## Where to find the QNX connection
 
 | What | File |
 |---|---|
-| Deadlock demo: `ChannelCreate`, `ConnectAttach`, `MsgSend`/`MsgReceive`, `slog2` | [`target/src/deadlock_demo.c`](target/src/deadlock_demo.c) |
-| Starvation demo: `SCHED_FIFO`/`SCHED_RR` priorities, `ThreadCtl(_NTO_TCTL_RUNMASK)`, `slog2` | [`target/src/hog_demo.c`](target/src/hog_demo.c) |
-| Buildfile adding the demos to the QNX image | [`target/qnxlens_demo.build`](target/qnxlens_demo.build) |
-| `qcc` build script (`-Vgcc_ntox86_64`, `-lslog2`) | [`target/build.sh`](target/build.sh) |
-| QEMU image build/boot with `mkqnximage` | [`target/rebuild_vm.sh`](target/rebuild_vm.sh) |
-| Script run on the target to start the bugs | [`target/lens_bugs.sh`](target/lens_bugs.sh) |
-| Capture of `pidin` / `hogs` / `slog2info` / `pidin info` over SSH | [`target/run_demo.sh`](target/run_demo.sh), [`qnx_lens/collect.py`](qnx_lens/collect.py) |
-| Parsers for QNX output | [`qnx_lens/parsers/pidin.py`](qnx_lens/parsers/pidin.py), [`hogs.py`](qnx_lens/parsers/hogs.py), [`slog2.py`](qnx_lens/parsers/slog2.py), [`info.py`](qnx_lens/parsers/info.py), [`buildfile.py`](qnx_lens/parsers/buildfile.py), [`elf.py`](qnx_lens/parsers/elf.py) |
-| QNX-aware rules (SEND/REPLY wait-for graph, priority starvation) | [`qnx_lens/rules/`](qnx_lens/rules/) |
-| Real captures from QNX 8.0 in QEMU (healthy and with bugs), image buildfiles, demo ELF binaries | [`samples/`](samples/) |
+| **On-target resource manager**: `resmgr_attach("/dev/hangwatch")`, `iofunc` read handler, `dispatch_*` loop, scanner thread, `slog2` alerts | [`target/hangwatchd/hangwatchd.c`](target/hangwatchd/hangwatchd.c) |
+| **procfs scan**: `devctl(DCMD_PROC_TIDSTATUS)` over `/proc/<pid>/ctl`, thread names via `DCMD_PROC_THREADCTL(_NTO_TCTL_NAME)`, mutex owner (`sync_t.__owner`) read from `/proc/<pid>/as` | [`target/hangwatchd/hw_scan.c`](target/hangwatchd/hw_scan.c) |
+| IPC + mutex wait-for graph and cycle persistence | [`target/hangwatchd/hw_graph.c`](target/hangwatchd/hw_graph.c) |
+| Message-passing deadlock demo + fix (`ChannelCreate`, `ConnectAttach`, `MsgSend`/`MsgReceive`, server thread) | [`target/src/deadlock_demo.c`](target/src/deadlock_demo.c) |
+| ABBA mutex deadlock demo + fix (lock order) | [`target/src/mutex_demo.c`](target/src/mutex_demo.c) |
+| Starvation demo + fix (`SCHED_FIFO`/`SCHED_RR`, `ThreadCtl(_NTO_TCTL_RUNMASK)`) | [`target/src/hog_demo.c`](target/src/hog_demo.c) |
+| Buildfile adding everything to the image (fixed builds under `/system/bin/fixed/`) | [`target/hangwatch_demo.build`](target/hangwatch_demo.build) |
+| `qcc` build, `mkqnximage` boot, on-target demo script, capture script | [`target/build.sh`](target/build.sh), [`target/rebuild_vm.sh`](target/rebuild_vm.sh), [`target/lens_demo.sh`](target/lens_demo.sh), [`target/run_demo.sh`](target/run_demo.sh) |
+| Host parsers for `pidin`, `hogs`, `slog2info`, `pidin info`, buildfiles, ELF, daemon JSON | [`hangwatch/parsers/`](hangwatch/parsers/) |
+| Real QNX 8.0 captures (incident, fixed, older single-snapshot ones) and the qcc-built ELF binaries | [`samples/`](samples/) |
 
 ## Project layout
 
 ```
-target/     QNX 8.0 side: C demos, buildfile snippet, qcc + mkqnximage scripts
-samples/    real captures from the QEMU target (healthy/ and demo_live/)
-qnx_lens/   host tool: parsers, rules, explain, reports, CLI
-tests/      pytest suite (runs offline against the real captures)
-docs/       Devpost text, video script, screenshots
+target/      QNX 8.0 side: hangwatchd (C resource manager), demos + fixed builds, buildfile, qcc/mkqnximage scripts
+hangwatch/   host CLI: collect/watch, parsers, rules, explain, reports, verify, MCP server
+samples/     real captures from the QEMU target
+tests/       pytest suite, runs offline against the real captures
+skills/      agent skill for coding agents on a QNX dev desktop
+docs/        live report (GitHub Pages), Devpost text, video script, screenshots
+scripts/     judge.py (one-command check), sanitize_samples.py
 ```
 
-## Tests
+## Quality
 
-```bash
-pip install -e .[dev]
-ruff check . && mypy --strict qnx_lens && pytest --cov=qnx_lens
-```
-CI runs the same gates on every push (GitHub Actions).
+`python scripts/judge.py` runs `ruff`, `ruff format --check`, `mypy --strict`, `pytest` (coverage gate 90%, currently ~96%), then the real-capture checks. The C side builds with `-Wall -Wextra -Werror`. CI runs on Ubuntu (Python 3.11, 3.12) and Windows.
+
+**Published data.** The QNX non-commercial licence does not allow publishing performance evaluations of QNX software, so [`scripts/sanitize_samples.py`](scripts/sanitize_samples.py) keeps only our own programs' rows in `hogs` and our own `slog2` buffers in the published samples. Every number in this repo describes Hangwatch's demo programs, not QNX.
 
 ## Limits and next steps
 
-- `pidin` is a snapshot: a long `SEND` block is visible, its duration is not. Next: sample several snapshots and report how long each block lasted.
-- Mutex deadlocks (`MUTEX` state, owner from `pidin` mutex info) and condvar waits are the next rules.
-- Planned: tracelogger (`kev`) import for exact timelines, and a `SCHED_SPORADIC` budget suggestion for starved control loops (APS is discontinued in QNX 8.0).
+- Snapshot-based: detection latency is the scan interval (1 s on target, 2 s from the host). Sub-millisecond timing problems need a kernel trace (tracelogger + System Profiler); Hangwatch tells you whether you need one.
+- Condvar waits and `pthread_join` chains are shown but not yet turned into cycle findings.
+- Next: run `hangwatchd` under a `secpol` security policy with only the procfs abilities it needs, and a Raspberry Pi 4/5 target.
 
 ## Licence
 
