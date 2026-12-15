@@ -10,6 +10,8 @@ dist/
 target/build/
 reports/
 briefs/
+samples/matrix/
+samples/**/*.kev
 
 samples/video_*/
 incidents/
