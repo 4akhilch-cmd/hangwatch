@@ -6,7 +6,7 @@ import re
 from html import escape
 
 from hangwatch.model import Finding, ReportOptions, Snapshot
-from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_JS
+from hangwatch.report.assets import FAVICON_DATA_URI, REPORT_CSS, REPORT_JS, REPORT_TAGLINE
 from hangwatch.report.stepper import render_stepper, thread_rows_html
 from hangwatch.report.svg import render_wait_for_svg
 
@@ -14,28 +14,13 @@ _HIGHLIGHT_LOG_RE = re.compile(r"deadline|miss|error|fail|fatal|segv|abort", re.
 _MAX_TIMELINE_EVENTS = 60
 
 
-_PAGES = "https://4akhilch-cmd.github.io/hangwatch/"
-_TAGLINE = (
-    'Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: '
-    "on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. "
-    f'Real-capture examples: <a href="{_PAGES}">deadlocks</a> · '
-    f'<a href="{_PAGES}inversion.html">priority inversion</a> · '
-    f'<a href="{_PAGES}orphan.html">orphaned mutex</a> · '
-    f'<a href="{_PAGES}hostage.html">hostage</a> · '
-    f'<a href="{_PAGES}verify.html">fix verification</a>'
-)
-
-
 def _deadlock_phrase(ipc_count: int, mutex_count: int) -> str:
     """Format the deadlock portion of the verdict from IPC and mutex finding counts."""
     total = ipc_count + mutex_count
-    breakdown: list[str] = []
-    if ipc_count:
-        breakdown.append(f"{ipc_count} IPC")
-    if mutex_count:
-        breakdown.append(f"{mutex_count} mutex")
-    noun = "deadlock" if total == 1 else "deadlocks"
-    return f"{total} {noun} ({', '.join(breakdown)})"
+    parts = ([f"{ipc_count} IPC"] if ipc_count else []) + (
+        [f"{mutex_count} mutex"] if mutex_count else []
+    )
+    return f"{total} {'deadlock' if total == 1 else 'deadlocks'} ({', '.join(parts)})"
 
 
 _TWO_PARTS = 2
@@ -53,6 +38,7 @@ def _join_clauses(parts: list[str]) -> str:
 
 
 _VERDICT_RULES: tuple[tuple[str, str, str], ...] = (
+    ("orphaned_mutex", "orphaned mutex", "orphaned mutexes"),
     ("priority_inversion", "priority inversion", "priority inversions"),
     ("hostage", "hostage client", "hostage clients"),
     ("starvation", "starved control thread", "starved control threads"),
@@ -220,7 +206,7 @@ def _render_header(snapshot: Snapshot, mode: str, findings: list[Finding]) -> st
         '<header><div class="controls" style="justify-content:space-between">'
         f"<h1>Hangwatch Report {_gate_badge_html(findings)}</h1>"
         '<a href="app.html" class="btn">Try your own capture</a></div>'
-        f'<p class="tagline">{_TAGLINE}</p>'
+        f'<p class="tagline">{REPORT_TAGLINE}</p>'
         f'<div class="meta">{spans}</div>{trace_html}</header>'
     )
 

@@ -91,6 +91,17 @@ FAVICON_DATA_URI = (
     "%3Ccircle cx='16' cy='16' r='4' fill='%23f85149'/%3E%3C/svg%3E"
 )
 
+_PAGES = "https://4akhilch-cmd.github.io/hangwatch/"
+REPORT_TAGLINE = (
+    'Report by <a href="https://github.com/4akhilch-cmd/hangwatch">Hangwatch</a>: '
+    "on-target QNX 8.0 hang detection (hangwatchd), explanation and verified fixes. "
+    f'Real-capture examples: <a href="{_PAGES}">deadlocks</a> · '
+    f'<a href="{_PAGES}inversion.html">priority inversion</a> · '
+    f'<a href="{_PAGES}orphan.html">orphaned mutex</a> · '
+    f'<a href="{_PAGES}hostage.html">hostage</a> · '
+    f'<a href="{_PAGES}verify.html">fix verification</a>'
+)
+
 REPORT_JS = """
 function filterTable(inputId, tableId) {
   const q = document.getElementById(inputId).value.toLowerCase();

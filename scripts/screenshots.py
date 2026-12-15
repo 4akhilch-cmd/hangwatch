@@ -41,13 +41,14 @@ def capture_screenshots() -> list[Path]:
     targets = [
         (ROOT / "docs" / "index.html", out_dir / "report.png"),
         (ROOT / "docs" / "verify.html", out_dir / "verify.png"),
+        (ROOT / "docs" / "orphan.html", out_dir / "orphan.png"),
     ]
     written: list[Path] = []
     server, port = _start_docs_server()
     try:
         with sync_api.sync_playwright() as pw:
             browser = _launch_browser(pw)
-            page = browser.new_page(viewport=VIEWPORT)
+            page = browser.new_page(viewport=VIEWPORT, color_scheme="dark")
             for html_path, png_path in targets:
                 page.goto(html_path.resolve().as_uri(), wait_until="load")
                 page.screenshot(path=str(png_path), full_page=False)

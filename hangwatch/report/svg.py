@@ -228,17 +228,20 @@ def render_wait_for_svg(snapshot: Snapshot, findings: list[Finding] | None = Non
     panels = _collect_panels(snapshot, findings)
     if not panels:
         return EMPTY_SVG
-    total_w = _MARGIN_X * 2 + len(panels) * _PANEL_W + (len(panels) - 1) * _PANEL_GAP
+    panels_w = len(panels) * _PANEL_W + (len(panels) - 1) * _PANEL_GAP
+    total_w = max(660, _MARGIN_X * 2 + panels_w)
+    start_x = (total_w - panels_w) / 2.0
     total_h = _MARGIN_Y * 2 + _PANEL_H + _LEGEND_H
     parts = [
-        f'<svg viewBox="0 0 {total_w} {total_h}" width="100%" role="img" '
+        f'<svg viewBox="0 0 {total_w} {total_h}" width="100%" '
+        f'style="max-width:{total_w}px;display:block;margin:0 auto" role="img" '
         'aria-label="Incident wait-for and starvation graph">',
         "<title>Incident Wait-For Graph</title>",
         "<desc>Active IPC deadlock, mutex deadlock, priority inversion, and starvation.</desc>",
         SVG_DEFS,
     ]
     for idx, panel in enumerate(panels):
-        x0 = _MARGIN_X + idx * (_PANEL_W + _PANEL_GAP)
+        x0 = start_x + idx * (_PANEL_W + _PANEL_GAP)
         parts.append(_render_panel(x0, _MARGIN_Y, panel))
     parts.append(render_legend(total_w, _MARGIN_Y + _PANEL_H + 8))
     parts.append("</svg>")
